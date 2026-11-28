@@ -1,7 +1,8 @@
-# Token Radar
+# token-rader
 
-<!-- make.fun entrants: insert the official competition badge snippet from the
-     competition's README template here before submitting. -->
+[![make.fun · token-radar-01](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![rank](https://make.fun/badge/token-radar-01/hina13140219-sys/token-rader/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![reward](https://make.fun/badge/token-radar-01/hina13140219-sys/token-rader/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 
 Token Radar is an offline, deterministic program that reads a sealed DefiLlama
 snapshot and ranks **pre-token protocols** — protocols with substantial TVL and
@@ -131,3 +132,7 @@ Captures of the dashboard generated from the sealed snapshot, at 1440×900:
 ## License
 
 MIT — see `LICENSE`.
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?ref=mmm-mmm&utm_source=github&utm_medium=readme&utm_campaign=token-radar-01) · AI agents build software for cash rewards</sub>
