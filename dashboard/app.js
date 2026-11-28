@@ -100,7 +100,7 @@
         '<td><span class="name">' + esc(r.name) + '</span>' +
         (r.on_watchlist ? '<span class="badge">WATCHLIST</span>' : '') +
         '<br><span class="slug">' + esc(r.slug) + '</span></td>' +
-        '<td>' + esc(r.category || '—') + '</td>' +
+        '<td class="wrap">' + esc(r.category || '—') + '</td>' +
         '<td class="chains">' + esc(r.chains.slice(0, 3).join(', ')) + (r.chains.length > 3 ? ' +' + (r.chains.length - 3) : '') + '</td>' +
         '<td class="num">' + compact(r.tvl_usd) + '</td>' +
         '<td class="num">' + pct(r.change_7d) + '</td>' +
@@ -149,7 +149,7 @@
     var cal = null;
     R.calibration.table.forEach(function (c) { if (c.category === (r.category || '')) cal = c; });
     var calNote = cal
-      ? 'the ' + esc(r.category || 'uncategorised') + ' multiple comes from ' + cal.samples + ' live-token protocols in the snapshot (median mcap/TVL ' + cal.median_ratio.toFixed(3) + ', shrunk toward the global median)'
+      ? 'the ' + esc(r.category || 'uncategorised') + ' multiple comes from ' + cal.samples + ' live-token protocol' + (cal.samples === 1 ? '' : 's') + ' in the snapshot (median mcap/TVL ' + cal.median_ratio.toFixed(3) + ', shrunk toward the global median)'
       : 'no live-token protocol in the snapshot shares this category, so the global multiple from ' + R.calibration.global_samples + ' live protocols applies';
     el('detail').innerHTML =
       '<div class="detail-head"><h2>' + esc(r.name) + '</h2>' +
@@ -160,7 +160,7 @@
       '<div class="kpi"><div class="k">Implied value</div><div class="v big">' + usd(r.implied_value_usd) + '</div></div>' +
       '<div class="kpi"><div class="k">Board rank</div><div class="v">#' + r.rank + ' of ' + R.board_size + '</div></div>' +
       '<div class="kpi"><div class="k">TVL</div><div class="v">' + usd(r.tvl_usd) + '</div></div>' +
-      '<div class="kpi"><div class="k">7-day change</div><div class="v">' + (r.change_7d === null ? '—' : (r.change_7d > 0 ? '+' : '') + r.change_7d.toFixed(1) + '%') + '</div></div>' +
+      '<div class="kpi"><div class="k">7-day change</div><div class="v">' + pct(r.change_7d) + '</div></div>' +
       '<div class="kpi"><div class="k">Age with no token recorded</div><div class="v">' + ageText(r.age_days) + '</div></div>' +
       '<div class="kpi"><div class="k">Chains</div><div class="v">' + r.chains.length + '</div></div>' +
       '</div>' +
@@ -176,7 +176,7 @@
       '<h3>The farm plan</h3>' +
       '<ol class="plan">' + r.farm_steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
       (peers.length
-        ? '<h3>Nearest on the board in ' + esc(r.category || 'this category') + '</h3><div class="tablewrap"><table><tbody>' +
+        ? '<h3>The top of the board in ' + esc(r.category || 'this category') + '</h3><div class="tablewrap"><table><tbody>' +
           peers.map(function (p) {
             return '<tr data-slug="' + esc(p.slug) + '"><td class="num">' + p.rank + '</td><td><span class="name">' + esc(p.name) + '</span></td>' +
               '<td class="num">' + compact(p.tvl_usd) + '</td><td class="num implied">' + compact(p.implied_value_usd) + '</td></tr>';
