@@ -332,3 +332,135 @@ Round 3 (two model fixes, both found by reading the board the model produced):
   need the user's GitHub via Secure Vault. Local git history exists (skeleton commit, model
   commit) and the repository directory was created 2026-11-28, after the competition opened.
 - First formal submission target stands at 2026-12-07 per PLAN.md.
+
+## 2026-11-29 (continuous-improvement pass) — sensitivity sweep, two dossier fixes, farm step-1 repair, live prototype; constants KEPT
+
+Three sessions. The first (audit, `4415c453`) was stopped by the execution-risk
+check on its first command and worked read-only: it audited the dossier against
+the five rubric points and found the two gaps fixed below (no limitations text
+in the dossier's model view; implied value a point estimate), designed the
+sensitivity harness, and specified the live prototype. The second (`d2424adf`)
+hit the same check even after the user's first "放行" was relayed by brief —
+the clearance only binds in the main chat. The third (top-level main session,
+user's "放行" + "做到最好" in chat, 04:43–04:45) executed everything.
+
+### Backup and baseline
+
+- Verified tree backed up to `token-radar/backups/build-verified-20261129-0445`
+  (diff-clean against the working tree, .git excluded).
+- Baseline reproduced before any edit: board.json 385,945 B, dossier.json
+  770,403 B, two runs byte-identical — the P3 numbers, live on this machine.
+
+### Sensitivity sweep (experiments/, sealed snapshot, 85 boards)
+
+Full factorial box: shrink_k {3,6,12} × winsor_high {10,20,40} × winsor_low
+{0.002,0.005,0.01} × multiple_cap {2.0,2.5,3.0} (81 boards, shipped = centre),
+plus growth_k {0.03,0.08} and maturity_tau {548,1095} one-at-a-time. Full
+results: `experiments/sensitivity-results.json`; harness: `experiments/`
+(model-exp.ts is a copy of lib/model.ts with the six knobs env-overridable —
+the shipped file was never touched by the harness).
+
+- Shipped board across the box: worst Spearman ρ 0.9819, median 0.9884;
+  median watchlist mean |Δrank| 3.13.
+- The single large mover: reti-pooling, rank 95 → 155, only at shrink_k = 3
+  with winsor_low = 0.002 (the least conservative corner family).
+- Minimax: shipped R (worst watchlist max |Δrank| over the box) = 60; the
+  box's minimax centre reaches R = 45 at shrink_k = 3 / winsor_low = 0.01.
+- Secondary knobs: growth variants ρ 0.996–0.998, top-10 overlap 9/10;
+  tau variants ρ ≥ 0.9998, watchlist max |Δrank| 2; rank 1 never changes.
+- **Decision: constants KEPT (radar-2 unchanged).** The minimax gain is a
+  tail-metric improvement bought by shrinking less — the direction the
+  shrinkage exists to distrust — and it is driven by one thin-evidence row in
+  a dense mid-board region. It would also reprice every row and invalidate
+  the P3-verified board for a worse honesty story. Instead the sweep is
+  published as evidence: a "Robustness, measured" section now stands in
+  MODEL.md and in the dashboard's model view, quoting the numbers above and
+  naming reti-pooling's swing and the corner that causes it.
+
+### Dossier fixes (dashboard/app.js, presentation only)
+
+- **Limits paragraph added to the model view** (ported from MODEL.md's
+  Limitations): TVL is a stock not a flow; one-week growth window; freeze-day
+  sentiment in the multiples; coarse categories and one-sample multiples;
+  listing-date age; implied value is not a launch probability.
+- **Global-multiple reference in the detail view**: when a row's category
+  multiple differs from the global by >0.5%, the calibration note now adds
+  the same row priced at the global multiple (rank 1: $743,086,860 at 0.246
+  vs $1,060,831,257 at 0.3512) — the category premium reads as a band, not a
+  point. Arithmetic reuses the row's own stored multipliers; board.json and
+  data.js numbers are untouched by this change.
+
+### Farm plans: step 1 was the last boilerplate
+
+Step 1 was one template for all 198 rows (only name and gas asset varied).
+It now carries a TVL-band clause: ≥ $500M — treasury-grade custody (hardware
+wallet / multisig); $50–500M — verify app address and deposit contract
+against the protocol's own docs; < $50M — verify the deployment and send a
+$10 test deposit first. All 198 step-1 texts changed; every other step and
+every number on the board is byte-identical to the baseline (verified by
+direct comparison: 0 rank/implied diffs).
+
+### Correction found by the sweep's cross-checks
+
+MODEL.md (and older entries in this log) quoted Risk Curators' raw median as
+0.636. The snapshot says otherwise: the category's single live sample is
+api3 at mcap/TVL 2.9747, and 2.975 is what log-shrinkage turns into the
+0.3512 multiple used (the 0.636 figure satisfies no version of the formula).
+MODEL.md is corrected to 2.975 with the sample named; the multiple 0.3512
+was always right. The Polymarket worked example was re-verified the same
+way: sample "rain" at a raw 400.2×, winsorised median 20, multiple 0.4611 —
+as documented. Historical log entries keep their text; this entry is the
+correction of record.
+
+### Screenshots
+
+Only the detail view changed visibly, so only 2-detail.png was re-captured
+(same Puppeteer route as P3: Chrome for Testing 158 from the local cache,
+pipe launch, generated output tree under ~/workspace, 1440×900): 194,097 B,
+visually inspected — derivation block, the new reference-point sentence and
+the treasury-grade step 1 all render; zero console errors. 1-board.png and
+3-filtered.png depict board content that did not change and stand.
+
+### Gate self-check (final tree)
+
+- Determinism: two runs, `diff -r` clean.
+- board.json: 198 rows, 418,353 B (was 385,945 — the longer step 1s),
+  watchlist 40/40, farm steps 6/row within 20–600 trimmed chars (the
+  pipeline's own boardIssue gate passed on every run).
+- dashboard/: 3 files, 29,989 B of the 65,536 B dossier text cap; zero
+  http(s) addresses; app.js passes `node --check`.
+- dossier.json: 783,951 B (was 770,403), ~789 KB of headroom under 1.5 MiB.
+
+### Live prototype (token-radar/live/, post-contest, per LIVE-VERSION.md)
+
+- Field mapping verified against a real payload before the adapter was
+  written (lido / api3 / polymarket-international hand-checked against the
+  sealed records): name, category, chains direct; tvl → tvl_usd (rounded);
+  change_7d (4 dp); mcap → mcap_usd; listedAt unix → ISO date (api3
+  1643713220 → 2022-02-01, matching the sealed record); gecko_id is the
+  snake_case key on the live payload too.
+- **The catch that mattered**: DefiLlama prints symbol "-" for tokenless
+  protocols (4,412 records in tonight's payload). recordsNoToken reads a
+  non-null symbol as "a token exists", so the adapter normalises "-" and ""
+  to null — without it, Polymarket International would silently leave the
+  board.
+- Inclusion mirrors the house line (TVL ≥ $5M; sealed min was $5,007,171)
+  plus watchlist slugs unconditionally. Two watchlist slugs (opentrade,
+  plume-vaults) currently carry **tvl: null** on the live payload — they
+  cannot enter the model's shape at all, so the adapter reports them as
+  unrankable and the run's watchlist is the 38 rankable slugs; the departure
+  is printed, not hidden.
+- First live run (tonight's cache): 9,132 records → 720 protocols → 193
+  rows, 38/40 watchlist ranked; sentora-curator still #1 ($1,158M live vs
+  $1,061M sealed); polymarket-international #8 at $96M. Raw cache, adapted
+  snapshot and outputs kept under live/cache, live/snapshots,
+  live/output-2026-11-29. The contest pipeline ran untouched
+  (`node ../build/main.ts --input … --output …`).
+
+### Still open
+
+- Unchanged: GitHub repo About (user, 30 s, text in the runbook), first
+  submission 2026-12-07, final 2026-12-13. Quota untouched.
+- The experiments/ harness and live/ prototype live outside the build repo;
+  if the live version is ever productised, the rank-delta and "left the
+  board" views from LIVE-VERSION.md point 5 are the next step.
