@@ -48,8 +48,8 @@ On the sealed snapshot the calibration draws on **119 live-token protocols**
 and a **global median of 0.2460** (independently re-derived in the build log,
 2026-11-28). Two worked examples of the shrinkage doing its job:
 
-- **Risk Curators** rests on a *single* live sample with a raw median of
-  0.636; shrinkage pulls the multiple actually used to **0.3512**. The board's
+- **Risk Curators** rests on a *single* live sample (api3) with a median
+  ratio of 2.975; shrinkage pulls the multiple actually used to **0.3512**. The board's
   top three rows sit in this category, and the model view's calibration table
   prints `samples = 1` beside the multiple rather than hiding the thin
   evidence.
@@ -123,6 +123,25 @@ is no clock, no randomness and no network anywhere in the pipeline.
 - **No external data at all.** No prices, funding rounds, social signals or
   points programmes enter the model — the snapshot's ten fields per protocol
   are the whole evidence base, by design and by the sandbox's rules.
+
+## Robustness, measured
+
+The constants above were swept on the sealed snapshot before this document was
+finalised: 85 boards in all were recomputed across a plausible box around the
+shipped values (shrinkage k from 3 to 12, the winsor band from [0.002, 10] to
+[0.01, 40], the multiple cap from 2.0 to 3.0, plus growth-k and maturity-tau
+variants). The board's overall order barely moves — the Spearman rank
+correlation with the shipped board stays between 0.982 and 1.000 across the
+box (median 0.988), the average watchlist row moves about 3 ranks in a typical
+variant, and under the growth and maturity variants the top row never changes
+and at least nine of the top ten survive. The one large mover anywhere in the
+box is reti-pooling (rank 95 on the shipped board), which falls to 155 only at
+the least conservative corner — shrinkage k = 3 with the winsor floor at
+0.002 — a thin-evidence row in a dense part of the board. It is disclosed
+rather than tuned away: the shipped constants were kept, because the corner
+that moves it is exactly the corner the shrinkage exists to distrust. The
+sweep's full results are recorded in the build log (2026-11-29,
+continuous-improvement pass).
 
 ## Limitations, stated plainly
 

@@ -605,8 +605,17 @@ export function farmPlan(p: SnapshotProtocol, age: number | null): string[] {
   const capital = capitalFor(p);
   const hold = holdDaysFor(age);
   const { core, follow, check, log } = actionsFor(p, capital, chain);
+  // Step 1's caution scales with the protocol's size: treasury-grade custody at the top of the
+  // board, an address check in the middle, a test deposit first at the small end — one template
+  // for every row was the plan's last piece of boilerplate.
+  const setupNote =
+    p.tvl_usd >= 500_000_000
+      ? `At ${p.name}'s size, treat the setup as treasury work: fund it from a hardware wallet or a multisig if you have one, not from a hot key on a laptop.`
+      : p.tvl_usd >= 50_000_000
+        ? `Before funding, verify the app address and the deposit contract against ${p.name}'s own documentation — a protocol of this size is worth two minutes of paranoia.`
+        : `${p.name} is small, so verify the deployment is the real one (contract address checked against its own docs) and send a $10 test deposit before the full amount.`;
   const steps: string[] = [
-    `Set up a fresh wallet for ${p.name} alone and fund it from your main wallet in one transfer, leaving about $5 of ${gas.native} in it for fees. Cost: ${gas.one} to fund it. Time: 10 minutes, once, and keep the seed phrase offline on paper.`,
+    `Set up a fresh wallet for ${p.name} alone and fund it from your main wallet in one transfer, leaving about $5 of ${gas.native} in it for fees. ${setupNote} Cost: ${gas.one} to fund it. Time: 10 minutes, once, and keep the seed phrase offline on paper.`,
     `${core}. Cost: $${capital} of capital plus ${gas.one}. Time: 15 minutes to set up, then the position runs itself.`,
     `${follow}. Cost: ${gas.weekly} while you keep it up. Time: 10 minutes a week for the full ${hold} days of the plan.`,
     second === null

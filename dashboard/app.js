@@ -151,6 +151,15 @@
     var calNote = cal
       ? 'the ' + esc(r.category || 'uncategorised') + ' multiple comes from ' + cal.samples + ' live-token protocol' + (cal.samples === 1 ? '' : 's') + ' in the snapshot (median mcap/TVL ' + cal.median_ratio.toFixed(3) + ', shrunk toward the global median)'
       : 'no live-token protocol in the snapshot shares this category, so the global multiple from ' + R.calibration.global_samples + ' live protocols applies';
+    // A reference price for the same row at the global multiple, so the category's own evidence
+    // shows as a band rather than a point: identical arithmetic, only the multiple swapped.
+    var globalRef = null;
+    if (Math.abs(m.category_multiple - R.calibration.global_multiple) / R.calibration.global_multiple > 0.005) {
+      globalRef = Math.max(1, Math.round(m.base_usd * (R.calibration.global_multiple / m.category_multiple) * m.growth_multiplier * m.maturity_multiplier * m.reach_multiplier));
+    }
+    var refNote = globalRef === null
+      ? ''
+      : ' Reference point: at the global multiple (' + R.calibration.global_multiple.toFixed(3) + ') instead of this category\'s, the same row reads ' + usd(globalRef) + ' — the category\'s own live evidence accounts for the difference.';
     el('detail').innerHTML =
       '<div class="detail-head"><h2>' + esc(r.name) + '</h2>' +
       '<span class="cat">' + esc(r.category || 'Uncategorised') + '</span>' +
@@ -172,7 +181,7 @@
       '<div class="row"><span>x reach, ' + r.chains.length + ' chain' + (r.chains.length === 1 ? '' : 's') + ' live</span><span>x ' + m.reach_multiplier.toFixed(3) + '</span></div>' +
       '<div class="row total"><span>Implied value</span><span>' + usd(r.implied_value_usd) + '</span></div>' +
       '</div>' +
-      '<p class="hint">Calibration: ' + calNote + '. Chains: ' + esc(r.chains.join(', ') || 'none recorded') + '.</p>' +
+      '<p class="hint">Calibration: ' + calNote + '. Chains: ' + esc(r.chains.join(', ') || 'none recorded') + '.' + refNote + '</p>' +
       '<h3>The farm plan</h3>' +
       '<ol class="plan">' + r.farm_steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
       (peers.length
@@ -256,6 +265,10 @@
     }).join('') +
     '</tbody></table></div>' +
     '<p>Model version ' + esc(R.model_version) + '. The program recomputes this table from whatever snapshot it is handed; hand it a different snapshot and the multiples move with the market it shows.</p>' +
+    '<h3>Limits, stated plainly</h3>' +
+    '<p>TVL is a stock, not a flow: the snapshot carries no revenue, fees or user counts, so the model cannot tell a protocol earning real fees from one renting mercenary liquidity — the category multiple absorbs some of that, none of it entirely. The growth factor reads a single 7-day window, so a protocol mid-pump or mid-crash on the snapshot date is priced partly on that accident. The live multiples embed that date\'s market sentiment, froth included; winsorisation and shrinkage bound the weather, they do not remove it. Categories are DefiLlama\'s coarse taxonomy and a few rest on very few live samples — the counts are printed above and in every detail view, but a multiple from one sample is still a multiple from one sample. Age is the DefiLlama listing date, not the true launch. And an implied value is not a launch probability: a high row says what a token would be worth if priced like its live peers, never that one is planned or imminent.</p>' +
+    '<h3>Robustness, measured</h3>' +
+    '<p>The constants above were swept, not just asserted: 85 boards in all were recomputed on this snapshot across a plausible box around them (shrinkage k from 3 to 12, the winsor band from [0.002, 10] to [0.01, 40], the multiple cap from 2.0 to 3.0, plus growth and maturity variants). The board\'s overall order barely moves — the rank correlation with this board stays between 0.982 and 1.000 across the box, the average watchlist row moves about 3 ranks in a typical variant, and under the growth and maturity variants the top row never changes and at least nine of the top ten survive. The one large mover anywhere in the box is reti-pooling (rank 95 here), which falls to 155 only at the least conservative corner — shrinkage k = 3 with the winsor floor at 0.002 — a thin-evidence row in a dense part of the board. It is disclosed rather than tuned away: the shipped constants were kept, because the corner that moves it is exactly the corner the shrinkage exists to distrust.</p>' +
     '</div>';
 
   // ------------------------------------------------------------ view switching
