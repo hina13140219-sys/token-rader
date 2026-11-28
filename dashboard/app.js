@@ -38,9 +38,10 @@
 
   // ------------------------------------------------------------ header stats
 
+  var watchCovered = R.rows.filter(function (r) { return r.on_watchlist; }).length;
   el('stats').innerHTML =
     '<div><dt>Protocols ranked</dt><dd>' + R.board_size + '</dd></div>' +
-    '<div><dt>Watchlist covered</dt><dd>' + R.watchlist_size + ' / ' + R.watchlist_size + '</dd></div>' +
+    '<div><dt>Watchlist covered</dt><dd>' + watchCovered + ' / ' + R.watchlist_size + '</dd></div>' +
     '<div><dt>Live tokens set aside</dt><dd>' + R.live_size + '</dd></div>' +
     '<div><dt>Snapshot</dt><dd>' + esc(R.as_of) + '</dd></div>';
   el('source-line').textContent = 'Data: ' + R.source + '. Every figure on this page is derived from that one snapshot by the model stated under “The model”.';
@@ -127,6 +128,8 @@
     el(id).addEventListener('input', renderBoard);
     el(id).addEventListener('change', renderBoard);
   });
+  // The filters live in a form for their labels; Enter in the search box must filter, not reload.
+  el('filters').addEventListener('submit', function (ev) { ev.preventDefault(); });
   el('board-body').addEventListener('click', function (ev) {
     var tr = ev.target.closest('tr[data-slug]');
     if (tr) showDetail(tr.getAttribute('data-slug'));
@@ -151,7 +154,7 @@
     el('detail').innerHTML =
       '<div class="detail-head"><h2>' + esc(r.name) + '</h2>' +
       '<span class="cat">' + esc(r.category || 'Uncategorised') + '</span>' +
-      (r.on_watchlist ? '<span class="badge">WATCHLIST</span>' : '<span class="slug">early radar — below the watchlist floor</span>') +
+      (r.on_watchlist ? '<span class="badge">WATCHLIST</span>' : '<span class="slug">early radar — ' + (r.tvl_usd >= R.floor_usd ? 'above the ' + compact(R.floor_usd) + ' floor, not on the house watchlist' : 'below the watchlist floor') + '</span>') +
       '<span class="slug">' + esc(r.slug) + ' · listed by DefiLlama ' + esc(r.listed_at || 'on an unreported date') + '</span></div>' +
       '<div class="kpis">' +
       '<div class="kpi"><div class="k">Implied value</div><div class="v big">' + usd(r.implied_value_usd) + '</div></div>' +
@@ -191,14 +194,41 @@
 
   // ------------------------------------------------------------ the live view
 
-  el('live-body').innerHTML = R.live.map(function (p) {
-    return '<tr><td><span class="name">' + esc(p.name) + '</span><br><span class="slug">' + esc(p.slug) + '</span></td>' +
-      '<td>' + esc(p.category || '—') + '</td>' +
-      '<td class="num">' + compact(p.mcap_usd) + '</td>' +
-      '<td class="num">' + compact(p.tvl_usd) + '</td>' +
-      '<td class="num">' + p.mcap_tvl.toFixed(2) + 'x</td>' +
-      '<td class="num">' + pct(p.change_7d) + '</td></tr>';
-  }).join('');
+  var liveKey = 'mcap_usd';
+  var liveDir = -1;
+
+  function renderLive() {
+    var rows = R.live.slice();
+    rows.sort(function (a, b) {
+      var av = a[liveKey], bv = b[liveKey];
+      if (av === null || av === undefined) return 1;
+      if (bv === null || bv === undefined) return -1;
+      if (typeof av === 'string') return liveDir * (av < bv ? -1 : av > bv ? 1 : 0);
+      return liveDir * (av - bv);
+    });
+    el('live-body').innerHTML = rows.map(function (p) {
+      return '<tr><td><span class="name">' + esc(p.name) + '</span><br><span class="slug">' + esc(p.slug) + '</span></td>' +
+        '<td>' + esc(p.category || '—') + '</td>' +
+        '<td class="num">' + compact(p.mcap_usd) + '</td>' +
+        '<td class="num">' + compact(p.tvl_usd) + '</td>' +
+        '<td class="num">' + p.mcap_tvl.toFixed(2) + 'x</td>' +
+        '<td class="num">' + pct(p.change_7d) + '</td></tr>';
+    }).join('');
+    document.querySelectorAll('#live-table th[data-key]').forEach(function (th) {
+      var k = th.getAttribute('data-key');
+      var label = th.textContent.replace(/ [▲▼]$/, '');
+      th.innerHTML = esc(label) + (k === liveKey ? ' <span class="arrow">' + (liveDir === 1 ? '▲' : '▼') + '</span>' : '');
+    });
+  }
+  document.querySelectorAll('#live-table th[data-key]').forEach(function (th) {
+    th.addEventListener('click', function () {
+      var k = th.getAttribute('data-key');
+      if (k === liveKey) liveDir = -liveDir;
+      else { liveKey = k; liveDir = k === 'name' || k === 'category' ? 1 : -1; }
+      renderLive();
+    });
+  });
+  renderLive();
 
   // ------------------------------------------------------------ the model view
 
@@ -217,7 +247,7 @@
     '  maturity = ' + C.maturity_floor + ' + ' + C.maturity_range + ' x (1 - exp(-age_days / ' + C.maturity_tau_days + ')), unreported age scored at ' + C.unknown_age_days + ' days\n' +
     '  reach    = 1 + ' + C.reach_k + ' x ln(chains live)</div>' +
     '<p><strong>Why these shapes.</strong> The multiples are the market\'s, read out of the snapshot itself — nothing is priced from a list of names, and the same function scores every row. The signed square root lets a strong week matter without letting a four-thousand per cent print on a small protocol buy the board. The maturity curve is Lindy: a protocol that has run for years at size with no token recorded looks more like the ones that eventually launched, and the curve saturates so age alone never tops the board. Reach is a small premium for a wider launch surface.</p>' +
-    '<p><strong>What is left out, on purpose.</strong> Protocols whose token already trades are never ranked — they sit in the Live view as the calibration\'s source. Neither is a wrapped, staked or bridged product of a token that already trades: WBTC is Bitcoin on Ethereum, not a launch of its own, so bridges, canonical bridges, liquid staking and restaking categories, exchange-branded products, names carrying a whole word wrapped, staked or staking, and versioned pools of another protocol are all set aside — the same distinctions the watchlist itself draws, applied to the whole board. A protocol below the $50M watchlist floor is ranked on exactly the same terms as one above it: the floor is where the house started reading, not where the radar stops.</p>' +
+    '<p><strong>What is left out, on purpose.</strong> Protocols whose token already trades are never ranked — they sit in the Live view as the calibration\'s source. Neither is a wrapped, staked or bridged product of a token that already trades: WBTC is Bitcoin on Ethereum, not a launch of its own, so the Bridge, Canonical Bridge, Liquid Staking, Liquid Restaking, Restaked BTC and CEX categories, products whose name opens with an exchange name, names carrying a whole word wrapped, staked or staking, and versioned pools of another protocol are all set aside — the same distinctions the watchlist itself draws, applied to the whole board. A protocol below the $50M watchlist floor is ranked on exactly the same terms as one above it: the floor is where the house started reading, not where the radar stops.</p>' +
     '<h3>The calibration, in full</h3>' +
     '<div class="tablewrap"><table><thead><tr><th>Category</th><th class="num">Live samples</th><th class="num">Median mcap/TVL</th><th class="num">Multiple used</th></tr></thead><tbody>' +
     R.calibration.table.map(function (c) {

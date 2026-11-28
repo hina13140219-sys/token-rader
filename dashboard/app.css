@@ -128,7 +128,7 @@ th[data-key] { cursor: pointer; }
 th[data-key]:hover { color: var(--glow); }
 th .arrow { color: var(--glow); }
 td.num, th.num { text-align: right; font-family: var(--mono); }
-tbody tr { cursor: pointer; }
+#board tbody tr, #view-detail tbody tr { cursor: pointer; }
 tbody tr:hover { background: rgba(79, 227, 165, 0.05); }
 .name { font-weight: 600; }
 .slug { color: var(--faint); font-family: var(--mono); font-size: 12px; }
