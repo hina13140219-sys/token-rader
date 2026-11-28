@@ -425,16 +425,16 @@ function secondChain(p: SnapshotProtocol): string | null {
   return p.chains.length > 1 ? p.chains[1]! : null;
 }
 
-/** Gas money for one transaction on a chain, by the chain's fee family. */
-function gasFor(chain: string): { one: string; weekly: string } {
+/** Gas money for one transaction on a chain, by the chain's fee family, and its native asset. */
+function gasFor(chain: string): { one: string; weekly: string; native: string } {
   const c = chain.toLowerCase();
-  if (c === 'ethereum') return { one: 'about $12 of mainnet gas', weekly: 'about $6 of gas a week' };
-  if (c === 'solana') return { one: 'about $1 of network fees', weekly: 'under $1 of fees a week' };
+  if (c === 'ethereum') return { one: 'about $12 of mainnet gas', weekly: 'about $6 of gas a week', native: 'ETH' };
+  if (c === 'solana') return { one: 'about $1 of network fees', weekly: 'under $1 of fees a week', native: 'SOL' };
   if (['base', 'arbitrum', 'optimism', 'polygon', 'zksync era', 'linea', 'scroll', 'mantle', 'blast', 'mode'].includes(c)) {
-    return { one: 'about $2 of gas', weekly: 'about $1 of gas a week' };
+    return { one: 'about $2 of gas', weekly: 'about $1 of gas a week', native: 'ETH' };
   }
-  if (c === 'bnb chain' || c === 'bsc') return { one: 'about $1 of gas', weekly: 'under $1 of gas a week' };
-  return { one: 'about $4 of gas', weekly: 'about $2 of gas a week' };
+  if (c === 'bnb chain' || c === 'bsc') return { one: 'about $1 of gas', weekly: 'under $1 of gas a week', native: 'BNB' };
+  return { one: 'about $4 of gas', weekly: 'about $2 of gas a week', native: "the chain's native token" };
 }
 
 /** How much capital one farm position carries, scaled to the protocol's own TVL. */
@@ -454,85 +454,141 @@ function holdDaysFor(age: number | null): number {
   return 30;
 }
 
-/** The category's core action and its follow-up, in words a farmer can execute. */
-function actionsFor(p: SnapshotProtocol, capital: number, chain: string): { core: string; follow: string } {
+/**
+ * The category's plan in four parts: the core action, its follow-up, what the weekly check
+ * actually inspects on this kind of protocol, and what the farm log records beyond hashes.
+ * Branch order matters: a yield aggregator is a vault product, not a swap venue, so it is
+ * matched before the DEX branch reads the word "aggregator".
+ */
+function actionsFor(p: SnapshotProtocol, capital: number, chain: string): { core: string; follow: string; check: string; log: string } {
   const c = (p.category ?? '').toLowerCase();
   const n = p.name;
   if (c.includes('lend') || c.includes('cdp') || c.includes('collateral')) {
     return {
       core: `Supply $${capital} of USDC to ${n} on ${chain} as collateral and leave the position open`,
       follow: `Borrow about 40% of the supplied value in the same asset, then supply the borrowed amount back once, so the wallet shows both sides of the market`,
+      check: `check the position's health factor and the market's utilisation, and top up collateral if the health factor drifts toward liquidation`,
+      log: `the health factor at each weekly check`,
+    };
+  }
+  if (c.includes('aggregator') && c.includes('yield')) {
+    return {
+      core: `Deposit $${capital} of USDC into ${n}'s highest-yield vault on ${chain} and keep the vault shares in the farming wallet`,
+      follow: `Leave the routing to the aggregator, but note which underlying vaults hold the deposit each week, so a strategy change is a decision and not a surprise`,
+      check: `check which vault the aggregator is routing to now and its APY against last week's figure`,
+      log: `the routing changes and the APY at each check`,
     };
   }
   if (c.includes('dex') || c.includes('aggregator')) {
     return {
       core: `Add $${capital} of liquidity to ${n}'s highest-volume pool on ${chain}, split evenly across both assets of the pair`,
       follow: `Route two or three ordinary swaps a week through ${n} itself rather than an aggregator, so the volume is recorded on the protocol`,
+      check: `check your share of the pool and the fees the position earned over the week`,
+      log: `the fees earned and the pool share at each check`,
     };
   }
   if (c.includes('bridge')) {
     return {
       core: `Bridge $${capital} of USDC from Ethereum to ${chain} through ${n}, then bridge a smaller amount back a week later so both directions are recorded`,
       follow: `Use the bridged funds in one app on ${chain} for a day before moving them, so the trip reads as use and not as a round trip`,
+      check: `confirm every transfer you started has landed on the far chain, and chase any that has not`,
+      log: `both directions of every bridge trip`,
     };
   }
   if (c.includes('staking') || c.includes('restak')) {
     return {
       core: `Stake $${capital} of the chain's staking asset through ${n} on ${chain} and keep the liquid receipt token in the same wallet`,
       follow: `Use the receipt token in one supported money market or pool, so the position earns in two places and the wallet's activity spans both`,
+      check: `check the reward rate and the length of any unbonding queue before you add more`,
+      log: `the rewards accrued and the reward rate at each check`,
     };
   }
   if (c.includes('curator') || c.includes('allocator')) {
     return {
       core: `Deposit $${capital} of USDC into a curated ${n} vault on ${chain} and keep the vault shares untouched`,
       follow: `Read the vault's allocation page once a week and note which markets the curator is funding, so a shift in strategy never surprises the position`,
+      check: `check the vault's share price and stated APY against last week's, and skim the curator's latest allocation note`,
+      log: `the share price and the allocation shifts you noticed`,
     };
   }
   if (c.includes('derivative') || c.includes('perpetual')) {
     return {
       core: `Deposit $${capital} of USDC as margin on ${n} and open one small hedged position, long and short the same asset in equal size`,
       follow: `Roll the hedge once a week and keep total volume modest and steady; the record that counts is consistent activity, not size`,
+      check: `check the hedge is still balanced, and what funding the week cost or paid`,
+      log: `the funding paid or received each week`,
     };
   }
   if (c.includes('rwa')) {
     return {
       core: `Subscribe $${capital} to ${n}'s yield asset on ${chain} through its own app and hold the asset in the farming wallet`,
       follow: `Hold through at least one full distribution or interest period, since a position closed before the first payout rarely qualifies for anything`,
+      check: `check the distribution calendar and confirm the last payout actually landed in the wallet`,
+      log: `each distribution received, with its date`,
     };
   }
   if (c.includes('basis')) {
     return {
       core: `Deposit $${capital} of USDC into ${n}'s basis strategy on ${chain} and keep the delta-neutral position open`,
       follow: `Check the position's funding and margin page weekly; a basis position that is never looked at is the one that gets liquidated quietly`,
+      check: `check the funding rate the strategy is earning and the margin headroom above liquidation`,
+      log: `the funding rate and margin headroom at each check`,
     };
   }
   if (c.includes('prediction')) {
     return {
       core: `Fund $${capital} on ${n} and take one position in its most liquid market, sized small enough to hold to settlement`,
       follow: `Settle every position you open and take one new market a week, so the account shows completed trades rather than abandoned tickets`,
+      check: `check which of your markets resolve this week and what each outcome does to the position`,
+      log: `each market's settlement result`,
     };
   }
   if (c === 'chain') {
     return {
       core: `Bridge $${capital} of USDC onto ${n} and hold a small balance of its native asset for fees, so the wallet is a resident of the chain and not a passer-by`,
       follow: `Use two or three of the chain's own apps each week — a swap, a lend, a name or a mint — and pay the fees from the same wallet`,
+      check: `check the wallet's native balance still covers a week of fees, and top it up before it runs dry`,
+      log: `the apps used each week`,
+    };
+  }
+  if (c.includes('liquidity')) {
+    return {
+      core: `Deposit $${capital}, split across both assets of a major pair, into ${n}'s managed vault on ${chain} and keep the vault shares`,
+      follow: `Let the manager rebalance the range; your job is to stay deposited through quiet weeks as well as busy ones, so the record shows a holder and not a tourist`,
+      check: `check whether the manager moved the position's range this week and what fees the vault collected`,
+      log: `the range moves and the fees collected`,
     };
   }
   if (c.includes('yield')) {
     return {
       core: `Deposit $${capital} of USDC into ${n}'s main vault on ${chain} and keep the shares in the farming wallet`,
       follow: `Compound or top up the position once a week by a small amount, so the deposit history shows a saver and not a single drive-by deposit`,
+      check: `check the vault's APY against last week's figure and whether the strategy behind it changed`,
+      log: `the APY at each check`,
     };
   }
   if (c.includes('insurance')) {
     return {
       core: `Buy $${capital} of cover from ${n} on ${chain} against a position you actually hold, and keep the policy to its term`,
       follow: `Renew the cover once before it lapses, so the wallet carries a continuous protection history rather than one expired policy`,
+      check: `confirm the cover is still in force and note the date it expires`,
+      log: `the cover amount and its expiry date`,
     };
   }
+  if (c.includes('farm')) {
+    return {
+      core: `Deposit $${capital} of USDC into ${n} on ${chain} and stake the deposit's receipt token in its farm, so the position is working in the farm and not just parked`,
+      follow: `Harvest or compound the farm rewards weekly; an unharvested reward balance is the first thing a snapshot of real users does not show`,
+      check: `check the farm's reward rate against last week's and whether the reward token changed`,
+      log: `the rewards harvested each week`,
+    };
+  }
+  const asset = /btc|bitcoin/i.test(`${p.name} ${p.category ?? ''}`) ? 'BTC, or its wrapped form on the chain,' : 'USDC';
   return {
-    core: `Deposit $${capital} of USDC into ${n} on ${chain} through its own app and keep the position open`,
+    core: `Deposit $${capital} of ${asset} into ${n} on ${chain} through its own app and keep the position open`,
     follow: `Repeat the protocol's main action once a week at a small size, so the wallet's history shows steady use of ${n} itself`,
+    check: `check its points, rewards or governance page for anything the position has earned`,
+    log: `the balance at each weekly check`,
   };
 }
 
@@ -548,16 +604,16 @@ export function farmPlan(p: SnapshotProtocol, age: number | null): string[] {
   const gas = gasFor(chain);
   const capital = capitalFor(p);
   const hold = holdDaysFor(age);
-  const { core, follow } = actionsFor(p, capital, chain);
+  const { core, follow, check, log } = actionsFor(p, capital, chain);
   const steps: string[] = [
-    `Set up a fresh wallet for ${p.name} alone and fund it from your main wallet in one transfer. Cost: ${gas.one} to fund it. Time: 10 minutes, once, and keep the seed phrase offline on paper.`,
+    `Set up a fresh wallet for ${p.name} alone and fund it from your main wallet in one transfer, leaving about $5 of ${gas.native} in it for fees. Cost: ${gas.one} to fund it. Time: 10 minutes, once, and keep the seed phrase offline on paper.`,
     `${core}. Cost: $${capital} of capital plus ${gas.one}. Time: 15 minutes to set up, then the position runs itself.`,
     `${follow}. Cost: ${gas.weekly} while you keep it up. Time: 10 minutes a week for the full ${hold} days of the plan.`,
     second === null
       ? `Hold the position open for at least ${hold} days without withdrawing, so the activity appears in more than one weekly snapshot. Cost: the $${capital} stays committed for ${hold} days. Time: ${hold} days, checked weekly.`
       : `Hold the position for at least ${hold} days and repeat the core action once on ${second}, where ${p.name} is also live. Cost: the $${capital} stays committed, plus about $2 of gas on ${second}. Time: ${hold} days, checked weekly.`,
-    `Once a week, open ${p.name}'s own site from a bookmark you typed yourself — never from a search ad or airdrop post — and check its points, rewards or governance page. Cost: nothing to check, and never pay anyone to claim. Time: 5 minutes a week.`,
-    `Keep a farm log for this wallet: the dates, the amounts and the transaction hashes of every step above. Cost: nothing but the log itself. Time: 5 minutes a week, and the log is what lets you repeat, prove or unwind the position later.`,
+    `Once a week, open ${p.name}'s own site from a bookmark you typed yourself — never from a search ad or airdrop post — and ${check}. Cost: nothing to check, and never pay anyone to claim. Time: 5 minutes a week.`,
+    `Keep a farm log for the ${p.name} wallet: the dates, the amounts, the transaction hashes and ${log} from every step above. Cost: nothing but the log itself. Time: 5 minutes a week, and the log is what lets you repeat, prove or unwind the position later.`,
   ];
   return steps.map((s) => (s.trim().length < 20 ? `${s} Keep the position open and check the protocol's own page weekly.` : s));
 }
