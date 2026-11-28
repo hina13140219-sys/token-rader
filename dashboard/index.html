@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Launch Radar — pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="blip" aria-hidden="true"></span>
+    <div>
+      <h1>Token Launch Radar</h1>
+      <p class="tagline">Protocols that record no token yet, ranked by the value a launch would carry if the market priced them like the ones that already trade.</p>
+    </div>
+  </div>
+  <dl class="stats" id="stats"></dl>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button type="button" data-view="board" class="on">Board</button>
+  <button type="button" data-view="live">Live tokens</button>
+  <button type="button" data-view="model">The model</button>
+</nav>
+
+<main>
+  <section id="view-board">
+    <form class="filters" id="filters">
+      <label>Search <input type="search" id="f-search" placeholder="name or slug"></label>
+      <label>Category <select id="f-category"><option value="">All categories</option></select></label>
+      <label>Chain <select id="f-chain"><option value="">All chains</option></select></label>
+      <label>TVL at least <select id="f-tvl">
+        <option value="0">Any size</option>
+        <option value="10000000">$10M</option>
+        <option value="50000000">$50M — the watchlist floor</option>
+        <option value="250000000">$250M</option>
+        <option value="1000000000">$1B</option>
+      </select></label>
+      <label class="check"><input type="checkbox" id="f-watch"> Watchlist only</label>
+      <span class="count" id="row-count"></span>
+    </form>
+    <div class="tablewrap">
+      <table id="board">
+        <thead><tr>
+          <th data-key="rank" class="num">Rank</th>
+          <th data-key="name">Protocol</th>
+          <th data-key="category">Category</th>
+          <th>Chains</th>
+          <th data-key="tvl_usd" class="num">TVL</th>
+          <th data-key="change_7d" class="num">7d %</th>
+          <th data-key="age_days" class="num">Age</th>
+          <th data-key="implied_value_usd" class="num">Implied value</th>
+        </tr></thead>
+        <tbody id="board-body"></tbody>
+      </table>
+    </div>
+    <p class="hint">Select any row for the protocol's detail: the full derivation of its implied value and its farm plan.</p>
+  </section>
+
+  <section id="view-detail" hidden>
+    <button type="button" class="back" id="back">← Back to the board</button>
+    <div id="detail"></div>
+  </section>
+
+  <section id="view-live" hidden>
+    <p class="lede">These protocols' tokens already trade, so the board never ranks them: it reads them. Their market caps over their TVLs are the calibration — the market's own multiples, per category, that price every row of the board.</p>
+    <div class="tablewrap">
+      <table id="live-table">
+        <thead><tr>
+          <th>Protocol</th><th>Category</th><th class="num">Market cap</th>
+          <th class="num">TVL</th><th class="num">mcap / TVL</th><th class="num">7d %</th>
+        </tr></thead>
+        <tbody id="live-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="view-model" hidden>
+    <div id="model-body"></div>
+  </section>
+</main>
+
+<footer>
+  <p id="source-line"></p>
+  <p>Implied value is this radar's own conditional claim — what a token would be worth if it were priced like comparable live tokens — never a prediction that a token will be issued. A protocol is described as recording no token, because the record is what the radar reads.</p>
+</footer>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
