@@ -247,6 +247,9 @@ tbody tr:hover { background: rgba(79, 227, 165, 0.06); box-shadow: inset 3px 0 0
 .kpi .v.big { color: var(--glow); font-size: 23px; text-shadow: 0 0 16px rgba(79, 227, 165, 0.3); }
 
 h3 { margin: 20px 0 8px; font-size: 16px; color: var(--text); }
+.peers th, .peers td { padding: 5px 10px; }
+#view-detail table.peers tbody tr { cursor: default; }
+.peers tbody tr:hover { background: rgba(79, 227, 165, 0.04); box-shadow: none; }
 .derive { font-family: var(--mono); font-size: 13.5px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; overflow-x: auto; }
 .derive .row { display: flex; justify-content: space-between; gap: 30px; padding: 3px 0; }
 .derive .row span:first-child { color: var(--muted); }

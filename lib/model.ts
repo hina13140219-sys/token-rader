@@ -125,12 +125,20 @@ export function parseSnapshot(text: string): Snapshot {
 // ------------------------------------------------------------------ the model
 
 /** The model's version label, stated on the dashboard's model view. */
-export const MODEL_VERSION = 'radar-2';
+export const MODEL_VERSION = 'radar-3';
 
 /** The model's hand-set constants. Everything else is derived from the snapshot at run time. */
 export const MODEL = {
-  /** Sample-size shrinkage: a category's median counts this many phantom global samples against it. */
-  shrink_k: 6,
+  /**
+   * Sample-size shrinkage: a category's median counts this many phantom global samples against
+   * it. radar-3 doubled it from 6: at k = 6 a single live sample still pulled its category's
+   * multiple 43% above the global median (Risk Curators: one sample at 2.97x became 0.351
+   * against a 0.246 global), which let one observation price a whole podium. At k = 12 a lone
+   * sample carries about 8% of the log-space weight and the same category prices at 0.298 —
+   * the premium a thin category may claim is now roughly what its evidence can carry, while
+   * well-sampled categories (n in the dozens) are barely moved.
+   */
+  shrink_k: 12,
   /** One live protocol's ratio is winsorised into this band before any median reads it. */
   ratio_winsor_low: 0.005,
   ratio_winsor_high: 20,
@@ -161,12 +169,24 @@ export interface CategoryMultiple {
   multiple: number;
 }
 
+/** One live-token protocol behind a category's multiple, carried so the dashboard can show it. */
+export interface PeerSample {
+  slug: string;
+  name: string;
+  tvl_usd: number;
+  mcap_usd: number;
+  /** The raw mcap/TVL ratio, before winsorisation: what the market actually printed. */
+  ratio: number;
+}
+
 /** The whole calibration: a global multiple and one row per category that has evidence. */
 export interface Calibration {
   global_multiple: number;
   global_samples: number;
   by_category: Map<string, CategoryMultiple>;
   table: CategoryMultiple[];
+  /** The individual live samples behind each category, largest TVL first, capped for size. */
+  samples: Map<string, PeerSample[]>;
 }
 
 /** The median of a non-empty list, on a sorted copy (the input order is never disturbed). */
@@ -185,6 +205,7 @@ const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.m
  */
 export function calibrate(protocols: SnapshotProtocol[]): Calibration {
   const ratios = new Map<string, number[]>();
+  const peers = new Map<string, PeerSample[]>();
   const all: number[] = [];
   for (const p of protocols) {
     if (p.mcap_usd === null || p.mcap_usd <= 0 || p.tvl_usd <= 0) continue;
@@ -197,6 +218,22 @@ export function calibrate(protocols: SnapshotProtocol[]): Calibration {
     const list = ratios.get(key);
     if (list === undefined) ratios.set(key, [r]);
     else list.push(r);
+    // The sample itself is kept, raw ratio and all, so a reader can inspect the very evidence
+    // a category's multiple rests on instead of taking the median on faith.
+    const sample: PeerSample = {
+      slug: p.slug,
+      name: p.name,
+      tvl_usd: p.tvl_usd,
+      mcap_usd: p.mcap_usd,
+      ratio: roundTo(p.mcap_usd / p.tvl_usd, 3),
+    };
+    const plist = peers.get(key);
+    if (plist === undefined) peers.set(key, [sample]);
+    else plist.push(sample);
+  }
+  for (const list of peers.values()) {
+    list.sort((a, b) => b.tvl_usd - a.tvl_usd || (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0));
+    if (list.length > 12) list.length = 12;
   }
   if (all.length === 0) throw new SnapshotError('snapshot carries no live-token protocol with both a market cap and a TVL to calibrate from');
   const globalMedian = median(all);
@@ -223,6 +260,7 @@ export function calibrate(protocols: SnapshotProtocol[]): Calibration {
     global_samples: all.length,
     by_category: byCategory,
     table,
+    samples: peers,
   };
 }
 
@@ -415,14 +453,32 @@ export function boardIssue(board: BoardRow[], snapshot: Snapshot): string | null
 
 // ------------------------------------------------------------------ farm plans
 
-/** The first chain a protocol names, or a neutral phrase for a chainless record. */
-function mainChain(p: SnapshotProtocol): string {
-  return p.chains.length > 0 ? p.chains[0]! : 'its main chain';
+/** One transaction's cost in dollars, by the chain's fee family: the plan's chain arithmetic. */
+function gasCost(chain: string): number {
+  const c = chain.toLowerCase();
+  if (c === 'ethereum') return 12;
+  if (c === 'solana') return 1;
+  if (['base', 'arbitrum', 'optimism', 'polygon', 'zksync era', 'linea', 'scroll', 'mantle', 'blast', 'mode'].includes(c)) return 2;
+  if (c === 'bnb chain' || c === 'bsc') return 1;
+  return 4;
 }
 
-/** A second chain to spread activity over, when the protocol is live on more than one. */
-function secondChain(p: SnapshotProtocol): string | null {
-  return p.chains.length > 1 ? p.chains[1]! : null;
+/**
+ * The chain a plan works on: the cheapest chain the protocol itself is live on, earliest
+ * listed on a tie. A plan that defaults to the first-listed chain sends the reader to
+ * Ethereum mainnet gas even when the same protocol runs on Ink or Solana for cents — the
+ * record's own chain list is the fix, not a preference of the author's.
+ */
+function planChain(p: SnapshotProtocol): string {
+  if (p.chains.length === 0) return 'its main chain';
+  let best = p.chains[0]!;
+  for (const c of p.chains) if (gasCost(c) < gasCost(best)) best = c;
+  return best;
+}
+
+/** A second chain to spread activity over: the first listed chain that is not the plan's. */
+function secondChain(p: SnapshotProtocol, chosen: string): string | null {
+  return p.chains.find((c) => c !== chosen) ?? null;
 }
 
 /** Gas money for one transaction on a chain, by the chain's fee family, and its native asset. */
@@ -437,13 +493,20 @@ function gasFor(chain: string): { one: string; weekly: string; native: string } 
   return { one: 'about $4 of gas', weekly: 'about $2 of gas a week', native: "the chain's native token" };
 }
 
-/** How much capital one farm position carries, scaled to the protocol's own TVL. */
-function capitalFor(p: SnapshotProtocol): number {
-  if (p.tvl_usd >= 5_000_000_000) return 250;
-  if (p.tvl_usd >= 1_000_000_000) return 150;
-  if (p.tvl_usd >= 100_000_000) return 100;
-  if (p.tvl_usd >= 10_000_000) return 75;
-  return 50;
+/**
+ * How much capital one farm position carries, scaled to the protocol's own TVL — and floored
+ * when the plan's chain is Ethereum mainnet: two mainnet transactions at about $12 each would
+ * eat a sixth of a $150 position before it earns anything, so a mainnet-only plan sizes up to
+ * $500, where the same fees are a tolerable cost of the record it buys.
+ */
+function capitalFor(p: SnapshotProtocol, chain: string): number {
+  let capital = 50;
+  if (p.tvl_usd >= 5_000_000_000) capital = 250;
+  else if (p.tvl_usd >= 1_000_000_000) capital = 150;
+  else if (p.tvl_usd >= 100_000_000) capital = 100;
+  else if (p.tvl_usd >= 10_000_000) capital = 75;
+  if (chain.toLowerCase() === 'ethereum') capital = Math.max(capital, 500);
+  return capital;
 }
 
 /** How long a position is held, from the protocol's age: younger records get a longer window. */
@@ -460,7 +523,7 @@ function holdDaysFor(age: number | null): number {
  * Branch order matters: a yield aggregator is a vault product, not a swap venue, so it is
  * matched before the DEX branch reads the word "aggregator".
  */
-function actionsFor(p: SnapshotProtocol, capital: number, chain: string): { core: string; follow: string; check: string; log: string } {
+function actionsFor(p: SnapshotProtocol, capital: number, chain: string, second: string | null): { core: string; follow: string; check: string; log: string } {
   const c = (p.category ?? '').toLowerCase();
   const n = p.name;
   if (c.includes('lend') || c.includes('cdp') || c.includes('collateral')) {
@@ -488,9 +551,15 @@ function actionsFor(p: SnapshotProtocol, capital: number, chain: string): { core
     };
   }
   if (c.includes('bridge')) {
+    // A bridge plan names a destination: the plan's chain, unless the plan already sits on
+    // Ethereum, in which case the second chain is the far side (or the text says so plainly).
+    const far = chain.toLowerCase() === 'ethereum' ? second : chain;
     return {
-      core: `Bridge $${capital} of USDC from Ethereum to ${chain} through ${n}, then bridge a smaller amount back a week later so both directions are recorded`,
-      follow: `Use the bridged funds in one app on ${chain} for a day before moving them, so the trip reads as use and not as a round trip`,
+      core:
+        far === null
+          ? `Bridge $${capital} of USDC from Ethereum to a chain ${n} serves, then bridge a smaller amount back a week later so both directions are recorded`
+          : `Bridge $${capital} of USDC from Ethereum to ${far} through ${n}, then bridge a smaller amount back a week later so both directions are recorded`,
+      follow: `Use the bridged funds in one app on ${far ?? chain} for a day before moving them, so the trip reads as use and not as a round trip`,
       check: `confirm every transfer you started has landed on the far chain, and chase any that has not`,
       log: `both directions of every bridge trip`,
     };
@@ -599,18 +668,20 @@ function actionsFor(p: SnapshotProtocol, capital: number, chain: string): { core
  * a reader can actually control.
  */
 export function farmPlan(p: SnapshotProtocol, age: number | null): string[] {
-  const chain = mainChain(p);
-  const second = secondChain(p);
+  const chain = planChain(p);
+  const second = secondChain(p, chain);
   const gas = gasFor(chain);
-  const capital = capitalFor(p);
+  const capital = capitalFor(p, chain);
   const hold = holdDaysFor(age);
-  const { core, follow, check, log } = actionsFor(p, capital, chain);
-  // Step 1's caution scales with the protocol's size: treasury-grade custody at the top of the
-  // board, an address check in the middle, a test deposit first at the small end — one template
-  // for every row was the plan's last piece of boilerplate.
+  const { core, follow, check, log } = actionsFor(p, capital, chain, second);
+  // Step 1's caution scales with the position and the protocol, not with one template: a
+  // mainnet-sized position earns treasury-grade custody advice, a mid-size protocol earns an
+  // address check, a small one earns a test deposit first. (An earlier version keyed custody
+  // to the protocol's TVL alone and so prescribed a multisig for a $150 position — the
+  // caution now follows the money the reader actually puts in.)
   const setupNote =
-    p.tvl_usd >= 500_000_000
-      ? `At ${p.name}'s size, treat the setup as treasury work: fund it from a hardware wallet or a multisig if you have one, not from a hot key on a laptop.`
+    capital >= 500
+      ? `The position is $${capital}, so treat the wallet as treasury-grade: fund it from a hardware wallet or a multisig if you have one, not from a hot key on a laptop.`
       : p.tvl_usd >= 50_000_000
         ? `Before funding, verify the app address and the deposit contract against ${p.name}'s own documentation — a protocol of this size is worth two minutes of paranoia.`
         : `${p.name} is small, so verify the deployment is the real one (contract address checked against its own docs) and send a $10 test deposit before the full amount.`;
@@ -620,7 +691,7 @@ export function farmPlan(p: SnapshotProtocol, age: number | null): string[] {
     `${follow}. Cost: ${gas.weekly} while you keep it up. Time: 10 minutes a week for the full ${hold} days of the plan.`,
     second === null
       ? `Hold the position open for at least ${hold} days without withdrawing, so the activity appears in more than one weekly snapshot. Cost: the $${capital} stays committed for ${hold} days. Time: ${hold} days, checked weekly.`
-      : `Hold the position for at least ${hold} days and repeat the core action once on ${second}, where ${p.name} is also live. Cost: the $${capital} stays committed, plus about $2 of gas on ${second}. Time: ${hold} days, checked weekly.`,
+      : `Hold the position for at least ${hold} days and repeat the core action once on ${second}, where ${p.name} is also live. Cost: the $${capital} stays committed, plus ${gasFor(second).one} on ${second}. Time: ${hold} days, checked weekly.`,
     `Once a week, open ${p.name}'s own site from a bookmark you typed yourself — never from a search ad or airdrop post — and ${check}. Cost: nothing to check, and never pay anyone to claim. Time: 5 minutes a week.`,
     `Keep a farm log for the ${p.name} wallet: the dates, the amounts, the transaction hashes and ${log} from every step above. Cost: nothing but the log itself. Time: 5 minutes a week, and the log is what lets you repeat, prove or unwind the position later.`,
   ];
@@ -656,7 +727,12 @@ export interface RadarData {
   watchlist_size: number;
   board_size: number;
   live_size: number;
-  calibration: { global_multiple: number; global_samples: number; table: CategoryMultiple[] };
+  calibration: {
+    global_multiple: number;
+    global_samples: number;
+    table: CategoryMultiple[];
+    samples: Record<string, PeerSample[]>;
+  };
   rows: RadarRow[];
   live: LiveRow[];
 }
@@ -693,7 +769,12 @@ export function buildRadar(snapshot: Snapshot): { board: BoardRow[]; radar: Rada
     watchlist_size: snapshot.watchlist.length,
     board_size: board.length,
     live_size: live.length,
-    calibration: { global_multiple: cal.global_multiple, global_samples: cal.global_samples, table: cal.table },
+    calibration: {
+      global_multiple: cal.global_multiple,
+      global_samples: cal.global_samples,
+      table: cal.table,
+      samples: Object.fromEntries(cal.samples),
+    },
     rows: board,
     live,
   };

@@ -1,10 +1,20 @@
 # The Token Radar model — what it claims, how it computes, what it leaves out
 
-Model version: **radar-2** (`MODEL_VERSION` in `lib/model.ts`). This document
+Model version: **radar-3** (`MODEL_VERSION` in `lib/model.ts`). This document
 describes the model exactly as implemented. Every constant quoted below is
 read from the `MODEL` table in `lib/model.ts`; every measured figure is from
 the build log of the run against the sealed snapshot (DefiLlama, frozen
 2026-11-14: 758 protocols, 40 on the watchlist).
+
+**What changed in radar-3** (2026-11-29, after an external review of the
+radar-2 board): the shrinkage constant doubled, k = 6 → 12, for the reason
+given under the anchor below; farm plans now work on the cheapest chain the
+protocol itself is live on instead of the first one listed, size a
+mainnet-only position up to $500 so mainnet gas cannot eat a sixth of it,
+and key their custody caution to the position's size rather than the
+protocol's; and every detail view now names the comparable live protocols
+behind its category's multiple, with their TVL, market cap and raw ratio,
+so the calibration can be inspected rather than taken on faith.
 
 ## The claim
 
@@ -35,11 +45,15 @@ is evidence but can never set a category's price alone.
 
 - A category's raw multiple is the **median** of its (winsorised) ratios.
 - That median is then **shrunk toward the global median in log space**, with
-  the category's sample count `n` weighted against `k = 6` phantom global
-  samples: `multiple = exp( (n·ln(category median) + 6·ln(global median)) / (n + 6) )`.
+  the category's sample count `n` weighted against `k = 12` phantom global
+  samples: `multiple = exp( (n·ln(category median) + 12·ln(global median)) / (n + 12) )`.
   Ratios bunch multiplicatively, so log space is where shrinkage belongs: a
   thin category is pulled honestly toward the market-wide figure, a
-  well-sampled one barely moves.
+  well-sampled one barely moves. radar-2 shipped k = 6; at that strength a
+  single live sample still pulled its category's multiple 43% above the
+  global median, which let one observation price a whole podium. At k = 12 a
+  lone sample carries about 8% of the log-space weight, and the premium a
+  thin category may claim is roughly what its evidence can carry.
 - The result is **clamped to [0.03, 2.5]**.
 - A protocol whose category has no live evidence is priced at the global
   multiple, and the dashboard's detail view says so in words.
@@ -49,16 +63,19 @@ and a **global median of 0.2460** (independently re-derived in the build log,
 2026-11-28). Two worked examples of the shrinkage doing its job:
 
 - **Risk Curators** rests on a *single* live sample (api3) with a median
-  ratio of 2.975; shrinkage pulls the multiple actually used to **0.3512**. The board's
-  top three rows sit in this category, and the model view's calibration table
-  prints `samples = 1` beside the multiple rather than hiding the thin
-  evidence.
+  ratio of 2.975; shrinkage pulls the multiple actually used to **0.298** —
+  21% above the global median, not the 12× the raw sample prints. The
+  board's top three rows still sit in this category, because their TVLs
+  ($2.76B, $2.75B, $1.58B) are the board's largest; what the stronger
+  shrinkage removes is the evidence-thin premium on top of that size, and
+  the detail view names api3 as the category's whole evidence rather than
+  hiding it.
 - **Polymarket International**'s category sample trades at ~400× its recorded
   TVL. Winsorisation caps that ratio at 20 before the median reads it; the
-  multiple used is **0.4611**, putting the row at rank #6 with a $169M implied
+  multiple used is **0.345**, putting the row at rank #6 with a $127M implied
   value — lifted, not crowned, by one wild comparable.
-- **Lending**, with 15 live samples, moves only from 0.155 (arithmetic
-  shrinkage) to 0.151 (log space): on real evidence the method choice barely
+- **Lending**, with 15 live samples, moves only from 0.183 (arithmetic
+  shrinkage) to 0.174 (log space): on real evidence the method choice barely
   matters, which is the point.
 
 Exchange tokens are excluded from the calibration evidence (the `CEX`
@@ -93,7 +110,7 @@ is worth something, not much.
 ### The board the formula produces
 
 On the sealed snapshot: **198 rows**, all **40 watchlist slugs covered**,
-implied values from **$1.06B** (sentora-curator) down to **$813K**. Rows sort
+implied values from **$900M** (sentora-curator) down to **$919K**. Rows sort
 by implied value descending, then TVL descending, then slug ascending — a
 total order, so two runs of the program produce byte-identical output. There
 is no clock, no randomness and no network anywhere in the pipeline.
@@ -127,21 +144,24 @@ is no clock, no randomness and no network anywhere in the pipeline.
 ## Robustness, measured
 
 The constants above were swept on the sealed snapshot before this document was
-finalised: 85 boards in all were recomputed across a plausible box around the
-shipped values (shrinkage k from 3 to 12, the winsor band from [0.002, 10] to
-[0.01, 40], the multiple cap from 2.0 to 3.0, plus growth-k and maturity-tau
-variants). The board's overall order barely moves — the Spearman rank
-correlation with the shipped board stays between 0.982 and 1.000 across the
-box (median 0.988), the average watchlist row moves about 3 ranks in a typical
-variant, and under the growth and maturity variants the top row never changes
-and at least nine of the top ten survive. The one large mover anywhere in the
-box is reti-pooling (rank 95 on the shipped board), which falls to 155 only at
-the least conservative corner — shrinkage k = 3 with the winsor floor at
-0.002 — a thin-evidence row in a dense part of the board. It is disclosed
-rather than tuned away: the shipped constants were kept, because the corner
-that moves it is exactly the corner the shrinkage exists to distrust. The
-sweep's full results are recorded in the build log (2026-11-29,
-continuous-improvement pass).
+finalised, and the sweep was re-run around radar-3's new centre when the
+shrinkage changed: 85 boards in all were recomputed across a plausible box
+around the shipped values (shrinkage k from 6 to 24, the winsor band from
+[0.002, 10] to [0.01, 40], the multiple cap from 2.0 to 3.0, plus growth-k and
+maturity-tau variants). The board's overall order barely moves — the Spearman
+rank correlation with the shipped board stays between 0.987 and 1.000 across
+the box (median 0.996), the average watchlist row moves about 2 ranks in a
+typical variant, and under the growth and maturity variants the top row never
+changes and at least nine of the top ten survive. The one large mover anywhere
+in the box is reti-pooling (rank 76 on the shipped board), which falls to 108
+only at the least-shrunk corner — shrinkage k = 6 with the winsor floor at
+0.002 — a thin-evidence row (its category rests on 2 samples) in a dense part
+of the board. It is disclosed rather than tuned away. Two honest footnotes:
+the stronger shrinkage halved the worst watchlist swing the radar-2 sweep
+measured (60 ranks there, 32 here); and k = 12 was chosen for the
+thin-category pricing discipline above, not because it minimises that tail
+metric — a k = 6 corner of the box scores 27 on it instead of 32. The sweep's
+full results are recorded in the build log (2026-11-29, radar-3 pass).
 
 ## Limitations, stated plainly
 

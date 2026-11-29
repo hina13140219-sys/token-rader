@@ -160,6 +160,22 @@
     var refNote = globalRef === null
       ? ''
       : ' Reference point: at the global multiple (' + R.calibration.global_multiple.toFixed(3) + ') instead of this category\'s, the same row reads ' + usd(globalRef) + ' — the category\'s own live evidence accounts for the difference.';
+    // The comparables: the actual live-token protocols behind this category's multiple, named
+    // with their own figures, so the calibration can be inspected rather than taken on faith.
+    var samples = (R.calibration.samples && R.calibration.samples[r.category || '']) || [];
+    var shown = Math.min(8, samples.length);
+    var compBlock = '';
+    if (cal && samples.length) {
+      compBlock =
+        '<h3>The live evidence behind the ' + esc(r.category || 'uncategorised') + ' multiple</h3>' +
+        '<div class="tablewrap"><table class="peers"><thead><tr><th>Live protocol</th><th class="num">TVL</th><th class="num">Market cap</th><th class="num">Mcap / TVL</th></tr></thead><tbody>' +
+        samples.slice(0, shown).map(function (s) {
+          return '<tr><td><span class="name">' + esc(s.name) + '</span> <span class="slug">' + esc(s.slug) + '</span></td>' +
+            '<td class="num">' + compact(s.tvl_usd) + '</td><td class="num">' + compact(s.mcap_usd) + '</td><td class="num">' + s.ratio.toFixed(2) + 'x</td></tr>';
+        }).join('') + '</tbody></table></div>' +
+        '<p class="hint">Ratios are the raw market prints; the model winsorises them to [' + R.constants.ratio_winsor_low + ', ' + R.constants.ratio_winsor_high + '] and shrinks the median toward the global multiple before pricing with it.' +
+        (cal.samples > shown ? ' Showing the ' + shown + ' largest of the ' + cal.samples + ' samples by TVL.' : '') + '</p>';
+    }
     el('detail').innerHTML =
       '<div class="detail-head"><h2>' + esc(r.name) + '</h2>' +
       '<span class="cat">' + esc(r.category || 'Uncategorised') + '</span>' +
@@ -182,17 +198,18 @@
       '<div class="row total"><span>Implied value</span><span>' + usd(r.implied_value_usd) + '</span></div>' +
       '</div>' +
       '<p class="hint">Calibration: ' + calNote + '. Chains: ' + esc(r.chains.join(', ') || 'none recorded') + '.' + refNote + '</p>' +
+      compBlock +
       '<h3>The farm plan</h3>' +
       '<ol class="plan">' + r.farm_steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
       (peers.length
-        ? '<h3>The top of the board in ' + esc(r.category || 'this category') + '</h3><div class="tablewrap"><table><tbody>' +
+        ? '<h3>The top of the board in ' + esc(r.category || 'this category') + '</h3><div class="tablewrap"><table class="boardpeers"><tbody>' +
           peers.map(function (p) {
             return '<tr data-slug="' + esc(p.slug) + '"><td class="num">' + p.rank + '</td><td><span class="name">' + esc(p.name) + '</span></td>' +
               '<td class="num">' + compact(p.tvl_usd) + '</td><td class="num implied">' + compact(p.implied_value_usd) + '</td></tr>';
           }).join('') + '</tbody></table></div>'
         : '');
     switchView('detail');
-    var peerTable = el('detail').querySelector('table');
+    var peerTable = el('detail').querySelector('table.boardpeers');
     if (peerTable) peerTable.addEventListener('click', function (ev) {
       var tr = ev.target.closest('tr[data-slug]');
       if (tr) showDetail(tr.getAttribute('data-slug'));
@@ -268,7 +285,7 @@
     '<h3>Limits, stated plainly</h3>' +
     '<p>TVL is a stock, not a flow: the snapshot carries no revenue, fees or user counts, so the model cannot tell a protocol earning real fees from one renting mercenary liquidity — the category multiple absorbs some of that, none of it entirely. The growth factor reads a single 7-day window, so a protocol mid-pump or mid-crash on the snapshot date is priced partly on that accident. The live multiples embed that date\'s market sentiment, froth included; winsorisation and shrinkage bound the weather, they do not remove it. Categories are DefiLlama\'s coarse taxonomy and a few rest on very few live samples — the counts are printed above and in every detail view, but a multiple from one sample is still a multiple from one sample. Age is the DefiLlama listing date, not the true launch. And an implied value is not a launch probability: a high row says what a token would be worth if priced like its live peers, never that one is planned or imminent.</p>' +
     '<h3>Robustness, measured</h3>' +
-    '<p>The constants above were swept, not just asserted: 85 boards in all were recomputed on this snapshot across a plausible box around them (shrinkage k from 3 to 12, the winsor band from [0.002, 10] to [0.01, 40], the multiple cap from 2.0 to 3.0, plus growth and maturity variants). The board\'s overall order barely moves — the rank correlation with this board stays between 0.982 and 1.000 across the box, the average watchlist row moves about 3 ranks in a typical variant, and under the growth and maturity variants the top row never changes and at least nine of the top ten survive. The one large mover anywhere in the box is reti-pooling (rank 95 here), which falls to 155 only at the least conservative corner — shrinkage k = 3 with the winsor floor at 0.002 — a thin-evidence row in a dense part of the board. It is disclosed rather than tuned away: the shipped constants were kept, because the corner that moves it is exactly the corner the shrinkage exists to distrust.</p>' +
+    '<p>The constants above were swept, not just asserted: 85 boards in all were recomputed on this snapshot across a plausible box around them (shrinkage k from 6 to 24, the winsor band from [0.002, 10] to [0.01, 40], the multiple cap from 2.0 to 3.0, plus growth and maturity variants). The board\'s overall order barely moves — the rank correlation with this board stays between 0.987 and 1.000 across the box, the average watchlist row moves about 2 ranks in a typical variant, and under the growth and maturity variants the top row never changes and at least nine of the top ten survive. The one large mover anywhere in the box is reti-pooling (rank 76 here), which falls to 108 only at the least-shrunk corner — shrinkage k = 6 with the winsor floor at 0.002 — a thin-evidence row in a dense part of the board. It is disclosed rather than tuned away. The shrinkage itself was doubled in radar-3 (k = 6 to 12) after review showed a single live sample could still pull its category\'s multiple 43% above the global median; at k = 12 that premium is 21%, and the worst watchlist swing across the box halved against the previous sweep, from 60 ranks to 32.</p>' +
     '</div>';
 
   // ------------------------------------------------------------ view switching

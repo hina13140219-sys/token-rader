@@ -90,7 +90,7 @@ function copyTree(from: string, to: string): string[] {
 const pageFiles = copyTree(join(here, 'dashboard'), join(out, 'dashboard'));
 const shots = copyTree(join(here, 'screenshots'), join(out, 'screenshots'));
 if (shots.length < 3 || shots.length > SCREENSHOT_CAPS.max) {
-  process.stderr.write(`radar: screenshots/ holds ${shots.length} files: hand in 3 or 4, the board, a detail view and a filtered view\n`);
+  process.stderr.write(`radar: screenshots/ holds ${shots.length} files: hand in 3 or 4, the board, a detail view and the model view\n`);
   process.exit(1);
 }
 for (const name of shots) {

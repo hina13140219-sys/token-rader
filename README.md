@@ -55,7 +55,7 @@ wrapped/staked/versioned variants) are excluded from the launch ranking: they
 are not launches waiting to happen.
 
 The current snapshot produces a **198-row board** covering **all 40 watchlist
-protocols**, with implied values from ≈ $1.06B down to ≈ $0.8M.
+protocols**, with implied values from ≈ $0.90B down to ≈ $0.9M.
 
 ### Farm plans
 
@@ -65,7 +65,9 @@ hold, what to check weekly, and what to record in a farm log — plus a standing
 safety step (verify contracts and official links; phishing is the main way
 farmers lose money). Plans are generated from the protocol's own record — its
 category, chains and TVL tier set the actions, the capital band and the fee
-asset — not pasted from a slogan template.
+asset — not pasted from a slogan template. Each plan works on the cheapest
+chain the protocol itself is live on, and a mainnet-only position is sized up
+to $500 so Ethereum gas stays a small share of the capital it serves.
 
 ## Running it
 
@@ -100,8 +102,9 @@ node main.ts [--input <snapshot.json|directory>] [--output <directory>]
 - **Board** — the ranked radar: sortable, filterable by category, chain, TVL
   band and age, with watchlist rows flagged and model factors expandable.
 - **Detail** — one protocol per view: headline numbers, the full implied-value
-  derivation factor by factor, where it sits among its category's live-token
-  peers, and the complete farm plan.
+  derivation factor by factor, the named live-token comparables behind its
+  category's multiple (TVL, market cap and raw mcap/TVL for each), where it
+  sits among its category peers on the board, and the complete farm plan.
 - **Live** — the already-tokenized protocols, ranked by market cap with their
   market-cap/TVL multiples: the public source of the model's calibration.
 - **Model** — the formula, the constants, and the per-category calibration
@@ -115,8 +118,8 @@ Captures of the dashboard generated from the sealed snapshot, at 1440×900:
   top rows by implied value.
 - `screenshots/2-detail.png` — the detail view for the #1 protocol, with its
   value derivation and farm plan.
-- `screenshots/3-filtered.png` — the board with a filter applied, showing the
-  narrowed result set and the active filter controls.
+- `screenshots/3-model.png` — the model view: the formula, the constants, the
+  calibration table and the measured robustness of the board.
 
 ## Provenance and honesty notes
 

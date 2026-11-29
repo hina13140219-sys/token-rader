@@ -489,3 +489,66 @@ at 1440×900 on the same Puppeteer route (the filtered view reproduces the
 P3 state: Risk Curators + watchlist only, 12 of 198) and visually
 inspected: 1-board.png 204,521 B, 2-detail.png 239,503 B,
 3-filtered.png 237,210 B; zero console errors.
+
+## 2026-11-29 (radar-3 pass, at the user's direction) — model change, farm-plan realism, comparables, new screenshot trio
+
+An external review of the radar-2 screenshots (relayed by the user, who then
+directed "fix all of it") raised four points; all four were taken. Two of the
+review's own figures were wrong and are corrected here for the record: the
+Risk Curators sample ratio is 2.9747, not 2.479, and the global-multiple
+reference price for the top row was $743,086,860, not $741M.
+
+1. **Shrinkage k = 6 → 12 (MODEL_VERSION radar-2 → radar-3).** At k = 6 a
+   single live sample still pulled its category's multiple 43% above the
+   global median (Risk Curators 0.3512 against a 0.2460 global). At k = 12 a
+   lone sample carries ~8% of the log-space weight: Risk Curators prices at
+   0.2980 (+21%), sentora-curator's implied value falls $1,060.8M →
+   $900.1M, steakhouse-financial $994M → $843M, gauntlet $694M → $589M.
+   Measured across k ∈ {6, 9, 12, 16, 24} before deciding: the podium stays
+   Risk Curators at every k, because those three rows hold the board's
+   largest TVLs ($2.76B / $2.75B / $1.58B) — the fix compresses the
+   evidence-thin premium, it does not manufacture a different podium, and
+   MODEL.md says so in words. Polymarket International: multiple 0.4611 →
+   0.345, rank #6, $127M.
+2. **Farm plans are chain-aware.** The plan's working chain is now the
+   cheapest chain the protocol itself is live on (fee families: Ethereum
+   $12, default $4, L2 $2, Solana/BNB $1; earliest listed wins a tie) instead
+   of chains[0]: 55 of 85 multi-chain rows changed working chain. Sentora's
+   plan now runs on Solana — $150 of capital plus ~$1 of fees, where
+   radar-2 prescribed $24 of mainnet gas on the same $150. A mainnet-only
+   plan sizes its capital up to a $500 floor (Symbiotic: $500, gas ≈ 5%),
+   step 4 quotes the second chain's real gas instead of a flat $2, and
+   step 1's custody caution is keyed to the position's size (the $500 tier
+   earns the hardware-wallet/multisig note) rather than the protocol's TVL
+   alone — radar-2's TVL keying prescribed a multisig for a $150 position.
+3. **Comparables in every detail view.** calibrate() now also carries the
+   individual live samples behind each category (name, TVL, market cap,
+   raw ratio; largest TVL first, capped at 12 per category): 116 samples
+   across 33 categories, 11,509 B in data.js. The detail view renders them
+   as a table under the derivation — for Risk Curators it shows Api3 alone
+   ($11.8M TVL, $35.0M mcap, 2.98x), which is the honest face of a
+   one-sample category. (The click handler for the board-peers table was
+   re-scoped to table.boardpeers so the new table cannot steal it.)
+4. **Screenshot trio.** 3-filtered.png retired; 3-model.png (the model
+   view) takes its place — board + detail + model, per the review. README
+   and the main.ts error string updated to match.
+
+**Sensitivity sweep re-run around the new centre** (experiments/, harness
+regenerated from the radar-3 model; box shrink {6,12,24} × winsor_high
+{10,20,40} × winsor_low {0.002,0.005,0.01} × cap {2.0,2.5,3.0} + OAT growth
+{0.03,0.08} and tau {548,1095}; 85 boards): Spearman vs the shipped board
+worst 0.9872, median 0.9955; watchlist mean |Δrank| median 1.75; worst
+watchlist swing 32 (reti-pooling, shipped rank 76 → 108, only at the
+least-shrunk corner k = 6 + winsor floor 0.002) — half of radar-2's worst
+swing (60). Minimax R: shipped 32 vs best-in-box 27 at k = 6 corners; k = 12
+was chosen for the thin-category discipline, not for that metric, and
+MODEL.md's robustness section discloses both facts. OAT: rank 1 never
+changes; top-10 overlap ≥ 9/10; tau variants Spearman ≥ 0.9997.
+
+Gate self-check: two runs byte-identical; board.json 418,110 B;
+dashboard 34,851 B of the 65,536 B cap; dossier.json 920,748 B of the
+1.5 MiB cap; zero http(s) in the dashboard. Screenshots re-captured at
+1440×900 (Puppeteer, zero console errors) and visually inspected:
+1-board.png 206,291 B (new top: $900.1M / $843.1M / $588.7M), 2-detail.png
+216,170 B (multiple 0.298, comparables table with Api3, Solana farm plan),
+3-model.png 240,589 B (formula shows k = 12).
