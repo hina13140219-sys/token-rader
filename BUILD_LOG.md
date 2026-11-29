@@ -622,3 +622,38 @@ detail capture's visible sliver of farm step 1 predates the deepening — and
 the palette recipe above applied to the fresh captures. This session had no
 browser, so the re-capture remains a Phase B step for the submitting
 session, exactly as the runbook already prescribes.
+
+## 2026-11-30 (Phase B screenshot re-capture session) — fresh captures from the current output, gate re-check green, push pending
+
+- Re-captured all three screenshots from the CURRENT generated output
+  (Puppeteer + Chrome for Testing, pipe route, viewport 1440×900, page from
+  the generated tree): stats verified on the page first — 198 ranked,
+  watchlist 40/40, 32 live set aside, snapshot 2026-11-14; zero console
+  errors. 1-board (default board), 2-detail (rank 1 Sentora Curator — the
+  farm plan now shows the deepened 7-step text: step 1 with its [Once] tag
+  and named entry point; the pre-deepening sliver is gone), 3-model
+  (formula with k = 12).
+- Palette recipe applied (RGB, 256 colours, FASTOCTREE, no dithering,
+  optimised PNG): 1-board.png 60,970 B, 2-detail.png 58,965 B,
+  3-model.png 71,210 B (byte-identical to the previous capture — the model
+  view did not change). All 1440×900, fully decodable, visually inspected
+  after quantisation: text and numbers crisp.
+- Pipeline re-run twice after installing the captures: diff -r clean;
+  board.json md5 unchanged (2dd80e65…) — ranking and implied values are
+  byte-identical to the committed radar-3 board (top: sentora-curator
+  $900,135,861 / steakhouse-financial $843,090,704 / gauntlet
+  $588,713,803). dossier.json 291,540 B (cap 1.5 MiB).
+- Gate self-check 12/12: determinism; 198 rows; ranks 1..N; implied
+  non-increasing; watchlist 40/40; farm steps 7 per row, 188–565 trimmed
+  chars; dashboard 3 files, 34,851 B of the 65,536 B cap, zero http(s);
+  app.js passes node --check; DOM-stub smoke test 18/18; screenshots
+  shape; dossier size and rebuild identity; runtime ~0.35 s.
+- Judge-view review: dossier carries the three fresh images in order and
+  the dashboard text only; no stale step counts, no leftover figures
+  (the two "k = 6" mentions are the robustness narrative — a sweep corner
+  and the radar-3 change note — and are accurate).
+- Push: the tunnel route reaches GitHub (ls-remote answered), but the
+  repo deploy key file used on 2026-11-29 was not found on this machine
+  and the default ~/.ssh/id_ed25519 is not authorised for the repo
+  ("Permission denied (publickey)"). Commits stay local until the key is
+  located or a new deploy key is added by the user.
