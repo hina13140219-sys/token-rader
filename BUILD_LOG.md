@@ -464,3 +464,28 @@ the treasury-grade step 1 all render; zero console errors. 1-board.png and
 - The experiments/ harness and live/ prototype live outside the build repo;
   if the live version is ever productised, the rank-delta and "left the
   board" views from LIVE-VERSION.md point 5 are the next step.
+
+## 2026-11-29 (UI refresh, at the user's request) — dashboard restyled, presentation only
+
+The user looked at the three screenshots and asked for a UI update. The
+refresh is confined to dashboard/app.css (6,670 → 9,663 B); app.js,
+index.html, the model and every number are untouched — board.json came out
+byte-identical (418,353 B) and the two-run determinism check stayed clean.
+
+What changed visually: gradient panels with a soft drop shadow; the folder
+tabs became segmented pills with a glowing active state; the table head is
+now sticky; rows gained a whisper of zebra striping and a green inset bar
+on hover; the board's first three rows carry a podium tint with
+gold/silver/bronze rank numerals; the watchlist badge is a soft filled
+amber instead of an outline; the logo blip pings like a radar sweep
+(disabled under prefers-reduced-motion); the title and the headline
+figures picked up a phosphor glow; inputs gained a focus ring; KPI cards
+and the derivation block sit on gradients.
+
+Gate self-check: dashboard 32,982 B of the 65,536 B cap; dossier.json
+787,013 B (was 783,951 — the larger stylesheet), ~786 KB of headroom; zero
+http(s) addresses in the dashboard. All three screenshots were re-captured
+at 1440×900 on the same Puppeteer route (the filtered view reproduces the
+P3 state: Risk Curators + watchlist only, 12 of 198) and visually
+inspected: 1-board.png 204,521 B, 2-detail.png 239,503 B,
+3-filtered.png 237,210 B; zero console errors.
