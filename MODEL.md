@@ -163,6 +163,25 @@ thin-category pricing discipline above, not because it minimises that tail
 metric — a k = 6 corner of the box scores 27 on it instead of 32. The sweep's
 full results are recorded in the build log (2026-11-29, radar-3 pass).
 
+A second sweep (2026-11-29, pre-submission round) measured the board against
+the line that actually screens it — rank 40. Twenty-five further boards were
+computed, perturbing every constant one at a time (shrinkage k ∈ {8, 16, 20},
+each winsor bound, the multiple floor and cap, growth k ∈ {0.03, 0.08},
+maturity τ ∈ {365, 1095}, reach k ∈ {0, 0.02, 0.08}) plus five combinations.
+Every variant keeps at least 38 of the shipped top 40 and at least 9 of the
+top 10, with Spearman correlation between 0.9915 and 1.0000. Only four rows
+ever leave the top 40 — b14g, axis, ember and noble, shipped at ranks 35, 38,
+39 and 40 — and the rows that replace them (gami-labs, doppler-finance,
+shift-defi) sit at ranks 41, 42 and 47, inside a band where neighbours differ
+by about 4% of implied value: the churn is the density of the band at the
+line, not a defect any constant repairs. Stronger shrinkage does not help —
+k = 16 and k = 20 each also hold 39 of 40, ejecting a different row — so no
+constant was changed on this evidence. The movers' causes are the model's
+documented sensitivities working as designed: b14g pairs a two-sample
+category with a −28.5% week, noble's category rests on one sample, and
+shift-defi's presence anywhere near the line rests on a +4,448% week the
+growth clamp already caps at a ×2.0 factor.
+
 ## Limitations, stated plainly
 
 - **TVL is a stock, not a flow.** The snapshot carries no revenue, fees or

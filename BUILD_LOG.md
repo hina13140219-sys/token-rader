@@ -552,3 +552,73 @@ dashboard 34,851 B of the 65,536 B cap; dossier.json 920,748 B of the
 1-board.png 206,291 B (new top: $900.1M / $843.1M / $588.7M), 2-detail.png
 216,170 B (multiple 0.298, comparables table with Api3, Solana farm plan),
 3-model.png 240,589 B (formula shows k = 12).
+
+## 2026-11-29 (pre-submission optimisation round, at the user's direction) — screen-line robustness, farm-plan deepening, dossier slimming; constants KEPT
+
+Three jobs, local only — nothing submitted, nothing pushed.
+
+1. **Robustness at the screen line** (experiments/robustness-2026-11-29.mjs;
+   results in experiments/robustness-results.json). 25 perturbed boards:
+   every constant one at a time (shrink_k {8,16,20}, winsor bounds singly and
+   paired, multiple floor {0.01,0.05}, cap {2.0,3.0}, growth_k {0.03,0.08},
+   tau {365,1095}, reach_k {0,0.02,0.08}) plus 5 combinations, each asserted
+   against a baseline first verified identical to the shipped board. Top-40
+   overlap 38–40 of 40 in every variant (the two 38s are the growth-weight
+   *increases*: growth_k = 0.08 and the k = 8 + growth 0.08 combo); top-10
+   overlap 9–10; Spearman 0.9915–1.0000. Only b14g (#35), axis (#38),
+   ember (#39) and noble (#40) ever leave the top 40, replaced by
+   gami-labs (#41), doppler-finance (#42), shift-defi (#47) — a band where
+   #40 and #41 differ by 4.24% of implied value. Diagnosis: boundary density,
+   plus the model's documented sensitivities (b14g: 2-sample Restaking
+   category and a −28.5% week; noble: 1-sample Chain category; shift-defi:
+   a +4,448% week already clamped to a ×2.0 growth factor). Stronger
+   shrinkage does not stabilise the line — k = 16 and k = 20 also hold
+   39/40, ejecting different rows — so **no constant was changed**: there is
+   no principled, global fix for near-tie churn, and none was invented.
+   MODEL.md's robustness section carries the summary.
+2. **Farm plans deepened** (lib/model.ts: farmPlan + new exitFor). Six steps
+   become seven, every step tagged with its cadence ([Once] ×3, [Weekly] ×3,
+   [Hold] ×1). Step 1 now names the entry point (the protocol's own app on
+   the plan's chain, wallet connected before funds move). Step 5 adds the
+   points/quest rule in conditional form — the protocol's own site is the
+   only place that links its programme; do the quests that repeat actions
+   already in the plan, never pay for extra activity (no per-protocol quest
+   platform is asserted: the snapshot cannot ground one). New step 7 closes
+   the plan with the category's own unwind (a borrow is repaid before its
+   collateral moves; a hedge closes on both legs in one session; staking
+   counts its unbonding wait inside the plan's length; cover runs to term)
+   and states the plan's all-in fee total, computed from the same chain
+   arithmetic the steps quote. All 198 rows: 7 steps each, 188–565 trimmed
+   characters (gate 20–600). Ranking and implied values are byte-identical
+   to before — the model itself was not touched. board.json 418,110 →
+   562,862 B (cap 8 MiB); data.js 441,818 → 586,570 B.
+3. **Dossier slimming.** The dossier is the vendored library's canonical
+   rebuild of the dashboard source (34,851 B, left intact — it is what the
+   judges read) plus the three screenshots as base64, so the screenshots
+   were the only honest lever. They are now palette-quantised to 256 colours
+   (Pillow, FASTOCTREE, no dithering) and re-encoded optimised: 1-board.png
+   206,291 → 61,014 B, 2-detail.png 216,170 → 58,832 B, 3-model.png
+   240,589 → 71,210 B (mean absolute pixel difference 0.9–1.5 per channel;
+   visually inspected, text and badges crisp). dossier.json **920,748 →
+   291,420 B** (−68.4%), far under the 1.5 MiB cap, and the tie-break now
+   starts from a much smaller dossier. Lossless re-encoding alone saved
+   under 1% and JPEG was worse than palette PNG at every quality tried.
+   Recipe for future captures: convert to RGB, quantise to 256 colours
+   (FASTOCTREE, no dithering), save PNG with optimize=True.
+
+Gate self-check after all three jobs: two runs of the pipeline byte-
+identical (diff -r clean, ~0.4 s a run); board.json 198 rows, ranks 1..N,
+implied non-increasing, watchlist 40/40, farm steps 7 per row all within
+20–600 trimmed chars; dashboard 3 files, 34,851 B of the 65,536 B cap, zero
+http(s):// in any file; app.js passes node --check and the rebuilt DOM-stub
+smoke test (experiments/smoke-test.mjs) **18/18** — including the detail
+view rendering the 7-step plan with cadence tags and the closing step;
+screenshots 3 files, each ≤ 512 KiB, 1440×900, fully decodable;
+dossier.json 291,420 B and identical across rebuilds.
+
+**Outstanding before the Dec 7 submission** (runbook Phase B.2, unchanged):
+the screenshots must be re-captured from the new generated output — the
+detail capture's visible sliver of farm step 1 predates the deepening — and
+the palette recipe above applied to the fresh captures. This session had no
+browser, so the re-capture remains a Phase B step for the submitting
+session, exactly as the runbook already prescribes.
