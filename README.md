@@ -59,11 +59,13 @@ protocols**, with implied values from ≈ $0.90B down to ≈ $0.9M.
 
 ### Farm plans
 
-Every row carries a concrete, category-differentiated farm plan (6 steps):
-what to deposit or trade, on which chain, roughly what it costs, how long to
-hold, what to check weekly, and what to record in a farm log — plus a standing
-safety step (verify contracts and official links; phishing is the main way
-farmers lose money). Plans are generated from the protocol's own record — its
+Every row carries a concrete, category-differentiated farm plan (7 steps,
+each tagged with its cadence — [Once], [Weekly] or [Hold]): what to deposit
+or trade, through which entry point, on which chain, roughly what it costs,
+how long to hold, what to check weekly, what to record in a farm log, and
+how the position is unwound at the end, with the plan's all-in fee total
+stated in the closing step — plus a standing safety step (verify contracts
+and official links; phishing is the main way farmers lose money). Plans are generated from the protocol's own record — its
 category, chains and TVL tier set the actions, the capital band and the fee
 asset — not pasted from a slogan template. Each plan works on the cheapest
 chain the protocol itself is live on, and a mainnet-only position is sized up

@@ -662,10 +662,69 @@ function actionsFor(p: SnapshotProtocol, capital: number, chain: string, second:
 }
 
 /**
- * One protocol's farm plan: six steps, each a single string carrying the action, its cost and
- * its time, every figure drawn from the protocol's own record (category, chains, TVL, age).
- * The plan never promises an airdrop: it buys a genuine usage record, which is the only thing
- * a reader can actually control.
+ * How a plan of this category is closed: the unwind is part of the plan, not an afterthought —
+ * a borrow is repaid before its collateral moves, a hedge is closed on both legs in one
+ * session, a staking position counts its unbonding wait inside the plan's true length, and
+ * cover simply runs to its term. Branch order mirrors actionsFor, for the same reason.
+ */
+function exitFor(p: SnapshotProtocol, chain: string): string {
+  const c = (p.category ?? '').toLowerCase();
+  const n = p.name;
+  if (c.includes('lend') || c.includes('cdp') || c.includes('collateral')) {
+    return `repay any open borrow in full first, then withdraw the supplied collateral back to the wallet — never withdraw collateral out from under a live borrow`;
+  }
+  if (c.includes('aggregator') && c.includes('yield')) {
+    return `redeem the vault shares back to USDC in the wallet, noting which underlying vault the exit settles from`;
+  }
+  if (c.includes('dex') || c.includes('aggregator')) {
+    return `remove the liquidity position, then swap both assets back to USDC through ${n} itself in the same visit`;
+  }
+  if (c.includes('bridge')) {
+    return `bridge what remains back to Ethereum and confirm it has landed before you treat the plan as closed`;
+  }
+  if (c.includes('staking') || c.includes('restak')) {
+    return `start the unbonding on the last day and claim when the queue clears; the unbonding wait is part of this plan's true length, so count it before you call the record finished`;
+  }
+  if (c.includes('curator') || c.includes('allocator')) {
+    return `redeem the vault shares back to USDC in the wallet`;
+  }
+  if (c.includes('derivative') || c.includes('perpetual')) {
+    return `close both legs of the hedge in the same session — never leave one leg standing — then withdraw the margin`;
+  }
+  if (c.includes('rwa')) {
+    return `redeem the asset, or let it mature if redemption is closed, and confirm the final distribution landed before closing the log`;
+  }
+  if (c.includes('basis')) {
+    return `close the basis position in one visit and withdraw the margin once the last funding payment has settled`;
+  }
+  if (c.includes('prediction')) {
+    return `let every open market settle, claim each payout, then withdraw the balance`;
+  }
+  if (c === 'chain') {
+    return `swap what remains back to a major asset and bridge it out, or leave a small native balance behind if you expect to return`;
+  }
+  if (c.includes('liquidity')) {
+    return `withdraw from the managed vault back to both assets, then swap them back to USDC in the same visit`;
+  }
+  if (c.includes('yield')) {
+    return `redeem the vault shares back to USDC in the wallet`;
+  }
+  if (c.includes('insurance')) {
+    return `let the cover run to its term — cover is not refunded early — and note the expiry in the log as the plan's end`;
+  }
+  if (c.includes('farm')) {
+    return `unstake the receipt token, harvest the last rewards, then withdraw the deposit`;
+  }
+  return `withdraw the position back to the wallet and swap any receipt token back to USDC`;
+}
+
+/**
+ * One protocol's farm plan: seven steps, each a single string carrying the action, its cost
+ * and its time, every figure drawn from the protocol's own record (category, chains, TVL,
+ * age). Each step opens with its cadence — [Once], [Weekly] or [Hold] — so the plan reads as
+ * a schedule and not a paragraph: set up once, open once, follow up and check weekly, hold,
+ * and close once with the category's own unwind. The plan never promises an airdrop: it buys
+ * a genuine usage record, which is the only thing a reader can actually control.
  */
 export function farmPlan(p: SnapshotProtocol, age: number | null): string[] {
   const chain = planChain(p);
@@ -674,6 +733,14 @@ export function farmPlan(p: SnapshotProtocol, age: number | null): string[] {
   const capital = capitalFor(p, chain);
   const hold = holdDaysFor(age);
   const { core, follow, check, log } = actionsFor(p, capital, chain, second);
+  const exit = exitFor(p, chain);
+  // The plan's whole cash cost, from the same chain arithmetic the steps quote: funding,
+  // opening and unwinding at one transaction each, the weekly follow-up at half a
+  // transaction a week (the gasFor weekly figures are the one-transaction figures halved,
+  // rounded), and the second-chain repeat where the plan makes one.
+  const weeks = Math.ceil(hold / 7);
+  const g = gasCost(chain);
+  const totalFees = Math.round(3 * g + (g / 2) * weeks + (second === null ? 0 : gasCost(second)));
   // Step 1's caution scales with the position and the protocol, not with one template: a
   // mainnet-sized position earns treasury-grade custody advice, a mid-size protocol earns an
   // address check, a small one earns a test deposit first. (An earlier version keyed custody
@@ -686,14 +753,15 @@ export function farmPlan(p: SnapshotProtocol, age: number | null): string[] {
         ? `Before funding, verify the app address and the deposit contract against ${p.name}'s own documentation — a protocol of this size is worth two minutes of paranoia.`
         : `${p.name} is small, so verify the deployment is the real one (contract address checked against its own docs) and send a $10 test deposit before the full amount.`;
   const steps: string[] = [
-    `Set up a fresh wallet for ${p.name} alone and fund it from your main wallet in one transfer, leaving about $5 of ${gas.native} in it for fees. ${setupNote} Cost: ${gas.one} to fund it. Time: 10 minutes, once, and keep the seed phrase offline on paper.`,
-    `${core}. Cost: $${capital} of capital plus ${gas.one}. Time: 15 minutes to set up, then the position runs itself.`,
-    `${follow}. Cost: ${gas.weekly} while you keep it up. Time: 10 minutes a week for the full ${hold} days of the plan.`,
+    `[Once] Set up a fresh wallet for ${p.name} alone and fund it from your main wallet, leaving about $5 of ${gas.native} in it for fees. ${setupNote} Enter only through ${p.name}'s own app on ${chain} and confirm the wallet connects before funds move. Cost: ${gas.one} to fund it. Time: 10 minutes, once; keep the seed phrase offline on paper.`,
+    `[Once] ${core}. Cost: $${capital} of capital plus ${gas.one}. Time: 15 minutes to set up, then the position runs itself.`,
+    `[Weekly] ${follow}. Cost: ${gas.weekly} while you keep it up. Time: 10 minutes a week for the full ${hold} days of the plan.`,
     second === null
-      ? `Hold the position open for at least ${hold} days without withdrawing, so the activity appears in more than one weekly snapshot. Cost: the $${capital} stays committed for ${hold} days. Time: ${hold} days, checked weekly.`
-      : `Hold the position for at least ${hold} days and repeat the core action once on ${second}, where ${p.name} is also live. Cost: the $${capital} stays committed, plus ${gasFor(second).one} on ${second}. Time: ${hold} days, checked weekly.`,
-    `Once a week, open ${p.name}'s own site from a bookmark you typed yourself — never from a search ad or airdrop post — and ${check}. Cost: nothing to check, and never pay anyone to claim. Time: 5 minutes a week.`,
-    `Keep a farm log for the ${p.name} wallet: the dates, the amounts, the transaction hashes and ${log} from every step above. Cost: nothing but the log itself. Time: 5 minutes a week, and the log is what lets you repeat, prove or unwind the position later.`,
+      ? `[Hold] Hold the position open for at least ${hold} days without withdrawing, so the activity appears in more than one weekly snapshot. Cost: the $${capital} stays committed for ${hold} days. Time: ${hold} days, checked weekly.`
+      : `[Hold] Hold the position for at least ${hold} days and repeat the core action once on ${second}, where ${p.name} is also live. Cost: the $${capital} stays committed, plus ${gasFor(second).one} on ${second}. Time: ${hold} days, checked weekly.`,
+    `[Weekly] Open ${p.name}'s own site from a bookmark you typed yourself — never from a search ad or airdrop post — and ${check}. If ${p.name} runs a points or quest programme, its own site is the only place that links it: do the quests that repeat actions already in this plan, and never pay for extra activity to chase a tier. Cost: nothing to check, and never pay anyone to claim. Time: 5 minutes a week.`,
+    `[Weekly] Keep a farm log for the ${p.name} wallet: the dates, the amounts, the transaction hashes and ${log} from every step above. Cost: nothing but the log itself. Time: 5 minutes a week, and the log is what lets you repeat, prove or unwind the position later.`,
+    `[Once] Close the plan on day ${hold}: ${exit}. Cost: ${gas.one} to unwind. All-in, the plan's fees come to about $${totalFees} on ${chain}; the $${capital} is committed, not spent, and returns at this step if the position is whole. Time: 15 minutes, once. Keep the farm log after closing — it is the proof of the record the plan bought.`,
   ];
   return steps.map((s) => (s.trim().length < 20 ? `${s} Keep the position open and check the protocol's own page weekly.` : s));
 }
