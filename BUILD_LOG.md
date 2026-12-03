@@ -1556,3 +1556,35 @@ session, exactly as the runbook already prescribes.
   This log commit is pushed with the round (same pattern as
   01:28–03:18); the runbook addendum is updated to the new remote
   SHA after verification.
+
+## 5-min polish round 2026-12-04 03:33 +08 — no-args + env-var default paths, no code change
+- **Item this round:** the no-args / env-var invocation path — the one
+  form no earlier round had exercised. The scorer most likely runs plain
+  `node main.ts` against mounted `/input`/`/output`, and `main.ts`
+  documents `MAKEFUN_INPUT_DIR` / `MAKEFUN_OUTPUT_DIR` as the stand-ins
+  outside the grader; neither had ever been run.
+- **No args, no /input mounted:** `node main.ts` prints one clean line
+  `radar: no snapshot at /input/snapshot.json: pass --input
+  <snapshot.json|directory> or mount the sealed input` and exits 2 —
+  no stack trace. (`--help` still usage, exit 0.)
+- **Env-var defaults:** `MAKEFUN_INPUT_DIR=<kit input dir>`
+  `MAKEFUN_OUTPUT_DIR=<fresh dir>`, no CLI flags, exits 0 and the tree
+  is byte-identical to the 02:03 reference `work/out-new-a` (`diff -r`
+  clean, board md5 `2dd80e65c4e2384a85f3c9f0dcc94376`). Same for
+  `MAKEFUN_INPUT_DIR` pointing at the `snapshot.json` file itself.
+  Sealed snapshot re-confirmed md5
+  `fabd8e62c3024f5a7d0e2a060863c494`.
+- **CLI beats env:** with both env vars set to bogus paths and explicit
+  `--input`/`--output` given, the run exits 0, writes only to the CLI
+  `--output`, and never creates the env-var directory.
+- **Fresh board re-checked:** 198 rows, watchlist 40/40, 7 farm steps
+  per row, ranks 1..198, dossier 291,540 B (≤ 1.5 MiB).
+- **Sentora wart (priority a):** re-verified fixed from the fresh board
+  — 9× "Sentora Curator", 0 bare "Sentora"; rank 1 implied value
+  $900,135,861 (tvl_usd $2,757,585,593).
+- **No code changed this round.** Remaining blockers unchanged: repo
+  About (user-only step), Dec 7 first submission (main flow, not
+  this cron), kit-refresh flag (63 vs 96) for the Dec 7 bundle.
+  This log commit is pushed with the round (same pattern as
+  01:28–03:23); the runbook addendum is updated to the new remote
+  SHA after verification.
