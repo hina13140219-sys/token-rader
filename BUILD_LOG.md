@@ -1,5 +1,68 @@
 # Build log — token-radar-01
 
+## 2026-12-04 07:08 (+08) — 5-min polish round: MODEL.md doc-vs-code battery, no code change
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route
+  with `-o UserKnownHostsFile=/home/hatch/.ssh/known_hosts`) returned
+  remote main = `952ae00f33a4c90f6d2cad44e3e70712ae5b918a` = local HEAD
+  — in sync, clean tree.
+- **This round's item: a MODEL.md doc-vs-code battery no earlier round
+  had run.** The submission's own model document claims every constant
+  quoted is read from the `MODEL` table in `lib/model.ts` — no round
+  had ever held the document's numbers against the shipped code. New
+  battery `work/model-doc-2026-12-04/check-model-doc.mjs` — 87/87
+  passed (two checker bugs fixed during the run, not repo defects:
+  `data.js` lives at the output root, not under `dashboard/`, and
+  `board.json` is `{"rows": [...]}`; the age-0 maturity check scores a
+  synthetic protocol through the shipped module, since no sealed-board
+  row has age 0): all 14 MODEL constants match the source literals;
+  calibration 119 live samples, global median 0.2460 (independently
+  recomputed from the snapshot); Risk Curators 1 sample (api3), median
+  2.975, multiple 0.298, with the k=6 counterfactual 0.351 (+43%) and
+  k=12 0.298 (+21%) recomputed; Polymarket International rank 6,
+  multiple 0.345, implied $126.7M; Lending 15 samples, multiple
+  0.1744, arithmetic-shrinkage 0.183; board 198 rows, 40/40 watchlist,
+  158 non-watchlist, rank 1 sentora-curator $900,135,861, last row
+  $918,592, reti-pooling rank 76; growth/maturity/reach spot-checks
+  on real rows (missing change scores exactly 1, shift-defi
+  +4448.47% capped at x2.0, unreported date scores 365-day maturity
+  0.9467, 1 chain = 1.0, 10 chains = 1.0921); the implied-value
+  formula recomputed for all 198 rows; exclusions verified (no board
+  row records a token, CEX never ranked, a no-evidence category is
+  priced at the global multiple); live view 32 rows by mcap desc;
+  farm plans — mainnet-only $500 with treasury-grade custody,
+  cheapest-chain selection, 7 steps, no airdrop promise; no
+  clock/randomness/network in `lib/model.ts` or `main.ts`. The battery
+  is wired into the regression runner as section 25. The kit
+  pre-submit check was also wired into the runner as section 24
+  (asserting on its summary line, since the kit exits 0 even when a
+  check fails: 4 passed / 1 failed on transcripts_present / 15
+  skipped / 5 at submission).
+- **Full regression sweep re-run**
+  (`work/regression-2026-12-04/run-all.sh`): 37/37 passed (was 34/34;
+  +2 new kit-check assertions, +1 new model-doc section) — sealed
+  determinism byte-identical to `work/out-new-a` (board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`).
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora" (regex `Sentora(?! Curator)`), 9×
+  "Sentora Curator", rank 1 $900,135,861.
+- **Session inventory:** closed the 07:03 pending row (run
+  `c34c7d73-b157-4be4-8f01-44996dbeeed9`, succeeded, history id
+  `d7f97621-12f1-4e1c-aee4-8d1db8ad7c11`, verified as the working
+  session: 58 context items vs the worker wrapper's 3); the 07:03
+  "queued twin" `60b41036-7d0b-4ab8-8b35-3bd75e881db7` is job
+  `n5-tool-20min-upgrades`, cancelled, no session — not a
+  token-radar run, nothing to bundle; a 07:08 row is appended as
+  pending (this run, `4f087601-991f-4009-afb0-0f845d90ffcf`, still
+  running, history id null at write time).
+- **Remaining blockers unchanged:** repo About (user-only step), Dec 7
+  first submission (main flow, not this cron), kit-refresh flag (63
+  vs 96) for the Dec 7 bundle; the 07:08 run's history agent id still
+  needs recording before the Dec 7 bundle (re-derive from the session
+  store at bundle time). This log commit is pushed with the round
+  (same pattern as 01:28–07:03); the runbook addendum is updated to
+  the new remote SHA after verification.
+
 ## 2026-12-04 07:03 (+08) — 5-min polish round: session-inventory fill for 06:58 + kit pre-submit check on current HEAD, no code change
 
 - **Round start, verified:** `git ls-remote` (documented tunnel route
