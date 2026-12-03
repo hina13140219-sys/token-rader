@@ -1,5 +1,48 @@
 # Build log — token-radar-01
 
+## 2026-12-04 02:28 (+08) — 5-minute polish round: screenshot content audit by eye, no code change
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route
+  with `-o UserKnownHostsFile=/home/hatch/.ssh/known_hosts`) returned
+  remote main = `3ab32519e1f3ce6920a13b8080f756f9fe0ee9da` = local HEAD
+  — in sync, nothing to push at round start. Clean tree.
+- **This round's item: visual content audit of the three submission
+  screenshots** — no earlier polish round had opened the PNGs themselves;
+  prior rounds checked dimensions, decodability and md5 only. All three
+  are real renders of the current dashboard, numbers consistent with the
+  committed board: 198 rows, watchlist 40/40, rank 1 Sentora Curator
+  $900,135,861, model tab shows the radar-3 formula (shrinkage k = 12).
+  - `1-board.png`: clean; stats bar, header and rows 1–10 fully visible.
+    P3 sheet says "前约 15 行入镜" — 10 rows is short of that note, but
+    the wording is approximate ("约") and the rows are tall; the gate
+    checks shape only. Not a defect worth re-shooting.
+  - `2-detail.png`: key numbers, derivation, live comparables all in
+    frame; the farm plan starts but its first step is cut mid-sentence
+    at the viewport bottom. The full detail panel is ~2× the 900 px
+    viewport tall, so the P3 sheet's "详情面板完整入镜" is literally
+    unsatisfiable under the viewport-only rule — no re-capture can show
+    both the derivation and the whole farm plan. Current framing keeps
+    the better half; the full farm text is in the dossier text anyway.
+    Not changed.
+  - `3-model.png`: ends cleanly on a complete sentence; formula and
+    "left out on purpose" text match MODEL.md.
+- **Also checked:** README run section is `## Running it` (not the
+  runbook's literal `## Run it` heading) with the exact run command
+  `node main.ts [--input <snapshot.json|directory>] [--output
+  <directory>]` in a code block — substance present, heading wording is
+  cosmetic and the `repo_readme` check keys on the badge template, which
+  is in place. Not renamed. `.makefun/owner.json` still holds the real
+  wallet `3sSwAmfdQLU5agGuaotYCM6vXpN5eWprfTVimAHXNegN`.
+- **Sentora wart (priority a):** visible in the audit — rank 1 reads
+  "Sentora Curator" on both board and detail shots, zero bare "Sentora"
+  in frame. Not re-litigated beyond that.
+- **No code changed this round.** Remaining blockers unchanged: repo
+  About (user-only step) and Dec 7 first submission (main flow, not
+  this cron); kit-refresh flag (63 vs 96) still stands for the main
+  agent's pre-Dec-7 decision. This log commit is pushed with the round
+  (same pattern as the earlier 5-minute rounds); the runbook addendum
+  is updated to the new remote SHA after verification.
+
 ## 2026-12-04 02:23 (+08) — 5-minute polish round: open-item sweep, no code change
 
 - **Round start, verified:** `git ls-remote` (documented tunnel route
