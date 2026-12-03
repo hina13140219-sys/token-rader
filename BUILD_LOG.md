@@ -1,5 +1,39 @@
 # Build log — token-radar-01
 
+## 2026-12-04 02:48 (+08) — 5-minute polish round: `--input <directory>` form verified, no code change
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route
+  with `-o UserKnownHostsFile=/home/hatch/.ssh/known_hosts`) returned
+  remote main = `ecf0e558890a8d97ec8879212825f560fcb4a9d6` = local HEAD
+  — in sync, clean tree.
+- **This round's item: the `--input <directory>` form** — the one
+  advertised CLI form no earlier round had exercised (every gate run
+  used the snapshot file path). Sealed snapshot re-confirmed first:
+  `kit/token-radar-01-kit/input/snapshot.json` md5
+  `fabd8e62c3024f5a7d0e2a060863c494`, same as the 02:08 reference.
+  - `node main.ts --input kit/.../input --output work/out-dirform`:
+    exit 0, 758 protocols / 40 watchlist / 198 rows / 32 live set
+    aside. `diff -r work/out-dirform work/out-new-a` clean —
+    byte-identical to the 02:03 reference output; board.json md5
+    `2dd80e65c4e2384a85f3c9f0dcc94376` on both sides.
+  - `--input=<dir>` (equals form) also run: exit 0, `diff -r`
+    clean against the same reference; temp output removed after.
+  - Fresh board re-checked from `work/out-dirform/board.json`:
+    198 rows, ranks 1..198, watchlist 40/40, 7 farm steps per row,
+    step text 188–565 chars, rank 1 implied $900,135,861 — all match
+    the 02:03 gate values.
+- **Sentora wart (priority a): re-verified fixed from the fresh
+  board** — bare `"Sentora"` 0 occurrences, `"Sentora Curator"` 9,
+  rank 1 name "Sentora Curator". No code change since the last
+  verification, so no new fix was needed.
+- **No code changed this round.** Remaining blockers unchanged: repo
+  About (user-only step) and Dec 7 first submission (main flow, not
+  this cron); plus the kit-refresh flag (kit 63 vs site 96) for the
+  Dec 7 bundle. This log commit is pushed with the round (same pattern
+  as 01:28/01:33/01:38/01:43/01:53/01:58/02:03/02:08/02:13/02:18/02:23/
+  02:28/02:33/02:38/02:43); the runbook addendum is updated to the new
+  remote SHA after verification.
+
 ## 2026-12-04 02:38 (+08) — 5-minute polish round: submission-surface sweep (placeholders / bare "Sentora" / PII), no code change
 
 - **Round start, verified:** `git ls-remote` (documented tunnel route
