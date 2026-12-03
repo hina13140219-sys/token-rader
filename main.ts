@@ -137,8 +137,41 @@ try {
   process.stderr.write(`radar: cannot create output directory ${out}: ${e instanceof Error ? e.message : String(e)}\n`);
   process.exit(1);
 }
-writeFileSync(join(out, 'board.json'), `${JSON.stringify({ rows: board })}\n`);
-writeFileSync(join(out, 'data.js'), dataScript(radar));
+/**
+ * The whole write phase runs under one handler: the mkdir above already
+ * has its own, but a board.json that is a directory, a dashboard that is
+ * a regular file, or a read-only tree used to crash with a raw uncaught
+ * stack trace from writeFileSync / copyTree / the dossier write. The
+ * screenshot-count gate keeps its own message; every other I/O failure
+ * here is one clean line, exit 1.
+ */
+let pageFiles: string[] = [];
+let shots: string[] = [];
+try {
+  writeFileSync(join(out, 'board.json'), `${JSON.stringify({ rows: board })}\n`);
+  writeFileSync(join(out, 'data.js'), dataScript(radar));
+  pageFiles = copyTree(join(here, 'dashboard'), join(out, 'dashboard'));
+  shots = copyTree(join(here, 'screenshots'), join(out, 'screenshots'));
+  if (shots.length < 3 || shots.length > SCREENSHOT_CAPS.max) {
+    process.stderr.write(`radar: screenshots/ holds ${shots.length} files: hand in 3 or 4, the board, a detail view and the model view\n`);
+    process.exit(1);
+  }
+  for (const name of shots) {
+    if (!PLAIN_NAME.test(name)) {
+      process.stderr.write(`radar: screenshots/${name}: a name is letters, digits and . _ -, 1 to 128 characters\n`);
+      process.exit(1);
+    }
+  }
+
+  // The dossier is written last, from the finished output, exactly as the scorer rebuilds it.
+  writeFileSync(
+    join(out, 'dossier.json'),
+    buildDossier(out, { text_max_bytes: TEXT_MAX_BYTES, screenshots: SCREENSHOT_CAPS, dashboard: DASHBOARD_CAPS }),
+  );
+} catch (e) {
+  process.stderr.write(`radar: cannot write output in ${out}: ${e instanceof Error ? e.message : String(e)}\n`);
+  process.exit(1);
+}
 
 /**
  * Copy a directory tree's regular files into the output, in name order, skipping dot-names.
@@ -163,25 +196,6 @@ function copyTree(from: string, to: string): string[] {
   walk(from, to, '');
   return copied;
 }
-
-const pageFiles = copyTree(join(here, 'dashboard'), join(out, 'dashboard'));
-const shots = copyTree(join(here, 'screenshots'), join(out, 'screenshots'));
-if (shots.length < 3 || shots.length > SCREENSHOT_CAPS.max) {
-  process.stderr.write(`radar: screenshots/ holds ${shots.length} files: hand in 3 or 4, the board, a detail view and the model view\n`);
-  process.exit(1);
-}
-for (const name of shots) {
-  if (!PLAIN_NAME.test(name)) {
-    process.stderr.write(`radar: screenshots/${name}: a name is letters, digits and . _ -, 1 to 128 characters\n`);
-    process.exit(1);
-  }
-}
-
-// The dossier is written last, from the finished output, exactly as the scorer rebuilds it.
-writeFileSync(
-  join(out, 'dossier.json'),
-  buildDossier(out, { text_max_bytes: TEXT_MAX_BYTES, screenshots: SCREENSHOT_CAPS, dashboard: DASHBOARD_CAPS }),
-);
 
 process.stdout.write(
   `radar: ${snapshot.protocols.length} protocols, ${snapshot.watchlist.length} on the watchlist, ${board.length} rows ranked, ${radar.live_size} live set aside\n` +

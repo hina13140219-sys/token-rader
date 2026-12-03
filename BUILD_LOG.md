@@ -1630,3 +1630,45 @@ session, exactly as the runbook already prescribes.
   vs 96) for the Dec 7 bundle. This log commit is pushed with the
   round (same pattern as 01:28–03:33); the runbook addendum is updated
   to the new remote SHA after verification.
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route
+  with `-o UserKnownHostsFile=/home/hatch/.ssh/known_hosts`) returned
+  remote main = `9b05597e08cd3422a779ae57ab9ff0d0ffd44d2e` = local HEAD
+  — in sync, clean tree. Sealed snapshot re-confirmed md5
+  `fabd8e62c3024f5a7d0e2a060863c494`.
+- **Item this round: unhandled write-phase I/O errors** — the one
+  corner the 02:33 / 02:53 / 03:05 / 03:15 / 03:28 error-path rounds
+  did not exercise. Probed before the fix: an output dir holding a
+  directory named `board.json` crashed with a raw uncaught EISDIR
+  stack trace (exit 1), and one holding a regular file named
+  `dashboard` crashed with a raw uncaught EEXIST stack trace from
+  `copyTree`'s mkdir (exit 1). `mkdirSync(out)` already had its own
+  handler; the `writeFileSync` / `copyTree` / dossier-write phase had
+  none.
+- **Fix in main.ts (write phase only):** the whole write phase now
+  runs under one try/catch — `radar: cannot write output in <out>:
+  <message>`, exit 1. The screenshot-count gate keeps its own
+  message, and `pageFiles`/`shots` moved to `let` bindings above the
+  block so the final summary still reads them. Comment block records
+  the case.
+- **Repro after the fix:** both planted cases now print the one clean
+  `radar: cannot write output in …` line, exit 1. Regression: `--help`
+  exit 0, unknown flag `--inpt` exit 2, duplicate `--input` exit 2,
+  bare positional exit 2.
+- **Gate re-run on fresh output** (two runs, `diff -r` clean, and
+  byte-identical to the 02:03 reference `work/out-new-a`, board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`): board 198 rows, ranks 1..N,
+  implied non-increasing, watchlist 40/40, 7 farm steps per row,
+  188–565 chars, 562,862 B; dashboard 3 files, 34,851 B, zero
+  http(s)://; `app.js` `node --check` pass; DOM-stub smoke test
+  (`experiments/smoke-test.mjs`) 18 passed, 0 failed; screenshots
+  3× 1440×900 PNG (60,970 / 58,965 / 71,210 B), byte-identical to the
+  committed files; dossier 291,540 B (≤ 1.5 MiB); runtime ~0.25 s.
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora", 9× "Sentora Curator", rank 1
+  $900,135,861.
+- **Remaining blockers unchanged:** repo About (user-only step), Dec 7
+  first submission (main flow, not this cron), kit-refresh flag (63
+  vs 96) for the Dec 7 bundle. This log commit is pushed with the
+  round (same pattern as 01:28–03:33); the runbook addendum is updated
+  to the new remote SHA after verification.
