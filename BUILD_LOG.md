@@ -1717,3 +1717,51 @@ session, exactly as the runbook already prescribes.
   vs 96) for the Dec 7 bundle. This log commit is pushed with the
   round (same pattern as 01:28–03:38); the runbook addendum is updated
   to the new remote SHA after verification.
+
+## 2026-12-04 03:43 (+08) — 5-minute polish round: timezone-independence battery, no code change
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route
+  with `-o UserKnownHostsFile=/home/hatch/.ssh/known_hosts`) returned
+  remote main = `1deea94a60fc7e850762feac95de3a3334af0ee0` = local HEAD
+  — in sync, clean tree.
+- **This round's item: timezone independence** — the one surface no
+  earlier round had exercised empirically (every prior determinism
+  check ran twice in the same TZ; `ageDays` in `lib/model.ts` is
+  UTC-anchored by construction with `T00:00:00Z`, but that was read,
+  never run). Battery (`work/tz-2026-12-04/`): three full runs of the
+  sealed snapshot (md5 `fabd8e62c3024f5a7d0e2a060863c494`) under
+  `TZ=UTC`, `TZ=Pacific/Kiritimati` (+14) and `TZ=America/New_York`
+  (−5) — all three output trees `diff -r` byte-identical, board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`, matching the 02:03 reference
+  `work/out-new-a`. No code change: the UTC anchoring holds.
+- **Success-run I/O hygiene** (same runs): stdout is exactly two
+  clean `radar:` lines (758 protocols / 40 watchlist / 198 rows, then
+  the wrote-summary); stderr carries only the known
+  `MODULE_TYPELESS_PACKAGE_JSON` warning (deliberately not fixed —
+  adding a `package.json` was judged not worth the intake-check risk).
+  The three stderr captures differ only in the node PID.
+- **Escaping audit (read-only):** `dashboard/app.js` routes every
+  data-derived interpolation through `esc()` (names, slugs,
+  categories, chains, farm steps, comparables, model version,
+  `as_of`); `data.js` is an external `<script src>` file, so
+  `</script>` inside a JSON string cannot break out; the sealed
+  board carries zero HTML-special characters in any name. No defect.
+- **Gate re-run on fresh output** (two runs, `diff -r` clean, and
+  byte-identical to the 02:03 reference `work/out-new-a`, board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`): board 198 rows, ranks 1..N,
+  implied non-increasing, watchlist 40/40, 7 farm steps per row,
+  188–565 chars, 562,862 B; dashboard 3 files, 34,851 B, zero
+  http(s)://; `app.js` `node --check` pass; DOM-stub smoke test
+  (`experiments/smoke-test.mjs`) 18 passed, 0 failed; screenshots
+  3× 1440×900 PNG, byte-identical to the committed files
+  (1-board, 2-detail, 3-model — the committed third shot is
+  `3-model.png` by the radar-3 session's deliberate choice, not
+  `3-filtered.png`); dossier 291,540 B (≤ 1.5 MiB).
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora", 9× "Sentora Curator", 0× "venue", rank 1
+  $900,135,861.
+- **Remaining blockers unchanged:** repo About (user-only step), Dec 7
+  first submission (main flow, not this cron), kit-refresh flag (63
+  vs 96) for the Dec 7 bundle. This log commit is pushed with the
+  round (same pattern as 01:28–03:42); the runbook addendum is updated
+  to the new remote SHA after verification.
