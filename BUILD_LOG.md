@@ -1,5 +1,62 @@
 # Build log — token-radar-01
 
+## 2026-12-04 07:28 (+08) — 5-min polish round: git-history secrets scan, no repo code change
+
+- **Round start, verified:** first `git ls-remote` (documented tunnel
+  route) failed with `Host key verification failed` — the ssh spawned
+  under the tunnel resolves `~` to `/root`, and
+  `/root/.ssh/known_hosts` was missing (the 01:28 fix's copy had not
+  survived; `/home/hatch/.ssh/known_hosts` still held the entries).
+  Re-fetched GitHub's keys over TLS from
+  `https://api.github.com/meta`, wrote them to
+  `/root/.ssh/known_hosts` for both `ssh.github.com` and
+  `[ssh.github.com]:443`, and verified fingerprints with
+  `ssh-keygen -lf` against GitHub's published values (Ed25519
+  `SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU`, ECDSA
+  `SHA256:p2QAMXNIC1TJYWeIOttrVc98/R1BUFWu3/LiyKgUfQM`, RSA
+  `SHA256:uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2s` — all three
+  match). `ls-remote` then returned remote main =
+  `bd5944a765bdadff98c1496d61fae7e47961e75c` = local HEAD — in sync,
+  clean tree.
+- **This round's item: a git-history secrets scan no earlier round
+  had run.** The 06:28 round's secrets battery (section 17) scans
+  only the 14 files tracked at HEAD; a credential committed once and
+  deleted later still leaks, because the pushed history stays public
+  forever. New battery
+  `work/history-secrets-2026-12-04/check-history-secrets.sh` — 11/11
+  passed at first run: `git grep` over every blob at all 82
+  revisions finds no private-key blocks, no GitHub tokens, no
+  provider API-key shapes, no credential assignments, no email
+  addresses, no base58 private-key-length strings, and no non-wallet
+  43–44-char base58 strings; no credential filename was ever
+  tracked; commit messages (`--format=%B`, body only) carry no token
+  shapes or emails; `.makefun/owner.json` is exactly the public
+  wallet `3sSwAmfdQLU5agGuaotYCM6vXpN5eWprfTVimAHXNegN`. No repo
+  defect found — the public history is clean end to end. The battery
+  is wired into the regression runner as section 28.
+- **Full regression sweep re-run**
+  (`work/regression-2026-12-04/run-all.sh`): 40/40 passed (was 39/39;
+  +1 new history-secrets section) — sealed determinism
+  byte-identical to `work/out-new-a` (board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`).
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora", 9× "Sentora Curator", rank 1
+  $900,135,861.
+- **Session inventory:** closed the 07:18 pending row (run
+  `0eb2e989-7d7f-45c5-9588-e4556df6d90e`, succeeded, history id
+  `9fc2f03a-30c3-4541-bef5-5845eba22bfe`, verified as the working
+  session: 105 context items vs the worker wrapper's 3); a 07:28 row
+  is appended as pending (this run,
+  `fae7fcdb-59a0-403b-82d2-dbb96e55e1b1`, still running, history id
+  null at write time).
+- **Remaining blockers unchanged:** repo About (user-only step), Dec 7
+  first submission (main flow, not this cron), kit-refresh flag (63
+  vs 96) for the Dec 7 bundle; the 07:28 run's history agent id still
+  needs recording before the Dec 7 bundle (re-derive from the session
+  store at bundle time). This log commit is pushed with the round
+  (same pattern as 01:28–07:18); the runbook addendum is updated to
+  the new remote SHA after verification.
+
 ## 2026-12-04 07:18 (+08) — 5-min polish round: screenshot pixel-content battery + browser-checker race fix, no repo code change
 
 - **Round start, verified:** `git ls-remote` (documented tunnel route
