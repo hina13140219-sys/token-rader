@@ -1,5 +1,59 @@
 # Build log — token-radar-01
 
+## 2026-12-04 07:03 (+08) — 5-min polish round: session-inventory fill for 06:58 + kit pre-submit check on current HEAD, no code change
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route
+  with `-o UserKnownHostsFile=/home/hatch/.ssh/known_hosts`) returned
+  remote main = `ddfd76d8e3064c04910293297699b5fe7b77a5c5` = local HEAD
+  — in sync, clean tree.
+- **This round's item: close the 06:58 run's pending session-inventory
+  row + the kit's own pre-submit check on the current HEAD (last run
+  06:33 on `322f2d5`, before the negative-TVL parse guard landed).**
+  The 06:58 round's history id was not yet in `scheduler.job_runs` at
+  its write time; it is now: run
+  `1ab143b0-e2f3-4863-adae-1c239bd4f367` (scheduled 2026-12-03
+  22:58:01Z, succeeded) carries `worker_history_agent_id`
+  `95e114fd-0d77-470e-87af-fea69a51e19f`. Verified as the working
+  session before writing it in — 66 context items on the history
+  agent vs 3 on the worker wrapper
+  (`2ec09507-84c5-4889-bde8-072fbc4d1db1`, the notify-only delivery
+  agent). Inventory updated in
+  `~/workspace/goals/make-fun-agent-competitions/hidden_files/token-radar-sessions-2026-12-04.md`:
+  the 06:58 row is filled; a 07:03 row is appended as pending (this
+  run, `c34c7d73-b157-4be4-8f01-44996dbeeed9`, still running, history
+  id null at write time). A second row for the same scheduled time
+  (`60b41036-7d0b-4ab8-8b35-3bd75e881db7`, status queued, no worker
+  agent) is a twin to be recorded by the next round.
+- **Kit pre-submit check on HEAD `ddfd76d`** (`MAKEFUN_OFFLINE=1 node
+  kit/token-radar-01-kit/cli/makefun.mjs check --kit
+  kit/token-radar-01-kit --repo build --commit ddfd76d…`): 4 passed
+  (competition_open, snapshot 14 files / 523,460 B within caps,
+  license_osi MIT, entrypoint main.ts / node22), 1 failed
+  (`transcripts_present` — no transcripts given; the known pending
+  Phase C bundle step, not a repo defect), 15 skipped, 5 checked at
+  submission (each already independently verified). Same result as
+  the 06:33 run on `322f2d5`; the negative-TVL parse guard changed
+  nothing in the kit's view.
+- **Repo About re-checked live** via the unauthenticated GitHub API
+  (2026-12-03 23:05 UTC): still `description: null`, `homepage:
+  null`, `topics: []` — the one remaining user-only blocker before
+  the Dec 7 first submission. Repo is public, created
+  2026-11-28T18:35:03Z (after the competition opened).
+- **Full regression sweep re-run**
+  (`work/regression-2026-12-04/run-all.sh`): 34/34 passed — sealed
+  determinism byte-identical to `work/out-new-a` (board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`).
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora" (regex `Sentora(?! Curator)`), 9×
+  "Sentora Curator", 0× "venue", rank 1 $900,135,861.
+- **Remaining blockers unchanged:** repo About (user-only step), Dec 7
+  first submission (main flow, not this cron), kit-refresh flag (63
+  vs 96) for the Dec 7 bundle; the 07:03 run's history agent id still
+  needs recording before the Dec 7 bundle (re-derive from the session
+  store at bundle time). This log commit is pushed with the round
+  (same pattern as 01:28–06:58); the runbook addendum is updated to
+  the new remote SHA after verification.
+
 ## 2026-12-04 06:58 (+08) — 5-min polish round: session-inventory fill for 06:53 + input-form battery, no code change
 
 - **Round start, verified:** `git ls-remote` (documented tunnel route
