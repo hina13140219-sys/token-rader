@@ -1872,3 +1872,50 @@ session, exactly as the runbook already prescribes.
   vs 96) for the Dec 7 bundle. This log commit is pushed with the
   round (same pattern as 01:28–03:42); the runbook addendum is updated
   to the new remote SHA after verification.
+
+## 2026-12-04 03:59 (+08) — 5-minute polish round: farm-plan content-coherence battery, no code change
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route
+  with `-o UserKnownHostsFile=/home/hatch/.ssh/known_hosts`) returned
+  remote main = `667b393171f0d0ceac92f4b959ca7d04e3405c8e` = local HEAD
+  — in sync, clean tree.
+- **This round's item: farm-plan content coherence** — the one
+  surface no earlier round had exercised empirically (prior rounds
+  checked farm-step counts/lengths and the Sentora wording, never
+  whether each plan's figures and chain names match the row's own
+  record). Battery (`work/coherence-2026-12-04/check-coherence.mjs`,
+  re-derives the plan arithmetic from `lib/model.ts` and checks all
+  198 rows): cadence pattern [Once, Once, Weekly, Hold, Weekly,
+  Weekly, Once] on all 7 steps; capital in step 2 and the all-in fee
+  line in step 7 recomputed from TVL + cheapest-chain gas (incl. the
+  $500 Ethereum floor) and matched exactly; hold days in step 7
+  recomputed from `age_days` and matched; step-1 native-token line
+  matched; no duplicated step, no `undefined`/`NaN`; every chain
+  name mentioned in a plan is one of that row's own chains (protocol
+  name and listed-chain prefixes masked first — the raw matcher
+  flagged 11 false positives, all names like "Plume Vaults" /
+  "Bifrost" in "Bifrost Network"); bridge rows' "from Ethereum" /
+  "back to Ethereum" lines checked against the row's chains (the
+  single bridge row, Circle Gateway, is on Ethereum + Arc, so the
+  text is coherent). Result: 0 hard findings, 0 foreign-chain
+  mentions, on both fresh runs. The latent non-Ethereum-bridge
+  wording (a bridge live on no Ethereum chain would still read
+  "from Ethereum") cannot occur in this sealed board and was left
+  alone — no output change, no fix worth the intake risk.
+- **Gate re-run on fresh output** (two runs, `diff -r` clean, and
+  byte-identical to the 02:03 reference `work/out-new-a`, board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`): board 198 rows, ranks 1..N,
+  implied non-increasing, watchlist 40/40, 7 farm steps per row,
+  188–565 chars, 562,862 B; dashboard 3 files, 34,851 B, zero
+  http(s)://; `app.js` `node --check` pass; DOM-stub smoke test
+  (`experiments/smoke-test.mjs work/coherence-a`) 18 passed, 0
+  failed; screenshots 3× 1440×900 PNG decodable; dossier 291,540 B
+  (≤ 1.5 MiB).
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora", 9× "Sentora Curator", 0× "venue", rank 1
+  $900,135,861.
+- **Remaining blockers unchanged:** repo About (user-only step), Dec 7
+  first submission (main flow, not this cron), kit-refresh flag (63
+  vs 96) for the Dec 7 bundle. This log commit is pushed with the
+  round (same pattern as 01:28–03:54); the runbook addendum is updated
+  to the new remote SHA after verification.
