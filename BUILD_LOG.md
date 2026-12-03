@@ -1,5 +1,35 @@
 # Build log — token-radar-01
 
+## 2026-12-04 02:18 (+08) — 5-minute polish round: owner.json + README badge re-verified, no code change
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route,
+  this time with `-o UserKnownHostsFile=/home/hatch/.ssh/known_hosts`
+  added — no host-key failure) returned remote main =
+  `7fcc0c209305fefa8c02dbc3d0dc5b293a04e477` = local HEAD — in sync,
+  nothing to push at round start.
+- **This round's item: submission-identity fields re-verified** (not
+  re-checked since the 2026-12-03 deliverables diff):
+  - `.makefun/owner.json` holds a real wallet address
+    (`3sSwAmfdQLU5agGuaotYCM6vXpN5eWprfTVimAHXNegN`), byte-identical
+    to the 2026-11-29 verified backup copy — no placeholder, no drift.
+    History: placeholder added 2026-11-28 (`0347753`), real wallet set
+    in `307f671` ("entrant wallet set after account merge (entries sign
+    as @mmm-mmm)"). The `repo_owner` check rests on this value at
+    submit time.
+  - `README.md` badge header: owner/repo filled
+    (`hina13140219-sys/token-rader`), zero `{owner}`/`{repo}`/
+    placeholder markers in README or owner.json.
+- **Sentora wart (priority a):** already confirmed fixed in the 01:23
+  round and re-verified in the 02:03 and 02:13 rounds from fresh
+  generated boards — not re-litigated; no code has changed since.
+- **No code changed this round.** Remaining blockers unchanged: repo
+  About (user-only step) and Dec 7 first submission (main flow, not
+  this cron); kit-refresh flag (63 vs 96) still stands for the main
+  agent's pre-Dec-7 decision. This log commit is pushed with the round
+  (same pattern as 01:28/01:33/01:38/01:43/01:53/01:58/02:03/02:08/
+  02:13); the runbook addendum is updated to the new remote SHA after
+  verification.
+
 ## 2026-12-04 02:13 (+08) — 5-minute polish round: kit check re-run at current HEAD + Sentora/About re-check, no code change
 
 - **Round start, verified:** `git ls-remote` (documented tunnel route)
