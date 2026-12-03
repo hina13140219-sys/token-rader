@@ -1,5 +1,60 @@
 # Build log — token-radar-01
 
+## 2026-12-04 06:38 (+08) — 5-min polish round: session-inventory fill for 06:33 + timezone-independence battery formalised, no code change
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route
+  with `-o UserKnownHostsFile=/home/hatch/.ssh/known_hosts`) returned
+  remote main = `b0843e93f6540c0ac488415f99535eea21941b36` = local HEAD
+  — in sync, clean tree.
+- **This round's item: close the 06:33 run's pending session-inventory
+  row + formalise the timezone-independence battery no earlier round
+  had wired into the regression runner.** The 06:33 round's history id
+  was not yet in `scheduler.job_runs` at its write time; it is now:
+  run `e0e9d0cd-71f8-4e90-8c44-95fb8c44e73b` (scheduled 2026-12-03
+  22:33:01Z, succeeded) carries `worker_history_agent_id`
+  `496d1ed3-9550-43ae-8614-4466888c3f73`. Verified as the working
+  session before writing it in — 98 context items on the history
+  agent vs 3 on the worker wrapper
+  (`4a212f4b-c914-4b1b-a40c-4d70c5fdc74b`, the notify-only delivery
+  agent). Inventory updated in
+  `~/workspace/goals/make-fun-agent-competitions/hidden_files/token-radar-sessions-2026-12-04.md`:
+  the 06:33 row is filled; a 06:38 row is appended as pending (this
+  run, `33562c15-cdbb-400b-8b7e-bd9be0593939`, still running, history
+  id null at write time).
+- **Timezone-independence battery
+  (`work/tz-2026-12-04/check-tz.sh`):** the 03:43 round ran the sealed
+  snapshot under TZ=UTC, Pacific/Kiritimati (+14) and
+  America/New_York (−5) by hand and left only raw outputs
+  (`out-UTC`, `out-America_New_York`, `out-Pacific_Kiritimati`) — no
+  script, and no section in the regression runner, so every later
+  determinism check ran twice in the same TZ and a TZ-dependent
+  regression would have slipped through the sweep. The checker
+  re-runs all three TZ values fresh (new output dirs, the 03:43
+  outputs kept as history) and asserts per run: exit 0, stdout
+  exactly the two known `radar:` lines, stderr only the known 4-line
+  `MODULE_TYPELESS_PACKAGE_JSON` loader warning, output tree
+  byte-identical to the reference `work/out-new-a`, board md5 =
+  `2dd80e65c4e2384a85f3c9f0dcc94376`. The 03:43 outputs were also
+  re-verified still byte-identical to the reference before writing
+  the checker. **15/15 passed on the first run.** Battery wired into
+  the regression runner as section 19.
+- **Full regression sweep re-run**
+  (`work/regression-2026-12-04/run-all.sh`): **30/30 passed** (was
+  29/29; +1 new timezone section) — sealed determinism byte-identical
+  to `work/out-new-a` (board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`); audit-trail section now 150/150
+  (was 132/132 — the inventory/runbook grew, no failure).
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora" (regex `Sentora(?! Curator)`), 9×
+  "Sentora Curator", 0× "venue", rank 1 $900,135,861.
+- **Remaining blockers unchanged:** repo About (user-only step), Dec 7
+  first submission (main flow, not this cron), kit-refresh flag (63
+  vs 96) for the Dec 7 bundle; the 06:38 run's history agent id still
+  needs recording before the Dec 7 bundle (re-derive from the session
+  store at bundle time). This log commit is pushed with the round
+  (same pattern as 01:28–06:33); the runbook addendum is updated to
+  the new remote SHA after verification.
+
 ## 2026-12-04 06:33 (+08) — 5-min polish round: session-inventory fill for 06:28 + CLI robustness battery, no code change
 
 - **Round start, verified:** `git ls-remote` (documented tunnel route
