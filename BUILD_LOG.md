@@ -1386,3 +1386,54 @@ session, exactly as the runbook already prescribes.
   Dec 7 bundle. This log commit is pushed with the round (same
   pattern as 01:28–02:53); the runbook addendum is updated to the
   new remote SHA after verification.
+
+## 5-min polish round 2026-12-04 03:10 +08 — README numeric audit + vendor byte-identity, no code change
+- **Remote sync re-verified:** `git ls-remote` (tunnel route,
+  `UserKnownHostsFile=/home/hatch/.ssh/known_hosts`) returns
+  `91be8541767bbb7e26db98cb78793eef4135525d` = local HEAD. In sync at
+  round start.
+- **Item this round (new — no earlier round had audited the README's
+  numbers against the sealed snapshot and a fresh board):** every
+  numeric claim in README.md re-derived independently (Python, not
+  the program's own prints):
+  - "758 protocols with TVL ≥ $5M": snapshot holds 758 entries, min
+    TVL $5,007,171, max $116,083,653,379 — claim exact.
+  - "198-row board covering all 40 watchlist protocols": fresh run
+    `work/out-0306` (sealed snapshot md5
+    fabd8e62c3024f5a7d0e2a060863c494) — 198 rows, watchlist 40/40.
+  - "implied values from ≈ $0.90B down to ≈ $0.9M": rank 1 Sentora
+    Curator $900,135,861, rank 198 Nucleus $918,592 — claim exact.
+  - "global median (≈ 0.246)": independent recomputation over the
+    119 non-CEX live-token protocols (winsorised [0.005, 20]) gives
+    median 0.246, matching `data.js` `global_multiple: 0.246` and
+    `global_samples: 119`; winsor band and shrink k = 12 match
+    `lib/model.ts` constants. (A naive count over all live tokens
+    gives 129 samples / 0.2049 — the difference is the documented
+    CEX exclusion in `calibrate`, not an error.)
+  - "7 steps" farm plans: all 198 rows carry exactly 7 steps.
+  - "$500 mainnet sizing": `capitalFor` floors Ethereum positions at
+    $500 (`Math.max(capital, 500)`); README wording mirrors the code
+    comment verbatim.
+- **Vendor byte-identity (new):** `build/vendor/makefun-board.ts`
+  is byte-identical (md5 5ba220c2671b81b1c453350f3235adf4) to the
+  kit starter copy in both `kit/` and `kit-read/` — no drift from
+  the file the scorer runs byte for byte.
+- **Non-defect noted:** the sealed snapshot's own metadata says
+  `floor_usd: 50000000` ($50M) while its data runs down to $5.0M —
+  the snapshot disagrees with itself, not with the repo; README's
+  ≥ $5M follows the actual data. Sealed input, nothing to fix.
+- **Gate re-run on the fresh output** (`work/out-0306`, `diff -r`
+  vs the 02:03 reference `work/out-new-a` clean): board 198 rows,
+  ranks 1..N, scores non-increasing, 562,862 B; dashboard 3 files,
+  34,851 B, zero http(s)://; `app.js` `node --check` pass;
+  screenshots 3× 1440×900 PNG (60,970 / 58,965 / 71,210 B);
+  dossier 291,540 B (≤ 1.5 MiB).
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora", 9× "Sentora Curator", rank 1
+  $900,135,861.
+- **No code changed this round.** Remaining blockers unchanged: repo
+  About (user-only step), Dec 7 first submission (main flow, not
+  this cron), kit-refresh flag (63 vs 96) for the Dec 7 bundle.
+  This log commit is pushed with the round (same pattern as
+  01:28–03:05); the runbook addendum is updated to the new remote
+  SHA after verification.
