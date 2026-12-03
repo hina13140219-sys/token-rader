@@ -1490,3 +1490,31 @@ session, exactly as the runbook already prescribes.
   This log commit is pushed with the round (same pattern as
   01:28–03:05); the runbook addendum is updated to the new remote
   SHA after verification.
+
+## 5-min polish round 2026-12-04 03:18 +08 — foreign-cwd run + --output-is-a-file, no code change
+
+- **Item this round:** the two CLI corners no earlier round had
+  exercised — running the pipeline from outside `build/`, and
+  `--output` pointing at an existing regular file.
+- **Foreign cwd:** from `/tmp`, `node <abs path>/build/main.ts
+  --input <sealed snapshot> --output /tmp/out-cwd` exits 0 and
+  prints the normal summary (758 protocols, 40 watchlist, 198
+  rows). The tree is byte-identical to the 02:03 reference
+  `work/out-new-a` (`diff -r` clean; board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`). Dashboard/screenshots are
+  located via `import.meta.url`, not the cwd — no defect.
+- **`--output` is a file:** `node main.ts --input <sealed>
+  --output /tmp/out-is-file` (regular file) prints one clean line
+  `radar: cannot create output directory /tmp/out-is-file: EEXIST:
+  file already exists, mkdir '/tmp/out-is-file'` and exits 1 —
+  the `mkdirSync` failure is already caught by the 02:53
+  hardening. No defect, no fix.
+- **Sentora wart (priority a):** re-verified fixed from the
+  reference board — 0 bare "Sentora", 9× "Sentora Curator",
+  rank 1 Sentora Curator $900,135,861.
+- **No code changed this round.** Remaining blockers unchanged: repo
+  About (user-only step), Dec 7 first submission (main flow, not
+  this cron), kit-refresh flag (63 vs 96) for the Dec 7 bundle.
+  This log commit is pushed with the round (same pattern as
+  01:28–03:15); the runbook addendum is updated to the new remote
+  SHA after verification.
