@@ -2212,3 +2212,45 @@ session, exactly as the runbook already prescribes.
   (re-derive from the session store at bundle time). This log commit
   is pushed with the round (same pattern as 01:28–05:03); the runbook
   addendum is updated to the new remote SHA after verification.
+
+- **2026-12-04 05:13 round — scale + future-date battery, no code change.**
+  New battery no earlier round had exercised (the board gate had only
+  ever been run at 198 rows; `ageDays`' future-date clamp was read,
+  never run): `work/battery-2026-12-04/scale/check-scale.mjs`, 27/27
+  passed, all against synthetic snapshots derived from the sealed kit
+  snapshot (md5 `fabd8e62c3024f5a7d0e2a060863c494`, as_of 2026-11-14):
+  (A) future `listed_at` — a `nuva` clone listed 2026-12-14, 30 days
+  after as_of: exit 0, 199 rows, that row `age_days` 0 with the
+  maturity multiplier at the 0.75 floor, two runs byte-identical.
+  (B) exactly 4000 rows — sealed + 3802 clones: exit 0 (the gate is
+  inclusive), ranks 1..4000, watchlist 40/40, implied non-increasing,
+  two runs byte-identical, 706 ms a run. (C) 4001 rows: exit 1, one
+  clean `radar: the model wrote a board the gate refuses: the board
+  holds 4001 rows, outside 100..4000` line, no stack trace, no output
+  written. (D) implied-value cap — a clone with tvl_usd 1e15: exit 1,
+  one clean line (`huge-whale has implied value 308482129675514`,
+  over the 1e14 cap), no stack trace, no output written. Latent note,
+  not a fix: a 4000-row board.json is 11,472,373 B, over the runbook's
+  8 MiB self-check cap — the sealed snapshot can only ever produce
+  198 rows (385,945 B), so this cannot occur in grading; the two caps
+  are inconsistent only at the far end of the row gate.
+- **Gate re-run on fresh output** (`work/gate-0513-a` /
+  `work/gate-0513-b`, sealed snapshot md5
+  `fabd8e62c3024f5a7d0e2a060863c494`): both exit 0, `diff -r` clean
+  between them and byte-identical to `work/out-new-a` (board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`, dossier md5-identical to the
+  reference); board 198 rows, ranks 1..198, implied non-increasing,
+  watchlist 40/40, 7 farm steps per row, 188–565 chars; dashboard 3
+  files, 34,851 B, zero http(s)://; `app.js` `node --check` pass;
+  DOM-stub smoke test 18 passed, 0 failed; screenshots 3× 1440×900
+  PNG decodable; dossier 291,540 B (≤ 1.5 MiB).
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora" (regex `Sentora(?! Curator)`), 9×
+  "Sentora Curator", 0× "venue", rank 1 $900,135,861.
+- **Remaining blockers unchanged:** repo About (user-only step), Dec 7
+  first submission (main flow, not this cron), kit-refresh flag (63
+  vs 96) for the Dec 7 bundle; the Phase C.1 session inventory still
+  needs the post-04:08 polish rounds appended before the Dec 7 bundle
+  (re-derive from the session store at bundle time). This log commit
+  is pushed with the round (same pattern as 01:28–05:10); the runbook
+  addendum is updated to the new remote SHA after verification.
