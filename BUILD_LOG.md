@@ -1,5 +1,60 @@
 # Build log — token-radar-01
 
+## 2026-12-04 07:13 (+08) — 5-min polish round: README claims-vs-code battery, no code change
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route
+  with `-o UserKnownHostsFile=/home/hatch/.ssh/known_hosts`) returned
+  remote main = `63ac9121cbd127d542ccb1eea097cf1bfe299fd8` = local HEAD
+  — in sync, clean tree.
+- **This round's item: a README claims-vs-code battery no earlier
+  round had run.** MODEL.md got its doc-vs-code battery in the 07:08
+  round and README links got one in the 06:23 round, but README's own
+  prose numbers were never held against the snapshot, a fresh run and
+  the shipped code. New battery
+  `work/readme-claims-2026-12-04/check-readme-claims.mjs` — 43/43
+  passed at first run: snapshot 758 protocols, min TVL $5,007,171
+  (≥ $5M), 40-protocol watchlist; the README's literal run command
+  (`node main.ts --input <snapshot> --output <dir>`, cwd `build/`)
+  exits 0; board 198 rows, ranks 1..N, all 40 watchlist covered, rank
+  1 implied $900,135,861 (≈ $0.90B), last row $918,592 (≈ $0.9M);
+  every row 7 farm steps, every step tagged [Once]/[Weekly]/[Hold],
+  every closing step states the all-in fee total, and the 27
+  mainnet-only rows' fees top out at $12 (≤ $500); calibration
+  global median 0.246 over 119 live samples, winsor band [0.005, 20],
+  shrink k = 12, data.js sizes 198/40/32; all nine deliverables exist
+  in the fresh output; all four dashboard views present
+  (view-board/detail/live/model), live view 32 rows, zero http(s)://
+  in any dashboard file; committed screenshots 1-board/2-detail/
+  3-model.png are all 1440×900 PNGs; dossier 291,540 B (≤ 1.5 MiB);
+  README badge header names the real repo
+  (hina13140219-sys/token-rader, matches `git remote`); no clock,
+  randomness, fetch or URL literal in `lib/model.ts` or `main.ts`;
+  running on Node ≥ 22. No repo defect found — README's factual
+  claims all hold. The battery is wired into the regression runner
+  as section 26.
+- **Full regression sweep re-run**
+  (`work/regression-2026-12-04/run-all.sh`): 38/38 passed (was 37/37;
+  +1 new README-claims section) — sealed determinism byte-identical
+  to `work/out-new-a` (board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`).
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora", 9× "Sentora Curator", rank 1
+  $900,135,861.
+- **Session inventory:** closed the 07:08 pending row (run
+  `4f087601-991f-4009-afb0-0f845d90ffcf`, succeeded, history id
+  `7a552a4f-51ec-4d32-8487-75cf839b01d6`, verified as the working
+  session: 110 context items vs the worker wrapper's 3); a 07:13 row
+  is appended as pending (this run,
+  `6549a0aa-79b6-4031-ad4f-869c642bc95e`, still running, history id
+  null at write time).
+- **Remaining blockers unchanged:** repo About (user-only step), Dec 7
+  first submission (main flow, not this cron), kit-refresh flag (63
+  vs 96) for the Dec 7 bundle; the 07:13 run's history agent id still
+  needs recording before the Dec 7 bundle (re-derive from the session
+  store at bundle time). This log commit is pushed with the round
+  (same pattern as 01:28–07:08); the runbook addendum is updated to
+  the new remote SHA after verification.
+
 ## 2026-12-04 07:08 (+08) — 5-min polish round: MODEL.md doc-vs-code battery, no code change
 
 - **Round start, verified:** `git ls-remote` (documented tunnel route
