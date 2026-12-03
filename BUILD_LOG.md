@@ -1,5 +1,62 @@
 # Build log — token-radar-01
 
+## 2026-12-04 03:48 (+08) — 5-minute polish round: HTML-injection escape battery, live-tested, no code change
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route
+  with `-o UserKnownHostsFile=/home/hatch/.ssh/known_hosts`) returned
+  remote main = `e3bf399dc1f2d201c66c98c510cebad12be9a3d8` = local HEAD
+  — in sync, clean tree.
+- **This round's item: the HTML-injection escape battery** — the one
+  corner no earlier round had exercised empirically. The 03:43 round
+  audited `esc()` read-only (every data-derived interpolation routes
+  through it) and the sealed board carries zero HTML-special
+  characters in any name, so escaping had never been run against a
+  hostile input. Built an adversarial synthetic snapshot off the
+  03:42 battery's `tiny-valid` (120 rows): a protocol named
+  `<script>alert(1)</script>` with slug
+  `xss-"><svg onload=alert(2)>`, category
+  `"><img src=x onerror=alert(3)>`, chains `Evil & <Chain>` /
+  `Base`; a second named `O'Brien "quoted" & <amped>`; a live token
+  named `<img src=x onerror=alert(9)>LiveToken`; a third chain
+  `"><script>alert(6)</script>`. First run exited 1 with the gate
+  working as designed — the board missed watchlist slug `proto-000`
+  because the slug had been renamed; syncing the watchlist entry to
+  the new slug let the run exit 0 (120 rows, 1 live).
+- **Escape battery** (`work/battery-2026-12-04/escape/check-escape.mjs`,
+  DOM-stub harness adapted from `experiments/smoke-test.mjs`):
+  **42 passed, 0 failed.** Board, live view, model view, both filter
+  dropdowns, detail view (farm steps embed the name) and search
+  render: no raw `<script>`, `</script>`, `<svg`, `<img`, `<b>` in
+  any rendered innerHTML, and no real tag carries an `on*` handler
+  (quote-aware check — the first draft flagged `onerror=` /
+  `onload=` substrings and a naive tag regex, both false positives:
+  the handler names survive only as inert text inside escaped
+  `&lt;…&gt;` or inside a quoted `data-slug` attribute value).
+  Escaped forms verified present (`&lt;script&gt;…`, `&quot;&gt;`,
+  `&amp;`, `&#39;`). `board.json` / `data.js` keep the payloads raw
+  (escaping is render-side only, data preserved); `data.js` is an
+  external `<script src="../data.js">`, so `</script>` inside its
+  string literals cannot break out of HTML parsing.
+- **Gate re-run on fresh output** (two runs, `diff -r` clean, and
+  byte-identical to the 02:03 reference `work/out-new-a`, board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`): board 198 rows, ranks 1..N,
+  implied non-increasing, watchlist 40/40, 7 farm steps per row,
+  188–565 chars, 562,862 B; dashboard 3 files, 34,851 B, zero
+  http(s)://; `app.js` `node --check` pass; DOM-stub smoke test
+  (`experiments/smoke-test.mjs`) 18 passed, 0 failed; screenshots
+  3× 1440×900 PNG, byte-identical to the committed files
+  (1-board, 2-detail, 3-model — the committed third shot is
+  `3-model.png` by the radar-3 session's deliberate choice, not
+  `3-filtered.png`); dossier 291,540 B (≤ 1.5 MiB).
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora", 9× "Sentora Curator", 0× "venue", rank 1
+  $900,135,861.
+- **Remaining blockers unchanged:** repo About (user-only step), Dec 7
+  first submission (main flow, not this cron), kit-refresh flag (63
+  vs 96) for the Dec 7 bundle. This log commit is pushed with the
+  round (same pattern as 01:28–03:42); the runbook addendum is updated
+  to the new remote SHA after verification.
+
 ## 2026-12-04 03:10 (+08) — 5-minute polish round: unreadable-snapshot read error path in main.ts, full gate re-run green
 
 - **Round start, verified:** `git ls-remote` (documented tunnel route
