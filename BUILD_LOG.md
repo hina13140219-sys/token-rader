@@ -719,3 +719,32 @@ session, exactly as the runbook already prescribes.
   was confirmed fixed in the 01:23 round and not re-litigated. Remaining
   blockers unchanged: repo About (user-only step) and Dec 7 first
   submission (main flow, not this cron).
+
+## 2026-12-04 01:33 (+08) — 5-minute polish round: remote already in sync, runbook SHA corrected
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route)
+  returned remote main =
+  `83f6f11265eeab5df998e177ffdb181c6f41501b` = local HEAD — the 01:28
+  round's log commit had in fact been pushed, so there was no unpushed
+  commit this round and nothing to push at round start. (One plain
+  `ls-remote` attempt before that hit a proxy reset, `Connection reset
+  by 198.19.0.1 port 3128` — transport flakiness, not a repo state
+  change; the tunnel route succeeded on first try.)
+- **This round's item: stale runbook SHA.** The runbook prep addendum
+  still named remote main = `7ac77d7…`, one commit behind the verified
+  remote. Corrected the addendum to `83f6f11…` (runbook lives outside
+  `build/`, so no repo churn). Next round should re-verify, not trust
+  the written SHA.
+- **Sentora wart (priority a):** already confirmed fixed in the 01:23
+  round — not re-litigated. Full gate was re-run green at 01:23 (two
+  pipeline runs byte-identical, 198 rows, watchlist 40/40, dossier
+  291,540 B); re-running it 10 minutes later would be duplication, so
+  this round did not repeat it.
+- **Re-checked, no change:** `.makefun/owner.json` holds a real wallet
+  (44 chars, no placeholder marker); README badge header present with
+  owner/repo filled; working tree clean.
+- **No code changed this round.** Remaining blockers unchanged: repo
+  About (user-only step) and Dec 7 first submission (main flow, not
+  this cron). This log commit is pushed with the round (same pattern as
+  01:28); the runbook addendum is updated to the new remote SHA after
+  verification.
