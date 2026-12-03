@@ -1,5 +1,58 @@
 # Build log — token-radar-01
 
+## 2026-12-04 07:43 (+08) — 5-min polish round: BUILD_LOG claims battery, no repo code change
+
+- **Round start, verified:** remote main =
+  `7f24b5227a3aa653767cf73886ff281ad9d62297` = local HEAD — in sync,
+  clean tree (`git ls-remote` over the documented tunnel route).
+- **This round's item: a BUILD_LOG claims battery no earlier round had
+  run.** README (section 26), MODEL.md (section 25) and the dossier
+  prose (section 30) each got a doc-vs-code battery, but BUILD_LOG.md
+  itself — 3,600+ lines, inside the pushed repo, and the file every
+  polish round appends its gate summary to — was never held against
+  the files it describes, so a stale or mistyped number in a gate
+  summary would ship in the submitted repo and contradict its own
+  artifacts. New battery
+  `work/buildlog-claims-2026-12-04/check-buildlog-claims.mjs` — 24/24
+  passed at first run on the reference tree: the repeated gate-summary
+  claims hold (198 rows, watchlist 40/40, 7 farm steps per row, step
+  text 188–565 chars, board 562,862 B at md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`, dashboard 34,851 B with per-file
+  sizes/lines app.css 9844 B / 289 lines, app.js 21055 B / 306 lines,
+  index.html 3952 B / 92 lines, zero `http(s)://`, dossier 291,540 B,
+  758 protocols, 32 live, screenshot sizes 60,970 / 58,965 / 71,210 B
+  at 1440×900, rank 1 Sentora Curator $900,135,861, shrinkage k = 12,
+  global multiple 0.246 over 119 samples), and all 51 distinct
+  full SHAs cited in the log resolve to real commits. No repo defect
+  found. Negative control: a copy with the board size tampered to
+  562,863 B fails exactly that one check (23/24, exit 1). The
+  battery is wired into the regression runner as section 31.
+  Out of scope by design: historical claims (past-tree byte counts)
+  and the running sweep tally ("42/42"), whose section count grows
+  every round.
+- **Full regression sweep re-run**
+  (`work/regression-2026-12-04/run-all.sh`): 43/43 passed (was 42/42;
+  +1 new BUILD_LOG-claims section) — sealed determinism byte-identical
+  to `work/out-new-a` (board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`).
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora", 9× "Sentora Curator", rank 1
+  $900,135,861.
+- **Session inventory:** closed the 07:38 pending row (run
+  `35156027-7baf-4cb5-9c33-8bd7bd4bfea8`, succeeded, history id
+  `12f506a7-7a16-4e16-83e3-5cd6543fb265`, verified as the working
+  session: 68 context items vs the worker wrapper's 3); a 07:43 row
+  is appended as pending (this run,
+  `758ae4ff-54f2-4648-98c2-95fcb15d91af`, still running, history id
+  null at write time).
+- **Remaining blockers unchanged:** repo About (user-only step), Dec 7
+  first submission (main flow, not this cron), kit-refresh flag (63
+  vs 96) for the Dec 7 bundle; the 07:43 run's history agent id still
+  needs recording before the Dec 7 bundle (re-derive from the session
+  store at bundle time). This log commit is pushed with the round
+  (same pattern as 01:28–07:38); the runbook addendum is updated to
+  the new remote SHA after verification.
+
 ## 2026-12-04 07:38 (+08) — 5-min polish round: dossier prose-claims battery, no repo code change
 
 - **Round start, verified:** remote main =
