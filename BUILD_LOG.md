@@ -688,3 +688,34 @@ session, exactly as the runbook already prescribes.
   reset) — transport flakiness, not a repo state change. Remote main was
   last verified = local HEAD c3c308ab (runbook prep addendum); this
   commit stays local until the next round retries the push.
+
+## 2026-12-04 01:28 (+08) — 5-minute polish round: push unblocked (known_hosts fix), remote main now 7ac77d7
+
+- **This round's item: the unpushed commit.** Local HEAD 7ac77d7 (the
+  01:23 gate re-verification log entry) was one commit ahead of remote
+  main c3c308ab, so the submission commit was not yet fetchable from the
+  repo (runbook Phase B.6 / `commit_in_repo`).
+- **Root cause of the push failure (two rounds):** no `known_hosts`
+  existed on this machine at all, and ssh resolves it under `$HOME` =
+  `/root`, not `~` = `/home/hatch` — so writing it to
+  `/home/hatch/.ssh/known_hosts` alone did not help. Also the remote
+  URL uses port 443, so the entry must be keyed as
+  `[ssh.github.com]:443` as well as `ssh.github.com`.
+- **Fix, verified not blind:** GitHub's host keys were fetched over
+  TLS from `https://api.github.com/meta` and written to both
+  `/home/hatch/.ssh/known_hosts` and `/root/.ssh/known_hosts`
+  (ssh.github.com + [ssh.github.com]:443). Fingerprints checked with
+  `ssh-keygen -lf`: Ed25519
+  `SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU` and RSA
+  `SHA256:uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2s` match GitHub's
+  published values; the presented server key in `ssh -v` matched the
+  same Ed25519 fingerprint. No host key was accepted unverified.
+- **Push done:** `c3c308a..7ac77d7 main -> main`; re-verified with
+  `git ls-remote` — remote main = `7ac77d7f0f4b4c7a9b4488c94b227903792e0ba9`.
+  (One `ls-remote` retry hit a proxy reset — transport flakiness, the
+  push itself had already reported success.)
+- **No code changed this round** — README badge header and
+  `.makefun/owner.json` (real wallet) re-checked present; Sentora wart
+  was confirmed fixed in the 01:23 round and not re-litigated. Remaining
+  blockers unchanged: repo About (user-only step) and Dec 7 first
+  submission (main flow, not this cron).
