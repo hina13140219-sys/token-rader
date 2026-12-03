@@ -852,3 +852,55 @@ session, exactly as the runbook already prescribes.
   this cron). This log commit is pushed with the round (same pattern as
   01:28/01:33/01:38/01:43); the runbook addendum is updated to the new
   remote SHA after verification.
+
+## 2026-12-04 01:58 (+08) — 5-minute polish round: site's own pre-submit check run locally, no code change
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route)
+  returned remote main =
+  `45bbdfb12a88d4b06bb97651f0542fd118f595f1` = local HEAD — in sync,
+  nothing to push at round start. (First `ls-remote` attempt failed
+  `Host key verification failed`: ssh runs as root and expands `~` to
+  `/root`, and `/root/.ssh/known_hosts` had vanished — `/root` is
+  ephemeral across the restart. Restored it by copying the verified
+  `/home/hatch/.ssh/known_hosts`; fingerprints checked against
+  GitHub's published values and the key the server offered
+  (ED25519 `SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU`).
+  Durable fix for later rounds: add
+  `-o UserKnownHostsFile=/home/hatch/.ssh/known_hosts` to the
+  `GIT_SSH_COMMAND`, or re-copy the file when `/root` is wiped again.)
+- **This round's item: the kit's own `makefun check`**, run read-only
+  against HEAD `45bbdfb` — a check no earlier round had run. Full
+  JSON saved to the goal's hidden_files
+  (`token-radar-check-2026-12-04-0158.json`). Result: 4 pass, 1 fail,
+  15 skip, 5 deferred to submission time.
+  - Pass: `competition_open`, `snapshot`, `license_osi`,
+    `entrypoint` — the LICENSE/SPDX reading the 2026-12-03
+    deliverables diff predicted is confirmed by the site's own
+    check, and main.ts at root is accepted.
+  - Fail: `transcripts_present` only — expected: no bundle exists
+    yet; transcripts are a Dec 7 Phase C step (bundle + submit,
+    main flow). All 14 other transcript checks skip for the same
+    reason, as do `strategy_note` and `committed_secret`
+    (no bundle / no dotenv supplied).
+  - Submission-time (site reads live GitHub at submit, not a local
+    fail): `repo_public`, `repo_owner`, `repo_created_after_open`,
+    `commit_in_repo`, `duplicate_snapshot`. Prior rounds already
+    verified the first four independently via the GitHub API
+    (public, created 2026-11-28T18:35:03Z, live HEAD fetchable);
+    `repo_owner` rests on the real wallet in `.makefun/owner.json`,
+    checked at submit.
+  - Note from the check output: this kit copy is older than the
+    site's current kit level (63 vs 96). **Not acted on this round**
+    — refreshing the kit means fetching and unpacking a new kit,
+    which is a pre-Dec-7 decision for the main agent, not a 5-minute
+    polish step. Flagged here so the Dec 7 bundle uses a current
+    kit.
+- **Sentora wart (priority a):** already confirmed fixed in the 01:23
+  round — not re-litigated. Full gate was green at 01:23 with zero
+  code changes since, so the gate itself was not repeated.
+- **No code changed this round.** Remaining blockers unchanged: repo
+  About (user-only step) and Dec 7 first submission (main flow, not
+  this cron); plus the kit-refresh flag above for the Dec 7 bundle.
+  This log commit is pushed with the round (same pattern as
+  01:28/01:33/01:38/01:43/01:53); the runbook addendum is updated to
+  the new remote SHA after verification.
