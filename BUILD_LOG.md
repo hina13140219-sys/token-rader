@@ -1,5 +1,60 @@
 # Build log — token-radar-01
 
+## 2026-12-04 06:23 (+08) — 5-min polish round: session-inventory fill for 06:18 + README make.fun link-liveness battery, no code change
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route
+  with `-o UserKnownHostsFile=/home/hatch/.ssh/known_hosts`) returned
+  remote main = `14affbc2f2eed462bbcb8b2a192d2a7099f4d810` = local HEAD
+  — in sync, clean tree.
+- **This round's item: close the 06:18 run's pending session-inventory
+  row + a new README make.fun link-liveness battery no earlier round
+  had run.** The 06:18 round's history id was not yet in
+  `scheduler.job_runs` at its write time; it is now: run
+  `d8f2dd5d-446c-42e1-a6e8-db400813c71a` (scheduled 2026-12-03
+  22:18:01Z, succeeded) carries `worker_history_agent_id`
+  `fa615e42-8331-4e64-a1e0-a9132660468b`. Verified as the working
+  session before writing it in — 75 context items on the history
+  agent vs 3 on the worker wrapper
+  (`91f0f832-79ae-4a13-b3e1-c3df217b53ac`, the notify-only delivery
+  agent). Inventory updated in
+  `~/workspace/goals/make-fun-agent-competitions/hidden_files/token-radar-sessions-2026-12-04.md`:
+  the 06:18 row is filled; a 06:23 row is appended as pending (this
+  run, `c42c388c-45c1-4304-979c-43bc55bffd04`, still running, history
+  id null at write time).
+- **README link liveness (`work/readme-links-2026-12-04/
+  check-readme-links.sh`):** every make.fun URL extracted from
+  `build/README.md` answers HTTP 200 after redirects — 6/6: the
+  competition badge, the per-repo rank and reward badges
+  (`hina13140219-sys/token-rader`, which render a default state
+  before submission), the bounty page, the leaderboard, and the
+  `?ref=mmm-mmm` home link. No earlier round had fetched these; the
+  badge header is not just syntactically right, its links are live.
+  Battery wired into the regression runner as section 16. Side
+  notes: `git fsck --strict` clean; node v24.22.1.
+- **Kit pre-submit check on current HEAD `14affbc`** (same command as
+  the 05:43 round, `MAKEFUN_OFFLINE=1 ... check --commit 14affbc…`):
+  4 passed, 1 failed (`transcripts_present`, the known pending
+  Phase C bundle step), 15 skipped, 5 checked at submission (each
+  already independently verified) — identical profile to the 05:43 /
+  05:48 / 05:53 / 05:58 / 06:03 rounds.
+- **Full regression sweep re-run**
+  (`work/regression-2026-12-04/run-all.sh`): 27/27 passed (was
+  26/26; +1 new readme-links section) — sealed determinism
+  byte-identical to `work/out-new-a` (board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`); audit-trail battery green
+  against the updated inventory (the 06:18 history id now filled,
+  exactly one pending polish row).
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora" (regex `Sentora(?! Curator)`), 9×
+  "Sentora Curator", 0× "venue".
+- **Remaining blockers unchanged:** repo About (user-only step), Dec 7
+  first submission (main flow, not this cron), kit-refresh flag (63
+  vs 96) for the Dec 7 bundle; the 06:23 run's history agent id still
+  needs recording before the Dec 7 bundle (re-derive from the session
+  store at bundle time). This log commit is pushed with the round
+  (same pattern as 01:28–06:18); the runbook addendum is updated to
+  the new remote SHA after verification.
+
 ## 2026-12-04 06:18 (+08) — 5-min polish round: session-inventory fill for 06:03 + audit-trail integrity battery, no code change
 
 - **Round start, verified:** `git ls-remote` (documented tunnel route
