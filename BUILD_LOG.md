@@ -1919,3 +1919,46 @@ session, exactly as the runbook already prescribes.
   vs 96) for the Dec 7 bundle. This log commit is pushed with the
   round (same pattern as 01:28–03:54); the runbook addendum is updated
   to the new remote SHA after verification.
+
+## 2026-12-04 04:03 (+08) — 5-min polish round: dossier-integrity battery, no code change
+
+- **Item (first round to exercise it empirically):** the internals of
+  `dossier.json` — every earlier round only measured its size (291,540 B).
+  New checker `work/dossier-2026-12-04/check-dossier.mjs` (Node stdlib
+  only) verifies the fresh dossier against the `makefun/dossier/v1`
+  contract in `vendor/makefun-board.ts` and against the on-disk files it
+  claims to describe: exact top-level keys `{cover,images,schema,text}`,
+  schema string, cover 0 = first screenshot by name, images in name
+  order matching `screenshots/`, each image's base64 decoding to the
+  declared sha256 and byte-identical to the PNG on disk, valid PNG
+  magic, canonical base64; the `## Dashboard` header's file count and
+  byte total matching disk (3 files, 34,851 B); each `## Source`
+  section reproducing its dashboard file byte-for-byte (app.css 9,844 B,
+  app.js 21,055 B, index.html 3,952 B); text ≤ 65,536 B; no http(s)://,
+  no TODO/FIXME/XXX/TBD, no `{owner}`/`{repo}` placeholders; dossier
+  byte-identical across the two fresh runs. Result: **42 passed,
+  0 failed** on the fresh output; 41/41 on the 02:03 reference
+  `work/out-new-a` (no second dir, so no cross-run leg there).
+- **One naive check corrected, not a defect:** the first version of the
+  checker flagged `undefined` in the dossier text — all 6 hits are
+  legitimate null-guards (`v === undefined`) inside the `app.js` source
+  dump, which the byte-for-byte section check already pins to the repo's
+  own code. The check now scopes to the data-derived Dashboard header
+  block only.
+- **Gate re-run on fresh output** (two runs, `diff -r` clean, and
+  byte-identical to the 02:03 reference `work/out-new-a`, board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`): board 198 rows, ranks 1..N,
+  implied non-increasing, watchlist 40/40, 7 farm steps per row,
+  188–565 chars, 562,862 B; dashboard 3 files, 34,851 B, zero
+  http(s)://; `app.js` `node --check` pass; DOM-stub smoke test
+  (`experiments/smoke-test.mjs work/dossier-a`) 18 passed, 0 failed;
+  screenshots 3× 1440×900 PNG decodable; dossier 291,540 B
+  (≤ 1.5 MiB).
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora", 9× "Sentora Curator", 0× "venue", rank 1
+  $900,135,861.
+- **Remaining blockers unchanged:** repo About (user-only step), Dec 7
+  first submission (main flow, not this cron), kit-refresh flag (63
+  vs 96) for the Dec 7 bundle. This log commit is pushed with the
+  round (same pattern as 01:28–03:59); the runbook addendum is updated
+  to the new remote SHA after verification.
