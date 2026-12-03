@@ -1,5 +1,34 @@
 # Build log — token-radar-01
 
+## 2026-12-04 02:13 (+08) — 5-minute polish round: kit check re-run at current HEAD + Sentora/About re-check, no code change
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route)
+  returned remote main = `89dd887058ea51a43a936d5da959fd7ce5bfd2a4` =
+  local HEAD — in sync, nothing to push at round start.
+- **This round's item: the site's own `makefun check` re-run against
+  current HEAD** (last run was 01:58 against `45bbdfb`; only build-log
+  commits since). Result identical: 4 pass (`competition_open`,
+  `snapshot` — 14 files, 378,734 B — `license_osi`, `entrypoint`),
+  1 fail (`transcripts_present` — expected, bundle is a Dec 7 Phase C
+  step), 15 skip, 5 deferred to submission time. Full JSON in the goal
+  hidden_files (`token-radar-check-2026-12-04-0213.json`). Exit code 1
+  is the expected transcripts fail, not a new problem.
+- **Sentora wart (priority a): re-verified from the latest generated
+  board** (`work/out-new-a/board.json`): bare `"Sentora"` occurs 0
+  times; every occurrence is "Sentora Curator" (rank 1, $900,135,861).
+- **Repo About (user-only step): re-checked via the GitHub API just
+  now** — still empty (description/homepage null, topics []). No
+  change since the 01:28 round; still the one blocker before Dec 7,
+  and still the user's step only (iron rule: this cron never touches
+  About).
+- **No code changed this round.** Remaining blockers unchanged: repo
+  About (user-only) and Dec 7 first submission (main flow, not this
+  cron); plus the kit-refresh flag (kit level 63 vs site 96) for the
+  Dec 7 bundle — a main-agent decision. This log commit is pushed
+  with the round (same pattern as
+  01:28/01:33/01:38/01:43/01:53/01:58/02:03/02:08); the runbook
+  addendum is updated to the new remote SHA after verification.
+
 ## 2026-12-04 02:08 (+08) — 5-minute polish round: independent gate re-verification + trap reproduced, no code change
 
 - **Round start, verified:** `git ls-remote` (documented tunnel route)
