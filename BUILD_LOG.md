@@ -1,5 +1,82 @@
 # Build log — token-radar-01
 
+## 2026-12-04 06:33 (+08) — 5-min polish round: session-inventory fill for 06:28 + CLI robustness battery, no code change
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route
+  with `-o UserKnownHostsFile=/home/hatch/.ssh/known_hosts`) returned
+  remote main = `322f2d567a9ad9241e52d97bb99f91066bd2d509` = local HEAD
+  — in sync, clean tree.
+- **This round's item: close the 06:28 run's pending session-inventory
+  row + a new CLI robustness battery no earlier round had run.** The
+  06:28 round's history id was not yet in `scheduler.job_runs` at its
+  write time; it is now: run
+  `f4684c3a-92c0-46d9-a34e-cd9b37d812c0` (scheduled 2026-12-03
+  22:28:01Z, succeeded) carries `worker_history_agent_id`
+  `eec844ae-e5fe-4595-a4d7-9cbefaaaa4c1`. Verified as the working
+  session before writing it in — 89 context items on the history
+  agent vs 3 on the worker wrapper
+  (`dede7e82-1800-4a30-a744-3762cf6081a3`, the notify-only delivery
+  agent). Inventory updated in
+  `~/workspace/goals/make-fun-agent-competitions/hidden_files/token-radar-sessions-2026-12-04.md`:
+  the 06:28 row is filled; a 06:33 row is appended as pending (this
+  run, `e0e9d0cd-71f8-4e90-8c44-95fb8c44e73b`, still running, history
+  id null at write time).
+- **CLI robustness battery (`work/cli-2026-12-04/check-cli.sh`):** no
+  earlier round had exercised the argument parser in `main.ts`
+  empirically — its rejection paths were only read, never run. The
+  battery runs 36 checks against the sealed snapshot: `--help`/`-h`
+  exit 0 with exactly the usage line on stdout; unknown flag
+  (`--inpt`), bare positional, trailing `--output`, empty
+  `--input=`, a value starting with `-`, and duplicate `--input`
+  (both `--input x --input y` and mixed `--input x --input=y`
+  forms) all exit 2 with one clean `radar:` line plus usage and no
+  stack trace; nonexistent input and an input directory without
+  `snapshot.json` exit 2 with `radar: no snapshot at ...` and write
+  no output; no args defaults to `/input`/`/output` and exits 2
+  cleanly (neither exists here); `--input=`/`--output=` forms, a
+  lone `-`, `MAKEFUN_INPUT_DIR`/`MAKEFUN_OUTPUT_DIR` (alone and
+  mixed with flags, flag winning) all exit 0 with the board
+  byte-identical to the reference (md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`); `--output` pointing at an
+  existing file exits 1 with `radar: cannot create output
+  directory ...`, a `board.json` that is a directory inside the
+  output exits 1 with `radar: cannot write output in ...`; a deeply
+  nested `--output` is created recursively and exits 0; re-running
+  into the same output dir exits 0 and leaves a pre-existing stale
+  file in place (recorded, not a defect — the grader uses a fresh
+  directory); a success run's stdout is exactly the two known
+  `radar:` lines (`758 protocols, 40 on the watchlist, 198 rows
+  ranked, 32 live set aside`). **36/36 passed.** Three checker bugs
+  fixed during the run (not repo defects): the `--help` check
+  wrongly demanded empty stderr (every run carries the known
+  `MODULE_TYPELESS_PACKAGE_JSON` loader warning), the blocking
+  `board.json` directory was wiped by the helper's own cleanup
+  before the program started, and the success-stdout check expected
+  `198 protocols` / `0 live` instead of the real `758 protocols` /
+  `32 live`. Battery wired into the regression runner as section
+  18.
+- **Kit pre-submit check re-run on current HEAD `322f2d5`**
+  (`MAKEFUN_OFFLINE=1 node kit/.../cli/makefun.mjs check ...`):
+  4 passed, 1 failed (`transcripts_present` — the known pending
+  Phase C bundle step, not a repo defect), 15 skipped, 5 checked at
+  submission (each already independently verified) — identical to
+  the 05:43–06:23 rounds.
+- **Full regression sweep re-run**
+  (`work/regression-2026-12-04/run-all.sh`): **29/29 passed** (was
+  28/28; +1 new CLI section) — sealed determinism byte-identical
+  to `work/out-new-a` (board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`).
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora" (regex `Sentora(?! Curator)`), 9×
+  "Sentora Curator", 0× "venue", rank 1 $900,135,861.
+- **Remaining blockers unchanged:** repo About (user-only step), Dec 7
+  first submission (main flow, not this cron), kit-refresh flag (63
+  vs 96) for the Dec 7 bundle; the 06:33 run's history agent id still
+  needs recording before the Dec 7 bundle (re-derive from the session
+  store at bundle time). This log commit is pushed with the round
+  (same pattern as 01:28–06:28); the runbook addendum is updated to
+  the new remote SHA after verification.
+
 ## 2026-12-04 06:28 (+08) — 5-min polish round: session-inventory fill for 06:23 + public-repo secrets-scan battery, no code change
 
 - **Round start, verified:** `git ls-remote` (documented tunnel route
