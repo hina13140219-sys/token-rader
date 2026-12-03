@@ -1,5 +1,30 @@
 # Build log — token-radar-01
 
+## 2026-12-04 02:23 (+08) — 5-minute polish round: open-item sweep, no code change
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route
+  with `-o UserKnownHostsFile=/home/hatch/.ssh/known_hosts`) returned
+  remote main = `f9d3119d3bf71580ca355ed4d3651e61a89cf499` = local HEAD
+  — in sync, nothing to push at round start. (Plain `git ls-remote`
+  without the tunnel route again hit the proxy reset, as before.)
+- **This round's item: sweep for any actionable open item.** Grepped
+  PLAN.md, LIVE-VERSION.md, BUILD_LOG.md and
+  DELIVERABLES-DIFF-2026-12-03.md for TODO/pending/open/mismatch:
+  nothing actionable remains. The deliverables diff verdict stands
+  ("no mismatch — except one open user step (Repo About)"); PLAN §4
+  items are all pre-Dec-7 main-flow or user steps; the LIVE-VERSION
+  rank-delta views are a post-submission productisation idea, not
+  submission work.
+- **Sentora wart (priority a):** already confirmed fixed in the 01:23
+  round and re-verified from fresh boards in the 02:03 and 02:13
+  rounds — not re-litigated; no code has changed since.
+- **No code changed this round.** Remaining blockers unchanged: repo
+  About (user-only step) and Dec 7 first submission (main flow, not
+  this cron); kit-refresh flag (63 vs 96) still stands for the main
+  agent's pre-Dec-7 decision. This log commit is pushed with the round
+  (same pattern as the earlier 5-minute rounds); the runbook addendum
+  is updated to the new remote SHA after verification.
+
 ## 2026-12-04 02:18 (+08) — 5-minute polish round: owner.json + README badge re-verified, no code change
 
 - **Round start, verified:** `git ls-remote` (documented tunnel route,
