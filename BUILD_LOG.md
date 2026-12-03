@@ -1518,3 +1518,41 @@ session, exactly as the runbook already prescribes.
   This log commit is pushed with the round (same pattern as
   01:28–03:15); the runbook addendum is updated to the new remote
   SHA after verification.
+
+## 5-min polish round 2026-12-04 03:23 +08 — re-run into dirty output dir + missing-input corners, no code change
+
+- **Item this round:** the CLI corners no earlier round had exercised —
+  re-running the pipeline into an already-populated output directory,
+  `--input` a nonexistent path, `--input` a directory with no
+  snapshot.json, and `--output` under a missing parent path.
+- **Re-run into a dirty output dir:** fresh run into `/tmp/out-rerun`,
+  then planted `stale.txt` and `stale-dir/x.txt` inside it and re-ran
+  into the same directory. The re-run exits 0 and overwrites every file
+  it owns byte-identically (board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`, identical to the 02:03 reference
+  `work/out-new-a`; `diff -r` clean apart from the planted files), but
+  it never clears the directory — both planted files survive. The
+  dossier is unaffected (it is built only from the pipeline's own
+  outputs, not from a tree listing — the re-run's dossier.json is
+  byte-identical to the reference). Judged a non-defect for the graded
+  flow: the scorer writes to a fresh `/output`, and the Dec 7/13 runs
+  use fresh directories, so no foreign file can ever appear there. No
+  fix — same treatment as the `/proc` quirk noted in the 03:15 round.
+- **Missing input:** `--input /tmp/does-not-exist.json` prints one clean
+  line `radar: no snapshot at /tmp/does-not-exist.json: pass --input
+  <snapshot.json|directory> or mount the sealed input` and exits 2.
+  `--input` a directory with no snapshot.json prints the same clean
+  line for `<dir>/snapshot.json` and exits 2. Both already handled by
+  the existing guard — no defect, no fix.
+- **`--output` under a missing parent:** `--output /tmp/nest/a/b`
+  exits 0 (`mkdirSync` recursive) and the tree is byte-identical to
+  the 02:03 reference. No defect.
+- **Sentora wart (priority a):** re-verified fixed from the fresh board
+  — 0 bare "Sentora" as a name, 9× "Sentora Curator", rank 1
+  $900,135,861.
+- **No code changed this round.** Remaining blockers unchanged: repo
+  About (user-only step), Dec 7 first submission (main flow, not
+  this cron), kit-refresh flag (63 vs 96) for the Dec 7 bundle.
+  This log commit is pushed with the round (same pattern as
+  01:28–03:18); the runbook addendum is updated to the new remote
+  SHA after verification.
