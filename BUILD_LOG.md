@@ -1,5 +1,69 @@
 # Build log — token-radar-01
 
+## 2026-12-04 05:43 (+08) — 5-minute polish round: kit's own pre-submit check on HEAD, no code change
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route
+  with `-o UserKnownHostsFile=/home/hatch/.ssh/known_hosts`) returned
+  remote main = `560ed8d7305b75347cca9254920218a398cc049d` = local HEAD
+  — in sync, clean tree.
+- **This round's item: the kit's own pre-submit check** — the one
+  check no earlier round had run (every prior round verified the
+  intake surface by hand; the 02:38 submission-surface sweep was
+  manual): `MAKEFUN_OFFLINE=1 node
+  kit/token-radar-01-kit/cli/makefun.mjs check --kit
+  kit/token-radar-01-kit --repo build --commit
+  560ed8d7305b75347cca9254920218a398cc049d` — "kit token-radar-01
+  dev: verified 20 files", "repository ... @ 560ed8d...: 14 entries".
+  Result: **4 passed, 1 failed, 15 skipped, 5 checked at
+  submission**; exit 1, "not ready: fix transcripts_present".
+  - Passed: `competition_open` (now between 2026-11-14T10:00Z and
+    2026-12-14T10:00Z), `snapshot` (14 files, 470,399 B, within the
+    intake caps), `license_osi` (SPDX MIT, OSI-approved),
+    `entrypoint` (main.ts at root selects node22, accepted).
+  - Failed: `transcripts_present` — no transcripts were given. This
+    is the known pending Phase C step (bundle is top-level, Dec 7),
+    not a repo defect; the kit's own note says to re-run check with
+    `--transcripts <bundle>` at bundle time. All 11 transcript-gate
+    rows skip for the same reason (`thinking_*`, `transcripts_*`).
+  - Skipped: `prerequisites` (Node/browser — the site's note, not
+    this command's), `strategy_note` (not asked for), `committed_secret`
+    (no `--dotenv` given; no `.env` is pushed for this competition,
+    so nothing to scan).
+  - At submission (site-side, printed as guidance, not findings):
+    `repo_public`, `repo_owner`, `repo_created_after_open`,
+    `commit_in_repo`, `duplicate_snapshot`. Each was already
+    independently verified: repo is public and created after the
+    opening; `commit_in_repo` — this very commit is remote main
+    (verified by `ls-remote` this round); `repo_owner` — the repo
+    carries `.makefun/owner.json` with the real wallet
+    (`3sSwAmfdQLU5agGuaotYCM6vXpN5eWprfTVimAHXNegN`, verified
+    02:18), which is exactly the fix the check prints.
+  - No `repo_readme` row in the kit's check output — that intake
+    check runs site-side at submission; the badge header was verified
+    by hand (02:18) and has not changed since.
+- **Full regression sweep re-run**
+  (`work/regression-2026-12-04/run-all.sh`): 25/25 passed on the
+  current tree — sealed determinism byte-identical to `work/out-new-a`
+  (board md5 `2dd80e65c4e2384a85f3c9f0dcc94376`); browser smoke 19/19,
+  viewport sweep 30/30.
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora", 9× "Sentora Curator", 0× "venue",
+  rank 1 $900,135,861.
+- **Session inventory:** the 05:38 round's history agent id is now in
+  `scheduler.job_runs` (`d0361535-0da5-4022-b716-e8ef61f58f84`, run
+  `f0d80e08`, scheduled 21:38Z) — the 05:38 inventory row is updated
+  to it, closing the "still needs recording" note from the 05:38
+  entry; the 05:23 history id (`cfbc87ef-...`) was already corrected
+  in the inventory by the 05:38 round. This 05:43 run
+  (`ffb0063a-5782-4295-91d8-ba654da7239b`, scheduled 21:43Z) has no
+  history id in `job_runs` yet at write time — re-derive before the
+  Dec 7 bundle.
+- **Remaining blockers unchanged:** repo About (user-only step), Dec 7
+  first submission (main flow, not this cron), kit-refresh flag (63
+  vs 96) for the Dec 7 bundle. This log commit is pushed with the
+  round (same pattern as 01:28–05:38); the runbook addendum is updated
+  to record the new remote main.
+
 ## 2026-12-04 05:38 (+08) — 5-minute polish round: multi-viewport dashboard sweep, no code change
 
 - **Round start, verified:** `git ls-remote` (documented tunnel route
