@@ -657,3 +657,34 @@ session, exactly as the runbook already prescribes.
   and the default ~/.ssh/id_ed25519 is not authorised for the repo
   ("Permission denied (publickey)"). Commits stay local until the key is
   located or a new deploy key is added by the user.
+
+## 2026-12-04 01:23 (+08) — 5-minute polish round: full gate re-verification, no code change
+
+- **Sentora wart (priority a): confirmed fixed.** Rank-1 farm plan names
+  "Sentora Curator" throughout (9 mentions in the rank-1 row); the word
+  "venue" appears nowhere in board.json. The stale text was in the old
+  detail screenshot only and the re-captured 2-detail.png already replaced
+  it (2026-11-30 session).
+- **Gate self-check re-run in full against the sealed kit snapshot**
+  (`kit/token-radar-01-kit/input/snapshot.json`, md5 fabd8e62… — the same
+  file as `kit-read/`): two pipeline runs byte-identical (`diff -r`
+  clean); board.json md5 2dd80e65c4e2384a85f3c9f0dcc94376 — identical to the
+  committed radar-3 board; 198 rows, ranks 1..N, implied non-increasing,
+  watchlist 40/40, farm steps 7 per row, 188–565 trimmed chars; dashboard
+  3 files, 34,851 B of the 65,536 B cap, zero http(s)://; app.js passes
+  `node --check`; DOM-stub smoke test 18/18; screenshots 3 files,
+  1440×900, sizes match the committed captures; dossier.json 291,540 B
+  (cap 1.5 MiB), identical across rebuilds; runtime ~0.3 s.
+- **Trap noted, not a defect:** `live/snapshots/snapshot-2026-11-29.json`
+  is a later re-pull, not the sealed 2026-11-14 snapshot — running the
+  pipeline against it yields 193 rows / 38 watchlist and a different
+  rank-1 value ($984,628,287). Polish rounds must use the kit snapshot;
+  the grader mounts its own `/input/snapshot.json`, so no code change.
+- **No code changed this round** — every check green, nothing to fix.
+  Remaining blockers unchanged: repo About (user-only step, reminded
+  2026-12-03) and Dec 7 first submission (main flow, not this cron).
+- **Push attempt:** `git ls-remote` via the documented tunnel route failed
+  this round ("Host key verification failed" after an earlier proxy
+  reset) — transport flakiness, not a repo state change. Remote main was
+  last verified = local HEAD c3c308ab (runbook prep addendum); this
+  commit stays local until the next round retries the push.
