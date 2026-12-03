@@ -1,5 +1,44 @@
 # Build log — token-radar-01
 
+## 2026-12-04 02:38 (+08) — 5-minute polish round: submission-surface sweep (placeholders / bare "Sentora" / PII), no code change
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route
+  with `-o UserKnownHostsFile=/home/hatch/.ssh/known_hosts`) returned
+  remote main = `27f37dfa582fc101d5384d3710c83f8cb03734d9` = local HEAD
+  — in sync, clean tree.
+- **This round's item: a full-tree sweep of the submission surface** —
+  the one check no earlier round had run systematically. All 14 tracked
+  files swept (`main.ts`, `lib/model.ts`, `vendor/makefun-board.ts`,
+  `dashboard/*`, `README.md`, `MODEL.md`, `LICENSE`,
+  `.makefun/owner.json`, `BUILD_LOG.md`, `screenshots/*`):
+  - TODO / FIXME / XXX / TBD / lorem: zero in the submission surface.
+    Only hits are the legitimate HTML `placeholder=` attribute in
+    `dashboard/index.html` and historical prose in BUILD_LOG.md.
+  - Bare "Sentora": zero in every submission file. The string
+    "Sentora" occurs nowhere in code, dashboard, README or MODEL.md —
+    the name comes from snapshot data, not the code — and all 11
+    "Sentora Curator" occurrences in the tree are BUILD_LOG.md prose.
+    (The wart itself was last re-verified fixed in the generated board
+    at 02:33; no code has changed since.)
+  - Template placeholders `{owner}` / `{repo}` / `{summary}` /
+    `{description}`: none outside BUILD_LOG.md prose.
+  - `http(s)://` in dashboard/: none (gate invariant re-confirmed).
+  - PII: no email address anywhere in the repo. `/home/hatch` paths
+    appear only in BUILD_LOG.md operational prose — no credentials,
+    no secrets. `.makefun/owner.json` still holds the real wallet
+    `3sSwAmfdQLU5agGuaotYCM6vXpN5eWprfTVimAHXNegN`.
+  - `node --check dashboard/app.js`: pass. (`node --check` on the
+    `.ts` files is not applicable — Node 22.18+ runs them by type
+    stripping; the 02:33 gate run is the parse+run proof, and the
+    tree is unchanged since.)
+- **No code changed this round.** Remaining blockers unchanged: repo
+  About (user-only step) and Dec 7 first submission (main flow, not
+  this cron); plus the kit-refresh flag (kit 63 vs site 96) for the
+  Dec 7 bundle. This log commit is pushed with the round (same pattern
+  as 01:28/01:33/01:38/01:43/01:53/01:58/02:03/02:08/02:13/02:18/02:23/
+  02:28/02:33); the runbook addendum is updated to the new remote SHA
+  after verification.
+
 ## 2026-12-04 02:33 (+08) — 5-minute polish round: error-path hardening in main.ts, full gate re-run green
 
 - **Round start, verified:** `git ls-remote` (documented tunnel route
