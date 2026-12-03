@@ -807,3 +807,48 @@ session, exactly as the runbook already prescribes.
   cron). This log commit is pushed with the round (same pattern as
   01:28/01:33/01:38); the runbook addendum is updated to the new remote
   SHA after verification.
+
+## 2026-12-04 01:53 (+08) — 5-minute polish round: committed-tree inventory vs intake checks, no code change
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route)
+  returned remote main =
+  `29d7b638aa29b1d495f5b393837e764076dd9ed6` = local HEAD — in sync, nothing
+  to push at round start. (One plain `ls-remote` attempt first hit the
+  usual proxy reset, `Connection reset by 198.19.0.1 port 3128` — transport
+  flakiness, not a repo state change; the tunnel route succeeded.)
+- **This round's item: committed-tree inventory against
+  requirements.json intake checks** — a check the recent rounds had not
+  run (full pipeline gate was green at 01:23 with zero code changes
+  since, so the gate itself was not repeated).
+- **Tree inventory, verified with `git ls-tree -r HEAD`:** all expected
+  files present — `main.ts` at root, `LICENSE`, `README.md`,
+  `.makefun/owner.json`, `dashboard/` (3 files), `screenshots/` (3
+  files), `vendor/makefun-board.ts`, `lib/model.ts`, `MODEL.md`,
+  `BUILD_LOG.md`.
+- **board.json / dossier.json correctly absent from the tree:** they are
+  pipeline outputs, not committed artifacts — `main.ts` writes them to
+  the `--output` directory and the README deliverables table says the
+  dossier is "rebuilt from the finished output and byte-compared by the
+  scorer". Their absence from git is by design, not a missing
+  deliverable. (Fresh rebuilds live under `work/` and `live/`; last
+  measured dossier 291,540 B at 01:23.)
+- **Screenshots:** all three 1440×900 PNG, 58,965–71,210 B — inside the
+  ≤512 KiB gate with wide headroom. **Dashboard:** 34,851 B total
+  (cap 65,536), zero `http(s)://` strings in any file.
+- **README vs the `repo_readme` check** (read the check text in
+  requirements.json, not just the runbook paraphrase): the three badges
+  are live markdown images with owner/repo filled and no placeholders,
+  linking to the bounty page — the required pieces. The run command is
+  present as a code block under `## Running it` (the runbook's
+  "`## Run it`" is the same section under a variant title; the check
+  treats the run command as recommended, never a refusal, and it is
+  there verbatim). Referral footer `?ref=mmm-mmm` present.
+  `.makefun/owner.json` holds a real 44-char wallet, no placeholder
+  marker.
+- **Sentora wart (priority a):** already confirmed fixed in the 01:23
+  round — not re-litigated.
+- **No code changed this round.** Remaining blockers unchanged: repo
+  About (user-only step) and Dec 7 first submission (main flow, not
+  this cron). This log commit is pushed with the round (same pattern as
+  01:28/01:33/01:38/01:43); the runbook addendum is updated to the new
+  remote SHA after verification.
