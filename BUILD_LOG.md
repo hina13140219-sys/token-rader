@@ -1,5 +1,60 @@
 # Build log — token-radar-01
 
+## 2026-12-04 06:43 (+08) — 5-min polish round: session-inventory fill for 06:38 + missing/wrong-typed snapshot-fields battery, no code change
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route
+  with `-o UserKnownHostsFile=/home/hatch/.ssh/known_hosts`) returned
+  remote main = `5a32e89505e3386527267b120c4f921e37caac76` = local HEAD
+  — in sync, clean tree.
+- **This round's item: close the 06:38 run's pending session-inventory
+  row + a missing/wrong-typed snapshot-fields battery no earlier round
+  had executed.** The 06:38 round's history id was not yet in
+  `scheduler.job_runs` at its write time; it is now: run
+  `33562c15-cdbb-400b-8b7e-bd9be0593939` (scheduled 2026-12-03
+  22:38:01Z, succeeded) carries `worker_history_agent_id`
+  `58edc68f-405c-48c8-b142-287402b9074d`. Verified as the working
+  session before writing it in — 89 context items on the history
+  agent vs 3 on the worker wrapper
+  (`fcc0b8b2-3075-4a09-bd6c-0cb22a250695`, the notify-only delivery
+  agent). Inventory updated in
+  `~/workspace/goals/make-fun-agent-competitions/hidden_files/token-radar-sessions-2026-12-04.md`:
+  the 06:38 row is filled; a 06:43 row is appended as pending (this
+  run, `be190792-6de6-4de8-b68e-31186c536b61`, still running, history
+  id null at write time).
+- **Missing/wrong-typed fields battery
+  (`work/missing-fields-2026-12-04/check-missing-fields.mjs`):**
+  `lib/model.ts` validates snapshot fields by hand, but no earlier
+  round had executed the missing-field paths — only the sealed
+  snapshot (all fields present) and the degenerate battery (all
+  fields present, odd values) were ever run. 33/33 passed on the
+  first run of the corrected script: 15 tolerated-and-deterministic
+  cases (missing/wrong-typed `category`, `chains`, `change_7d`,
+  `mcap_usd`, `listed_at`, `gecko_id`/`symbol`, all optional fields
+  at once, explicit-null category, empty slug/name — each exits 0
+  with two runs byte-identical) and 18 clean rejections (missing
+  `tvl_usd`/`slug`/`name`, string `tvl_usd`, non-object protocol,
+  non-array `protocols`, non-string watchlist entry, missing/bad
+  `as_of`, missing `source`, missing/zero/negative/float
+  `floor_usd`, missing `protocols`/`watchlist`, top-level array/null
+  — each exits 2 with one clean `radar:` line, no stack trace, no
+  output written). One checker bug fixed during the run (not a repo
+  defect): the first script version fed 1-row snapshots, so the
+  gate (100..4000 rows) refused them with exit 1; accepted cases
+  now ride with 119 valid filler pre-tokens so the board passes the
+  gate. No repo defect found — the parser's tolerance/rejection
+  split matches `model.ts` exactly. Battery wired into the
+  regression runner as section 20.
+- **Repo About re-checked** live via the unauthenticated GitHub API
+  (2026-12-04 06:44 +08): still `description: null`,
+  `homepage: null`, `topics: []` — the one remaining user-only
+  blocker before the Dec 7 first submission. Repo is public,
+  created 2026-11-28T18:35:03Z (after the competition opened).
+- **Full regression sweep re-run
+  (`work/regression-2026-12-04/run-all.sh`): 31/31 passed** (was
+  30/30; +1 new missing-fields section); Sentora wart re-verified
+  fixed (0 bare "Sentora", 9× "Sentora Curator").
+- No code change. Build-log commit only; pushed per the runbook pattern.
+
 ## 2026-12-04 06:38 (+08) — 5-min polish round: session-inventory fill for 06:33 + timezone-independence battery formalised, no code change
 
 - **Round start, verified:** `git ls-remote` (documented tunnel route
