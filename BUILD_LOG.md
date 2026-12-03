@@ -1,5 +1,59 @@
 # Build log — token-radar-01
 
+## 2026-12-04 06:48 (+08) — 5-min polish round: session-inventory fill for 06:43 + clean-room fresh-clone battery, no code change
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route
+  with `-o UserKnownHostsFile=/home/hatch/.ssh/known_hosts`) returned
+  remote main = `86732a4bbe43c7f586db13bd58e0da21856ed269` = local HEAD
+  — in sync, clean tree.
+- **This round's item: close the 06:43 run's pending session-inventory
+  row + a clean-room fresh-clone battery no earlier round had
+  executed.** The 06:43 round's history id was not yet in
+  `scheduler.job_runs` at its write time; it is now: run
+  `be190792-6de6-4de8-b68e-31186c536b61` (scheduled 2026-12-03
+  22:43:01Z, succeeded) carries `worker_history_agent_id`
+  `15899034-e05d-4115-8e77-de14d3af4335`. Verified as the working
+  session before writing it in — 89 context items on the history
+  agent vs 3 on the worker wrapper
+  (`7f5843f2-9df0-4ae9-9a73-6164b83b0adc`, the notify-only delivery
+  agent). Inventory updated in
+  `~/workspace/goals/make-fun-agent-competitions/hidden_files/token-radar-sessions-2026-12-04.md`:
+  the 06:43 row is filled; a 06:48 row is appended as pending (this
+  run, `9e88be1a-5743-4483-9cfd-ab3bc5518acb`, still running, history
+  id null at write time).
+- **Clean-room battery
+  (`work/cleanroom-2026-12-04/check-cleanroom.sh`):** every prior
+  round ran the pipeline from the local `build/` tree, so a defect
+  that only shows up in the submitted artifact — an uncommitted
+  local file the pipeline silently depends on, a path that only
+  exists on this machine, a README run command that does not work
+  verbatim from a fresh checkout — would have passed every battery
+  so far. 12/12 passed on the first run: `git ls-remote` resolves
+  remote main `86732a4`; a fresh `git clone` of the remote (tunnel
+  route) lands on the same HEAD; the README's `Run it` command run
+  verbatim from the clone exits 0 twice, the two runs `diff -r`
+  clean, board md5 = reference
+  `2dd80e65c4e2384a85f3c9f0dcc94376`, and the clone's output tree is
+  byte-identical to `work/out-new-a`; no absolute machine paths
+  (`/home/`, `/root/`, `~/workspace`, `/tmp/`) in the clone's
+  code/docs (`main.ts`, `lib/`, `dashboard/`, `vendor/`,
+  `README.md`, `MODEL.md` — `BUILD_LOG.md` excluded, it legitimately
+  cites `work/` paths); the clone's working tree is clean and tracks
+  the same 14 files as local `build/`. No repo defect found — the
+  submitted commit is self-contained and reproduces the reference
+  output from a fresh checkout. Battery wired into the regression
+  runner as section 21.
+- **Repo About re-checked** live via the unauthenticated GitHub API
+  (2026-12-04 06:50 +08): still `description: null`,
+  `homepage: null`, `topics: []` — the one remaining user-only
+  blocker before the Dec 7 first submission. Repo is public,
+  created 2026-11-28T18:35:03Z (after the competition opened).
+- **Full regression sweep re-run
+  (`work/regression-2026-12-04/run-all.sh`): 32/32 passed** (was
+  31/31; +1 new clean-room section); Sentora wart re-verified
+  fixed (0 bare "Sentora", 9× "Sentora Curator").
+- No code change. Build-log commit only; pushed per the runbook pattern.
+
 ## 2026-12-04 06:43 (+08) — 5-min polish round: session-inventory fill for 06:38 + missing/wrong-typed snapshot-fields battery, no code change
 
 - **Round start, verified:** `git ls-remote` (documented tunnel route
