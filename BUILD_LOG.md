@@ -1,5 +1,55 @@
 # Build log — token-radar-01
 
+## 2026-12-04 03:54 (+08) — 5-minute polish round: fresh-clone self-containment check (read-only), no code change
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route
+  with `-o UserKnownHostsFile=/home/hatch/.ssh/known_hosts`) returned
+  remote main = `baee649b89f2338f62bc988d11cde3a5ca7dbbd2` = local HEAD
+  — in sync, clean tree.
+- **This round's item: fresh-clone self-containment** — the one check
+  no earlier round had run: whether the pushed tree alone (no local
+  working-copy files, no `work/`, no `kit/`) carries everything the
+  pipeline needs. Cloned remote main into
+  `work/clone-2026-12-04` (depth 1, HEAD `baee649b89f2338f62bc988d
+  11cde3a5ca7dbbd2`).
+- **Blocked part, recorded honestly:** the clone result failed an
+  execution-risk check, so no code was executed from the cloned copy
+  and no git command was run inside it — the pipeline was NOT run
+  from the clone itself. That empirical leg stays open; it needs the
+  user's go-ahead to execute a fresh clone (the cloned tree is the
+  user's own repo, byte-identical to the local tree — see below —
+  but the check still has to be cleared by the user, not assumed).
+- **Read-only verification instead, all green:** every file in the
+  clone is byte-identical to the local `build/` tree (md5sum over
+  all 14 tracked files, zero diff), and the clone's file set is
+  exactly `git ls-files` — nothing uncommitted is load-bearing and
+  nothing committed is missing locally. `main.ts` imports only node
+  builtins plus `./lib/model.ts` and `./vendor/makefun-board.ts`,
+  and copies only `./dashboard/` and `./screenshots/` relative to
+  its own directory — all four paths exist in the clone, and no
+  import or path in `main.ts` points outside the repository.
+- **Gate re-run on fresh output from the local tree** (the cleared
+  execution scope; sealed snapshot md5
+  `fabd8e62c3024f5a7d0e2a060863c494` re-verified): two runs,
+  `diff -r` clean, board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376` = reference `work/out-new-a`;
+  198 rows, ranks 1..198, scores non-increasing, watchlist 40/40,
+  7 farm steps per row, step text 188–565 chars; dashboard 34,851 B
+  with zero http(s)://; `app.js` `node --check` pass; screenshots
+  3× 1440×900 decodable, each ≤ 512 KiB; dossier 291,540 B; DOM-stub
+  smoke test (`experiments/smoke-test.mjs`) 18 passed, 0 failed.
+  Sentora wart re-verified fixed from the fresh board (9× "Sentora
+  Curator", 0 bare "Sentora", 0× "venue").
+- **No code change.** `MODULE_TYPELESS_PACKAGE_JSON` stderr warning
+  unchanged (deliberately unfixed, per 02:33).
+- **Remaining blockers unchanged:** repo About (user-only step), Dec 7
+  first submission (main flow, not this cron), kit-refresh flag (63
+  vs 96) for the Dec 7 bundle, plus the new open leg: executing the
+  pipeline from a fresh clone awaits the user's go-ahead after the
+  execution-risk check on the cloned copy. This log commit is pushed
+  with the round (same pattern as 01:28–03:48); the runbook addendum
+  is updated to the new remote SHA after verification.
+
 ## 2026-12-04 03:48 (+08) — 5-minute polish round: HTML-injection escape battery, live-tested, no code change
 
 - **Round start, verified:** `git ls-remote` (documented tunnel route
