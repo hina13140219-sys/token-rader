@@ -2168,3 +2168,47 @@ session, exactly as the runbook already prescribes.
   vs 96) for the Dec 7 bundle. This log commit is pushed with the
   round (same pattern as 01:28–04:58); the runbook addendum is updated
   to the new remote SHA after verification.
+
+## 2026-12-04 05:10 +08 — 5-min polish round: tie-break + locale battery, no code change
+
+- **This round's item (no earlier round had exercised either leg
+  empirically):** `work/battery-2026-12-04/tie-locale/check-tie-locale.sh`
+  — (A) locale independence: every prior determinism run used the
+  default locale; the code has zero locale-sensitive calls (grep: no
+  `toLocaleString`/`Intl`/`localeCompare`/`new Date(`), but that was
+  read, never run. Ran the sealed snapshot under `LC_ALL=C` and
+  `LC_ALL=C.utf8` (the only locales installed besides POSIX): both
+  output trees byte-identical to `work/out-new-a` (board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`). (B) tie-break stability:
+  `buildBoard` sorts implied desc → TVL desc → slug asc
+  (`lib/model.ts:398-400`); no earlier round had fed two rows with
+  equal implied AND equal TVL. Synthetic snapshot = sealed + two
+  clones of rank-100 protocol `nuva` (identical in every scored
+  field, slugs `aaa-tie-clone` / `zzz-tie-clone`): two runs exit 0,
+  `diff -r` clean between them; 200 rows, ranks 1..200, watchlist
+  40/40; the three copies adjacent at ranks 100–102 in slug order
+  (`aaa-tie-clone` < `nuva` < `zzz-tie-clone`), identical implied
+  $4,893,937 and identical TVL, 7 farm steps each, implied
+  non-increasing. (Battery script itself needed two fixes during the
+  run: a wrong relative path to the sealed snapshot, and `board.json`
+  is `{"rows": [...]}` — both in the checker, not the program.)
+- **Gate re-run on fresh output** (`work/gate-0510-a` /
+  `work/gate-0510-b`, sealed snapshot md5
+  `fabd8e62c3024f5a7d0e2a060863c494`): both exit 0, `diff -r` clean
+  between them and byte-identical to `work/out-new-a` (board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`, dossier md5-identical to the
+  reference); board 198 rows, ranks 1..198, implied non-increasing,
+  watchlist 40/40, 7 farm steps per row, 188–565 chars; dashboard 3
+  files, 34,851 B, zero http(s)://; `app.js` `node --check` pass;
+  DOM-stub smoke test 18 passed, 0 failed; screenshots 3× 1440×900
+  PNG decodable; dossier 291,540 B (≤ 1.5 MiB).
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora" (regex `Sentora(?! Curator)`), 9×
+  "Sentora Curator", 0× "venue", rank 1 $900,135,861.
+- **Remaining blockers unchanged:** repo About (user-only step), Dec 7
+  first submission (main flow, not this cron), kit-refresh flag (63
+  vs 96) for the Dec 7 bundle; the Phase C.1 session inventory still
+  needs the post-04:08 polish rounds appended before the Dec 7 bundle
+  (re-derive from the session store at bundle time). This log commit
+  is pushed with the round (same pattern as 01:28–05:03); the runbook
+  addendum is updated to the new remote SHA after verification.
