@@ -1,5 +1,59 @@
 # Build log — token-radar-01
 
+## 2026-12-04 07:33 (+08) — 5-min polish round: output cross-file consistency battery, no repo code change
+
+- **Round start, verified:** remote main =
+  `31d0353dc3f08216801f33f232099b50dcf906a7` = local HEAD — in sync,
+  clean tree (`git ls-remote` over the documented tunnel route).
+- **This round's item: an output cross-file consistency battery no
+  earlier round had run.** Every prior battery checked one artifact
+  in isolation — board.json (gate), data.js (dashboard smoke),
+  dossier.json (integrity), the snapshot (parser batteries) — so a
+  writer bug shipping a stale or mismatched copy of one artifact
+  would pass all of them. New battery
+  `work/crossfile-2026-12-04/check-crossfile.mjs` — 40/40 passed on
+  the reference tree (three checker bugs fixed during the run, not
+  repo defects): data.js rows deep-equal board.json rows in order
+  (198/198); header numbers match the snapshot and the source
+  (as_of 2026-11-14, floor $50,000,000, model_version radar-3, all
+  14 MODEL constants vs the lib/model.ts literals, global multiple
+  0.246 over 119 samples, calibration table samples sum to 119);
+  the live set is exactly the top 32 snapshot protocols by mcap in
+  order, each matching its snapshot record (mcap_tvl to 3dp) and
+  disjoint from the board, which is by design — live rows are the
+  token-trading set, the board ranks pre-token protocols only; all
+  198 board rows carry their snapshot fields faithfully (tvl,
+  change_7d, listed_at, name, category, chains, watchlist flags,
+  no token-trading protocol ranked); dossier images decode to
+  exactly the screenshots/ PNGs in order and its fenced source
+  blocks are byte-identical to the dashboard files at their real
+  sizes. No repo defect found. The battery is wired into the
+  regression runner as section 29.
+- **Full regression sweep re-run**
+  (`work/regression-2026-12-04/run-all.sh`): 41/41 passed (was 40/40;
+  +1 new cross-file section) — sealed determinism byte-identical
+  to `work/out-new-a` (board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`).
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora", 9× "Sentora Curator", rank 1
+  $900,135,861.
+- **Session inventory:** closed the 07:28 pending row (run
+  `fae7fcdb-59a0-403b-82d2-dbb96e55e1b1`, succeeded, history id
+  `739b8e47-9296-4f6d-b470-7618f5bd40c2`, verified as the working
+  session: 77 context items vs the worker wrapper's 3); a 07:33 row
+  is appended as pending (this run,
+  `e11ff00b-5026-4aa0-9652-44e64b225322`, still running, history id
+  null at write time), plus a queued 07:38 twin run
+  (`35156027-7baf-4cb5-9c33-8bd7bd4bfea8`) to be recorded by the next
+  round.
+- **Remaining blockers unchanged:** repo About (user-only step), Dec 7
+  first submission (main flow, not this cron), kit-refresh flag (63
+  vs 96) for the Dec 7 bundle; the 07:33 run's history agent id still
+  needs recording before the Dec 7 bundle (re-derive from the session
+  store at bundle time). This log commit is pushed with the round
+  (same pattern as 01:28–07:28); the runbook addendum is updated to
+  the new remote SHA after verification.
+
 ## 2026-12-04 07:28 (+08) — 5-min polish round: git-history secrets scan, no repo code change
 
 - **Round start, verified:** first `git ls-remote` (documented tunnel
