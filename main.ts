@@ -24,7 +24,7 @@ import {
 } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { boardIssue, buildRadar, dataScript, parseSnapshot } from './lib/model.ts';
+import { boardIssue, buildRadar, dataScript, parseSnapshot, SnapshotError } from './lib/model.ts';
 import { buildDossier } from './vendor/makefun-board.ts';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -51,8 +51,19 @@ if (!existsSync(inputFile)) {
 }
 const out = readArg('output', process.env.MAKEFUN_OUTPUT_DIR ?? '/output');
 
-const snapshot = parseSnapshot(readFileSync(inputFile, 'utf8'));
-const { board, radar } = buildRadar(snapshot);
+let snapshot;
+let board;
+let radar;
+try {
+  snapshot = parseSnapshot(readFileSync(inputFile, 'utf8'));
+  ({ board, radar } = buildRadar(snapshot));
+} catch (e) {
+  if (e instanceof SnapshotError) {
+    process.stderr.write(`radar: bad snapshot: ${e.message}\n`);
+    process.exit(2);
+  }
+  throw e;
+}
 const issue = boardIssue(board, snapshot);
 if (issue !== null) {
   process.stderr.write(`radar: the model wrote a board the gate refuses: ${issue}\n`);

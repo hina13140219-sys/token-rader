@@ -1,5 +1,65 @@
 # Build log — token-radar-01
 
+## 2026-12-04 02:33 (+08) — 5-minute polish round: error-path hardening in main.ts, full gate re-run green
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route
+  with `-o UserKnownHostsFile=/home/hatch/.ssh/known_hosts`) returned
+  remote main = `def71a76a5b51006564aa8474db41d3dff24c22c` = local HEAD
+  — in sync, clean tree. Sealed snapshot md5 re-verified:
+  `fabd8e62c3024f5a7d0e2a060863c494`.
+- **This round's item: the program's error paths** — the one corner of
+  the runbook's pick list no earlier round had exercised (gate runs only
+  ever fed the valid sealed snapshot). Four cases run before the change:
+  - bare run (no `--input`, no env): exit 2, clean
+    `radar: no snapshot at /input/snapshot.json: ...` — already good.
+  - `--input` a directory with no snapshot.json: exit 2, clean message
+    — already good.
+  - malformed JSON snapshot: exit 1 with a raw uncaught stack trace
+    leaking internal paths (`lib/model.ts:79`, node internals) — a real
+    wart.
+  - valid JSON but structurally invalid (missing `as_of`): same raw
+    stack trace. And a valid-JSON, empty-protocols snapshot crashed the
+    same way from `calibrate()` (`model.ts:238`), a second throw site
+    outside `parseSnapshot`.
+- **Fix (main.ts only):** `parseSnapshot` + `buildRadar` are now wrapped
+  in one try/catch; a `SnapshotError` prints
+  `radar: bad snapshot: <message>` and exits 2, matching the existing
+  missing-input style. Any other error still throws. All 11
+  `SnapshotError` throw sites in `lib/model.ts` are now covered (10 in
+  `parseSnapshot`, 1 in `calibrate` via `buildRadar`); the vendored
+  `DossierError` sites in `vendor/makefun-board.ts` were deliberately
+  left alone — they guard the program's own output, not the snapshot,
+  and the vendored file is make.fun's code.
+  - Not changed: the `MODULE_TYPELESS_PACKAGE_JSON` stderr warning on
+    every run (no `package.json` with `"type": "module"`). It is noise
+    only — exit code and output bytes are unaffected — and adding a
+    `package.json` to the committed tree was judged not worth the
+    intake-check risk for a cosmetic warning. Flagged here, not fixed.
+- **Re-tested after the fix:** all four error paths now print one clean
+  `radar:` line and exit 2, zero stack traces. Bare run unchanged.
+- **Full Phase B.4 gate re-run on fresh output (code changed, so the
+  gate was mandatory):** two runs against the sealed snapshot into
+  fresh dirs, `diff -r` clean; fresh tree byte-identical to the
+  previously verified `work/out-new-a` (board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`, dossier md5
+  `6a58bee3e80cd023f558e9819bae1c7f`) — the fix changes no output for
+  valid input. Board: 198 rows, ranks 1..198, watchlist 40/40, 7 farm
+  steps per row, step text 188–565 chars. Dashboard: 34,851 B
+  (≤ 65,536), zero `http(s)://`, `app.js` passes `node --check`.
+  DOM-stub smoke test: 18 passed, 0 failed. Screenshots: 3× 1440×900
+  decodable PNG (60,970 / 58,965 / 71,210 B, all ≤ 512 KiB). Dossier:
+  291,540 B (≤ 1.5 MiB).
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora", 9× "Sentora Curator", 0× "venue"; rank 1
+  implied $900,135,861, unchanged.
+- **Code changed this round** (main.ts error handling only, plus this
+  log entry). Remaining blockers unchanged: repo About (user-only
+  step) and Dec 7 first submission (main flow, not this cron);
+  kit-refresh flag (63 vs 96) still stands for the main agent's
+  pre-Dec-7 decision. This commit is pushed with the round (same
+  pattern as the earlier 5-minute rounds); the runbook addendum is
+  updated to the new remote SHA after verification.
+
 ## 2026-12-04 02:28 (+08) — 5-minute polish round: screenshot content audit by eye, no code change
 
 - **Round start, verified:** `git ls-remote` (documented tunnel route
