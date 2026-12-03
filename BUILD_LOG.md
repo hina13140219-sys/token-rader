@@ -1,5 +1,79 @@
 # Build log — token-radar-01
 
+## 2026-12-04 06:53 (+08) — 5-min polish round: session-inventory fill for 06:48 + snapshot identity-integrity battery + negative-TVL parse fix
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route
+  with `-o UserKnownHostsFile=/home/hatch/.ssh/known_hosts`) returned
+  remote main = `a6cbbe4bdd957cf5d6f6248fccf457a9a67f0c13` = local HEAD
+  — in sync, clean tree.
+- **This round's item: close the 06:48 run's pending session-inventory
+  row + a snapshot identity-integrity battery no earlier round had
+  executed.** The 06:48 round's history id was not yet in
+  `scheduler.job_runs` at its write time; it is now: run
+  `9e88be1a-5743-4483-9cfd-ab3bc5518acb` (scheduled 2026-12-03
+  22:48:01Z, succeeded) carries `worker_history_agent_id`
+  `9c92bcae-c303-4d26-a61a-b6903e6ea1bd`. Verified as the working
+  session before writing it in — 80 context items on the history
+  agent vs 3 on the worker wrapper
+  (`23377910-c211-4ac6-b98a-e653cfac248a`, the notify-only delivery
+  agent). Inventory updated in
+  `~/workspace/goals/make-fun-agent-competitions/hidden_files/token-radar-sessions-2026-12-04.md`:
+  the 06:48 row is filled; a 06:53 row is appended as pending (this
+  run, `be00a330-c204-497c-a8c2-a0a7de733293`, still running, history
+  id null at write time). A cancelled 06:53 twin run
+  (`a2b00e4c-1124-4b31-8607-a76f9ca08c96`, no worker agent) is recorded
+  alongside it, nothing to bundle.
+- **Identity-integrity battery
+  (`work/identity-2026-12-04/check-identity.mjs`):** the degenerate
+  battery fed duplicate slugs, negative TVL and a ghost watchlist
+  slug, but every case had a 1–2 row board, so all of them died on
+  the 100-row gate before the identity branches were ever reached —
+  the "board repeats a slug" / "board misses watchlist slugs" /
+  negative-TVL-row paths were never actually exercised. This battery
+  rides each subject with 119 valid filler pre-tokens (the
+  missing-fields battery's technique) so the board passes the gate
+  and the identity branch decides the outcome. 12/12 passed after
+  the fix below (10/12 on the pre-fix tree): duplicate slug with one
+  rankable copy exits 0 with the slug once on the board; case-variant
+  slugs (`CaseSlug` / `caseslug`) both rank; duplicate live-only
+  slugs exit 0 with the slug absent from the board; a duplicated
+  watchlist entry exits 0 and is deterministic (stdout "2 on the
+  watchlist", `data.js` watchlist_size 2, one on-watchlist row — the
+  dashboard would show 1 / 2, recorded, not a defect: the sealed
+  watchlist has no duplicates); empty watchlist exits 0 with 119
+  rows; zero TVL ranks with base 0 and implied $1 (the deliberate
+  floor); duplicate rankable slugs exit 1 with one clean "the board
+  repeats a slug" line and no output; ghost and empty-string
+  watchlist slugs exit 1 with "the board misses 1 watchlist slugs:
+  …" and no output.
+- **Repo fix — negative TVL rejected in `parseSnapshot`
+  (`build/lib/model.ts`):** the pre-fix probe showed a rankable
+  protocol with `tvl_usd: -5000` landing on the published board at
+  rank 120 with `base_usd: -1250` and `implied_value_usd: 1` —
+  `scoreProtocol` floors implied at $1, so the gate's implied > 0
+  check could not catch it. The parser now throws
+  `protocol N has a negative tvl_usd` (SnapshotError, exit 2, one
+  clean line, no output), the same class as the existing string-TVL
+  rejection. Both negative-TVL cases (rankable and live-only) now
+  exit 2. The sealed snapshot's minimum TVL is 5,007,171 with zero
+  negatives and zero duplicate slugs, so the fix cannot change the
+  reference output — confirmed by the sweep below, whose sealed
+  determinism section still matches board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`. No other battery feeds a
+  negative TVL expecting the old behaviour (the degenerate battery
+  only asserts no stack trace there).
+- **Sentora wart (priority a):** re-verified fixed via the sweep's
+  section 12 — 0 bare "Sentora", 9× "Sentora Curator".
+- **Full regression sweep re-run
+  (`work/regression-2026-12-04/run-all.sh`): 33/33 passed** (was
+  32/32; +1 new identity section). Repo About not re-checked this
+  round — the 06:48 round fetched it live 3 minutes before this run
+  started (still `description: null`, `homepage: null`, `topics: []`),
+  the one remaining user-only blocker before the Dec 7 first
+  submission.
+- Code change: one parse guard in `lib/model.ts` (negative `tvl_usd`
+  rejected). Build-log commit; pushed per the runbook pattern.
+
 ## 2026-12-04 06:48 (+08) — 5-min polish round: session-inventory fill for 06:43 + clean-room fresh-clone battery, no code change
 
 - **Round start, verified:** `git ls-remote` (documented tunnel route

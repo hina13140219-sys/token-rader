@@ -104,6 +104,13 @@ export function parseSnapshot(text: string): Snapshot {
     if (typeof p.tvl_usd !== 'number' || !Number.isFinite(p.tvl_usd)) {
       throw new SnapshotError(`protocol ${i} lacks a finite tvl_usd`);
     }
+    if (p.tvl_usd < 0) {
+      // A negative TVL used to sail through: scoreProtocol floors implied at $1,
+      // so the gate's implied > 0 check could not catch it, and the protocol landed
+      // on the published board with a negative base_usd (probe 2026-12-04: tvl -5000
+      // ranked 120th with base -1250). TVL is non-negative by construction.
+      throw new SnapshotError(`protocol ${i} has a negative tvl_usd`);
+    }
     const num = (x: unknown): number | null => (typeof x === 'number' && Number.isFinite(x) ? x : null);
     const str = (x: unknown): string | null => (typeof x === 'string' ? x : null);
     return {
