@@ -778,3 +778,32 @@ session, exactly as the runbook already prescribes.
   cron). This log commit is pushed with the round (same pattern as
   01:28/01:33); the runbook addendum is updated to the new remote SHA
   after verification.
+
+## 2026-12-04 01:43 (+08) — 5-minute polish round: live GitHub state re-verified via API, no code change
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route)
+  returned remote main =
+  `16771f252c77aa02e363c061d88ae9e887804ce5` = local HEAD — in sync, nothing
+  to push at round start.
+- **This round's item: independent live-state check via the GitHub API**
+  (a different path from `git ls-remote`, confirming what the intake
+  checks will actually see). `GET /repos/hina13140219-sys/token-rader`:
+  public, created 2026-11-28T18:35:03Z (after the 2026-11-14 open),
+  default branch main, pushed_at 2026-12-03T17:39:25Z (= 01:39 +08, the
+  01:38 round's push). `GET /commits?sha=main&per_page=1`: live HEAD =
+  `16771f2…` with the 01:38 round's message — the submission commit is
+  fetchable from GitHub, so `commit_in_repo` holds for the current tree.
+  License still reads NOASSERTION on the API — the known GitHub-detector
+  quirk, already ruled a non-issue in DELIVERABLES-DIFF-2026-12-03.md
+  (make.fun reads the LICENSE file itself; ours is the kit starter's
+  verbatim MIT). About still empty (description/homepage null, topics
+  []) — user-only step, unchanged.
+- **Sentora wart (priority a):** already confirmed fixed in the 01:23
+  round — not re-litigated. Full gate was re-run green at 01:23 (two
+  pipeline runs byte-identical, 198 rows, watchlist 40/40, dossier
+  291,540 B); zero code changes since, so no repeat this round.
+- **No code changed this round.** Remaining blockers unchanged: repo
+  About (user-only step) and Dec 7 first submission (main flow, not this
+  cron). This log commit is pushed with the round (same pattern as
+  01:28/01:33/01:38); the runbook addendum is updated to the new remote
+  SHA after verification.
