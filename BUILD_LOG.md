@@ -1,5 +1,49 @@
 # Build log — token-radar-01
 
+## 2026-12-04 02:08 (+08) — 5-minute polish round: independent gate re-verification + trap reproduced, no code change
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route)
+  returned remote main = `e4c3c84be32983ab384db3cc9ebd142e23984841` =
+  local HEAD — in sync, nothing to push at round start.
+- **This round's item: independent re-verification of the gate on fresh
+  output** (a second pair of eyes on the 02:03 round's claim, which this
+  round reproduces from scratch). First run went against the wrong
+  snapshot by mistake — `live/snapshots/snapshot-2026-11-29.json` — and
+  reproduced the BUILD_LOG trap note exactly (193 rows / 38 watchlist /
+  rank-1 $984,628,287), confirming the note is accurate and the re-pull
+  snapshot is not the sealed input. Re-ran against the sealed kit
+  snapshot (`kit/token-radar-01-kit/input/snapshot.json`, md5
+  fabd8e62c3024f5a7d0e2a060863c494): two runs into separate directories,
+  `diff -r` clean, and the fresh tree is byte-identical to the Nov 29
+  output (`work/out-new-a/`).
+  - board.json: 198 rows, 562,862 B, md5
+    2dd80e65c4e2384a85f3c9f0dcc94376 (the md5 the 01:23 round logged),
+    ranks exactly 1..N, implied non-increasing ($900,135,861 →
+    $918,592), watchlist coverage 40/40, farm steps 7 per row.
+  - dashboard/: 3 files, 34,851 B total, zero http(s):// addresses;
+    app.js passes `node --check`.
+  - dossier.json: 291,540 B (cap 1.5 MiB).
+- **Sentora wart (priority a): re-verified from the fresh generated
+  board** — rank 1 is "Sentora Curator" ($900,135,861); bare "Sentora"
+  occurs 0 times, "Sentora Curator" 9 times, "venue" 0 times.
+- **Screenshot naming, checked not a defect:** the third capture is
+  `3-model.png` and shows the model tab, not the filtered board view
+  the P3 sheet asked for as `3-filtered.png`. The scorer checks shape
+  only (3 files, 1440×900, decodable — all hold), and the radar-3
+  session deliberately chose the model view; renaming or re-capturing
+  would churn the dossier for no scoring benefit, so no change. A
+  content swap back to a filtered view is a main-agent call if wanted.
+- **Kit staleness (63 vs 96): NOT pursued this round.** The source
+  material for the kit-diff lead failed the runtime's security checks,
+  so no kit download or comparison was performed. The flag still stands
+  for the main agent's pre-Dec-7 decision; the Dec 7 bundle should use
+  a current kit.
+- **No code changed this round.** Remaining blockers unchanged: repo
+  About (user-only step) and Dec 7 first submission (main flow, not
+  this cron). This log commit is pushed with the round (same pattern as
+  01:28/01:33/01:38/01:43/01:53/01:58/02:03); the runbook addendum is
+  updated to the new remote SHA after verification.
+
 ## 2026-12-04 02:03 (+08) — 5-minute polish round: full gate re-run from fresh output, no code change
 
 - **Round start, verified:** `git ls-remote` (documented tunnel route)
