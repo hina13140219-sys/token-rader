@@ -35,6 +35,42 @@ const SCREENSHOT_CAPS = { max: 4, max_bytes: 524_288 };
 const DASHBOARD_CAPS = { max_files: 400, max_bytes: 4_194_304 };
 const PLAIN_NAME = /^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$/;
 
+const USAGE = 'usage: node main.ts [--input <snapshot.json|directory>] [--output <directory>]';
+
+/**
+ * Reject unknown flags and missing flag values before doing any work:
+ * a typo'd flag used to be silently ignored (e.g. `--inpt` fell back to
+ * the default /input, and a trailing `--output` silently wrote to the
+ * default /output), so a misspelled invocation failed — or worse,
+ * succeeded — somewhere else entirely.
+ */
+for (let i = 2; i < process.argv.length; i++) {
+  const arg = process.argv[i]!;
+  if (arg === '--help' || arg === '-h') {
+    process.stdout.write(`${USAGE}\n`);
+    process.exit(0);
+  }
+  if (!arg.startsWith('-') || arg === '-') continue;
+  if (arg !== '--input' && arg !== '--output' && !arg.startsWith('--input=') && !arg.startsWith('--output=')) {
+    process.stderr.write(`radar: unknown option: ${arg}\n${USAGE}\n`);
+    process.exit(2);
+  }
+  const name = arg.startsWith('--input') ? 'input' : 'output';
+  if (arg.includes('=')) {
+    if (arg.slice(arg.indexOf('=') + 1) === '') {
+      process.stderr.write(`radar: --${name} needs a value\n${USAGE}\n`);
+      process.exit(2);
+    }
+  } else {
+    const value = process.argv[i + 1];
+    if (value === undefined || value.startsWith('-')) {
+      process.stderr.write(`radar: --${name} needs a value\n${USAGE}\n`);
+      process.exit(2);
+    }
+    i++;
+  }
+}
+
 /** --name <value> or --name=<value> out of argv, else the fallback. */
 function readArg(name: string, fallback: string): string {
   const at = process.argv.indexOf(`--${name}`);
@@ -70,7 +106,12 @@ if (issue !== null) {
   process.exit(1);
 }
 
-mkdirSync(out, { recursive: true });
+try {
+  mkdirSync(out, { recursive: true });
+} catch (e) {
+  process.stderr.write(`radar: cannot create output directory ${out}: ${e instanceof Error ? e.message : String(e)}\n`);
+  process.exit(1);
+}
 writeFileSync(join(out, 'board.json'), `${JSON.stringify({ rows: board })}\n`);
 writeFileSync(join(out, 'data.js'), dataScript(radar));
 

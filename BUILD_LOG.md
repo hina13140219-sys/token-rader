@@ -1,5 +1,68 @@
 # Build log — token-radar-01
 
+## 2026-12-04 02:53 (+08) — 5-minute polish round: CLI flag validation + unwritable-output error paths in main.ts, full gate re-run green
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route
+  with `-o UserKnownHostsFile=/home/hatch/.ssh/known_hosts`) returned
+  remote main = `bf301394e2b944b611a29d46af43e0e0e1b67518` = local HEAD
+  — in sync, clean tree. Sealed snapshot md5 re-verified:
+  `fabd8e62c3024f5a7d0e2a060863c494`.
+- **This round's item: the CLI argument corners** — the one corner the
+  02:33 error-path round did not exercise (it covered bad snapshot
+  content only). Three real warts found by running the cases before
+  the fix:
+  - Unknown / typo'd flags were silently ignored: `--bogus` ran on,
+    and `--inpt <snapshot>` fell back to the default `/input` and
+    failed there — the error blamed the missing default, not the typo.
+  - A trailing `--output` with no value was silently ignored too: the
+    run succeeded and wrote to the default `/output` (verified — it
+    wrote there, exit 0). Same silent fallback for a trailing
+    `--input`, which at least failed loudly on the missing default.
+  - `--output` to an unwritable location crashed with a raw uncaught
+    stack trace (`ENOTDIR` / `EEXIST` from `mkdirSync`, leaking
+    `main.ts:73` and node internals) — the same class the 02:33 fix
+    removed from the input side.
+  - `--help` was also silently swallowed and then failed on the missing
+    snapshot.
+- **Fix (main.ts only):** an argv validation pass runs before any work:
+  `--help` / `-h` print the usage line and exit 0; any other `--*` /
+  `-*` token is rejected with `radar: unknown option: <arg>` + usage,
+  exit 2; `--input` / `--output` with a missing, empty (`--input=`),
+  or flag-looking next value print `radar: --<name> needs a value` +
+  usage, exit 2. `mkdirSync(out)` is wrapped so an unwritable output
+  prints `radar: cannot create output directory <out>: <message>`,
+  exit 1. The `MODULE_TYPELESS_PACKAGE_JSON` stderr warning is
+  unchanged (cosmetic, deliberately not fixed since 02:33).
+- **Re-tested after the fix (10 cases, all clean):** `--bogus` and
+  `--inpt` → unknown option, exit 2; `--output` under / inside a
+  regular file → one clean `radar:` line, exit 1; trailing `--output`
+  / `--input`, `--input=` empty, `--input --output …` → needs a value,
+  exit 2; `--help` / `-h` → usage, exit 0; single-dash `-x` → unknown
+  option, exit 2. The stray `/output` tree written by the pre-fix
+  trailing-`--output` probe was removed.
+- **Full Phase B.4 gate re-run on fresh output (code changed, so the
+  gate was mandatory):** two runs against the sealed snapshot into
+  fresh dirs, `diff -r` clean; fresh tree byte-identical to the
+  previously verified `work/out-new-a` (board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`, dossier md5
+  `6a58bee3e80cd023f558e9819bae1c7f`) — the fix changes no output for
+  valid input. Board: 198 rows, ranks 1..198, watchlist 40/40, 7 farm
+  steps per row, step text 188–565 chars, implied non-increasing.
+  Dashboard: 3 files, 34,851 B (≤ 65,536), zero `http(s)://`, `app.js`
+  passes `node --check`. DOM-stub smoke test: 18 passed, 0 failed.
+  Screenshots: 3× 1440×900 decodable PNG (60,970 / 58,965 / 71,210 B,
+  all ≤ 512 KiB). Dossier: 291,540 B (≤ 1.5 MiB).
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora", 9× "Sentora Curator", 0× "venue"; rank 1
+  implied $900,135,861, unchanged.
+- **Code changed this round** (main.ts CLI validation + output-dir
+  error path only, plus this log entry). Remaining blockers unchanged:
+  repo About (user-only step) and Dec 7 first submission (main flow,
+  not this cron); kit-refresh flag (63 vs 96) still stands for the main
+  agent's pre-Dec-7 decision. This log commit is pushed with the round
+  (same pattern as the earlier 5-minute rounds); the runbook addendum
+  is updated to the new remote SHA after verification.
+
 ## 2026-12-04 02:48 (+08) — 5-minute polish round: `--input <directory>` form verified, no code change
 
 - **Round start, verified:** `git ls-remote` (documented tunnel route
