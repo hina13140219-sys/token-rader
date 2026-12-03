@@ -748,3 +748,33 @@ session, exactly as the runbook already prescribes.
   this cron). This log commit is pushed with the round (same pattern as
   01:28); the runbook addendum is updated to the new remote SHA after
   verification.
+
+## 2026-12-04 01:38 (+08) — 5-minute polish round: live About re-checked, still empty
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route)
+  returned remote main =
+  `874fde4eb31852808e106dcd42b14967e9e432d7` = local HEAD — in sync, nothing
+  to push at round start. (One plain `ls-remote` attempt first hit the
+  usual proxy reset, `Connection reset by 198.19.0.1 port 3128` —
+  transport flakiness, not a repo state change; the tunnel route
+  succeeded.)
+- **This round's item: live Repo About status.** The deliverables diff
+  (2026-12-03) named the empty Repo About as the one remaining blocker
+  before the Dec 7 first submission, and it is a user-only step — so this
+  round re-checked the live state rather than re-running the gate (full
+  gate was green 15 minutes ago at 01:23; repeating it with zero code
+  changes would be duplication). Checked two ways: the GitHub repo page
+  shows no About fields, and the public API
+  `api.github.com/repos/hina13140219-sys/token-rader` returns
+  `description: null, homepage: null, topics: []` (crawled 2026-12-03
+  17:38 UTC). **About is still empty.** The `repo_about` intake check
+  would still refuse an entry — the Dec 7 submission still needs the user
+  to set it (command in DELIVERABLES-DIFF-2026-12-03.md; browser route
+  also works). No agent can do this step: the deploy key is git-only.
+- **Sentora wart (priority a):** already confirmed fixed in the 01:23
+  round — not re-litigated.
+- **No code changed this round.** Remaining blockers unchanged: repo
+  About (user-only step) and Dec 7 first submission (main flow, not this
+  cron). This log commit is pushed with the round (same pattern as
+  01:28/01:33); the runbook addendum is updated to the new remote SHA
+  after verification.
