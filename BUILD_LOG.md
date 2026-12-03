@@ -1,5 +1,62 @@
 # Build log — token-radar-01
 
+## 2026-12-04 07:18 (+08) — 5-min polish round: screenshot pixel-content battery + browser-checker race fix, no repo code change
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route
+  with `-o UserKnownHostsFile=/home/hatch/.ssh/known_hosts`) returned
+  remote main = `c09e3b8867c354565f8060bd71e3bd8dbe718de4` = local HEAD
+  — in sync, clean tree.
+- **This round's item: a screenshot pixel-content battery no earlier
+  round had run.** Every prior round checked the committed screenshots
+  only for container facts (3 files, PNG magic, 1440×900, ≤ 512 KiB,
+  decodable) — a blank, solid-colour or duplicated capture passes all
+  of those while handing the judges an empty image, and the three PNGs
+  are embedded verbatim in dossier.json. New battery
+  `work/screenshot-content-2026-12-04/check-screenshots.py` (PIL) —
+  33/33 passed at first run: each shot decodes, is exactly 1440×900,
+  20–512 KiB, ≥ 1000 distinct colours (observed 5886–6636
+  downsampled), grey stddev ≥ 10 (observed 17.6–19.6), grey mean
+  24.6–26.6, dark-pixel fraction 0.971–0.975, near-white fraction
+  0.000; the three shots are mutually distinct (pairwise mean abs
+  diff 8.69–9.83); the fresh-output copies are byte-identical to the
+  committed files. No repo defect found — the screenshots are real,
+  distinct dashboard captures. The battery is wired into the
+  regression runner as section 27.
+- **Checker fix (not a repo defect): the first full sweep this round
+  came back 38 passed, 1 failed — section 13, check-browser.mjs
+  17/19, both failures on the stats-bar assertions (`#stats`
+  textContent empty at probe time) while the board rendered 198 rows
+  immediately after.** Standalone re-run on the same output passed
+  19/19, so the fixed 1500 ms sleep after `Page.navigate` had raced a
+  slow first render (data.js is 586 KiB; under sweep load its parse
+  slipped past the sleep window). Both browser checkers now poll for
+  render instead of sleeping: up to 10 s for 198 board rows and a
+  non-empty `#stats` (`check-browser.mjs` and
+  `check-viewports.mjs`, which shared the same fixed sleep).
+  Standalone re-runs after the fix: 19/19 and 30/30.
+- **Full regression sweep re-run**
+  (`work/regression-2026-12-04/run-all.sh`): 39/39 passed (was 38/38;
+  +1 new screenshot-content section) — sealed determinism
+  byte-identical to `work/out-new-a` (board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`).
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora", 9× "Sentora Curator", rank 1
+  $900,135,861.
+- **Session inventory:** closed the 07:13 pending row (run
+  `6549a0aa-79b6-4031-ad4f-869c642bc95e`, succeeded, history id
+  `a94b442d-7931-40ce-a2db-d952bce1fdb9`, verified as the working
+  session: 83 context items vs the worker wrapper's 3); a 07:18 row
+  is appended as pending (this run,
+  `0eb2e989-7d7f-45c5-9588-e4556df6d90e`, still running, history id
+  null at write time).
+- **Remaining blockers unchanged:** repo About (user-only step), Dec 7
+  first submission (main flow, not this cron), kit-refresh flag (63
+  vs 96) for the Dec 7 bundle; the 07:18 run's history agent id still
+  needs recording before the Dec 7 bundle (re-derive from the session
+  store at bundle time). This log commit is pushed with the round
+  (same pattern as 01:28–07:13); the runbook addendum is updated to
+  the new remote SHA after verification.
+
 ## 2026-12-04 07:13 (+08) — 5-min polish round: README claims-vs-code battery, no code change
 
 - **Round start, verified:** `git ls-remote` (documented tunnel route
