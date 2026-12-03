@@ -93,11 +93,21 @@ if (!existsSync(inputFile)) {
 }
 const out = readArg('output', process.env.MAKEFUN_OUTPUT_DIR ?? '/output');
 
+let snapshotText;
+try {
+  snapshotText = readFileSync(inputFile, 'utf8');
+} catch (e) {
+  // A path that exists but is not a readable file (e.g. a directory named
+  // snapshot.json) used to crash with a raw stack trace: the read sat
+  // outside the try below, which only catches SnapshotError.
+  process.stderr.write(`radar: cannot read snapshot at ${inputFile}: ${e instanceof Error ? e.message : String(e)}\n`);
+  process.exit(2);
+}
 let snapshot;
 let board;
 let radar;
 try {
-  snapshot = parseSnapshot(readFileSync(inputFile, 'utf8'));
+  snapshot = parseSnapshot(snapshotText);
   ({ board, radar } = buildRadar(snapshot));
 } catch (e) {
   if (e instanceof SnapshotError) {

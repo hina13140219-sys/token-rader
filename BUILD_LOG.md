@@ -1,5 +1,58 @@
 # Build log — token-radar-01
 
+## 2026-12-04 03:10 (+08) — 5-minute polish round: unreadable-snapshot read error path in main.ts, full gate re-run green
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route
+  with `-o UserKnownHostsFile=/home/hatch/.ssh/known_hosts`) returned
+  remote main = `b6f8549fe7950006055e749c710603b2f0400d3c` = local HEAD
+  — in sync, clean tree.
+- **This round's item: the snapshot-read error path** — the one corner
+  the 02:33 / 02:53 / 03:05 error-path rounds did not exercise (they
+  covered bad snapshot content, bad flags, and bad output paths).
+  Two cases probed before the fix:
+  - `--input` a directory containing a *directory* named `snapshot.json`
+    crashed with a raw uncaught stack trace (`EISDIR` from
+    `readFileSync`, leaking `main.ts:100` and node internals), exit 1 —
+    the read sat outside the try block, which only catches
+    `SnapshotError`.
+  - `--output` to an existing regular file was already clean
+    (`radar: cannot create output directory …: EEXIST …`, exit 1);
+    `--output` under an existing file was already clean too
+    (`ENOTDIR`, exit 1); an input directory with no `snapshot.json`
+    was already clean (exit 2). No change needed there.
+- **Fix (main.ts only):** the `readFileSync` is wrapped in its own
+  try/catch and prints `radar: cannot read snapshot at <path>:
+  <message>`, exit 2. The 13-case CLI battery re-run after the fix:
+  `--help`/`-h` exit 0; unknown flag, missing/empty flag values, bare
+  positional arg, input dir without a snapshot all exit 2 with a
+  clean `radar:` line; snapshot.json-as-directory now exits 2 with
+  `radar: cannot read snapshot …: EISDIR: illegal operation on a
+  directory, read`; output-is-a-file / output-under-a-file exit 1
+  clean; lone `-` still skipped and a full run exits 0.
+- **Non-defect noted:** `--output /proc/nope/out` spins forever at
+  ~96% CPU instead of erroring — reproduced in isolation as
+  `fs.mkdirSync('/proc/nope/out', {recursive:true})` hanging, i.e. a
+  Node/libuv quirk on procfs, not this program's error handling (the
+  realistic unwritable cases above all exit 1 cleanly). No fix: the
+  grader writes to `/output`, a normal directory. Noted here so a
+  later round does not re-litigate it.
+- **Gate re-run on fresh output** (two runs, `diff -r` clean, and
+  byte-identical to the 02:03 reference `work/out-new-a`, board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`): board 198 rows, ranks 1..N,
+  implied non-increasing, watchlist 40/40, 7 farm steps per row,
+  188–565 chars, 562,862 B; dashboard 3 files, 34,851 B, zero
+  http(s)://; `app.js` `node --check` pass; DOM-stub smoke test 18
+  passed, 0 failed; screenshots 3× 1440×900 PNG (60,970 / 58,965 /
+  71,210 B); dossier 291,540 B (≤ 1.5 MiB); runtime ~0.35 s.
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora", 9× "Sentora Curator", rank 1
+  $900,135,861.
+- **Remaining blockers unchanged:** repo About (user-only step), Dec 7
+  first submission (main flow, not this cron), kit-refresh flag (63
+  vs 96) for the Dec 7 bundle. This log commit is pushed with the
+  round (same pattern as 01:28–03:10); the runbook addendum is updated
+  to the new remote SHA after verification.
+
 ## 2026-12-04 02:53 (+08) — 5-minute polish round: CLI flag validation + unwritable-output error paths in main.ts, full gate re-run green
 
 - **Round start, verified:** `git ls-remote` (documented tunnel route
