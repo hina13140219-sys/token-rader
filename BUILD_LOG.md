@@ -1213,3 +1213,34 @@ session, exactly as the runbook already prescribes.
   This log commit is pushed with the round (same pattern as
   01:28/01:33/01:38/01:43/01:53); the runbook addendum is updated to
   the new remote SHA after verification.
+
+## 5-min polish round 2026-12-04 02:43 +08 — secret scan + MODEL/code consistency, no code change
+- **Remote sync re-verified:** `git ls-remote` (tunnel route,
+  `UserKnownHostsFile=/home/hatch/.ssh/known_hosts`) returns
+  `b95c5e9efe3dc3c82855c9a09f6e22bbf6ac0a77` = local HEAD. In sync at
+  round start.
+- **Secret scan (new this round — no earlier round had run it
+  systematically):**
+  - `git grep` over all commits in history for `BEGIN ... PRIVATE KEY`
+    (OpenSSH/RSA/EC/PGP): zero hits.
+  - Tracked tree scanned for `sk-`, `ghp_`, `github_pat_`, `AKIA`,
+    `api_key`/`secret`/`password`: only benign prose matches
+    ("no secrets", "token" as in token launch / tokenless protocols).
+  - `.makefun/owner.json` holds only the public wallet address
+    `3sSwAmfdQLU5agGuaotYCM6vXpN5eWprfTVimAHXNegN` — public by
+    design, no keypair material anywhere in the repo.
+  - No `.gitignore` in the repo, but `git status` is clean and the
+    generated outputs (board.json, dossier.json, work/) live outside
+    the tracked tree, so nothing untracked can leak in.
+- **MODEL.md ↔ code consistency:** `lib/model.ts` and `MODEL.md`
+  agree on radar-3 shrinkage k = 12 (doubled from 6), winsor band,
+  log-space shrinkage; the documented sensitivity sweep (85 boards,
+  k ∈ {6..24}) matches the code comments. No drift.
+- **Sentora wart (priority a):** not re-litigated — verified fixed
+  01:23/02:03/02:13/02:33/02:38, zero code changes since.
+- **No code changed this round.** Remaining blockers unchanged: repo
+  About (user-only step), Dec 7 first submission (main flow, not
+  this cron), kit-refresh flag (63 vs 96) for the Dec 7 bundle.
+  This log commit is pushed with the round (same pattern as
+  01:28–02:38); the runbook addendum is updated to the new remote
+  SHA after verification.
