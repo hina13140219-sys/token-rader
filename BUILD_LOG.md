@@ -1962,3 +1962,63 @@ session, exactly as the runbook already prescribes.
   vs 96) for the Dec 7 bundle. This log commit is pushed with the
   round (same pattern as 01:28–03:59); the runbook addendum is updated
   to the new remote SHA after verification.
+
+## 2026-12-04 04:08 (+08) — 5-min polish round: Phase C.1 session inventory derived, no code change
+
+- **Item (first round to exercise it):** the complete Phase C.1 session
+  list for the Dec 7 bundle — no earlier round had derived it from the
+  session store. Method: `scheduler.job_runs` (job
+  `token-radar-5min-polish`) → `agent.agents` → `agent.subagent_spawns`
+  (read-only `muse.db` SELECTs). Full inventory with UUIDs, roles and
+  spawn times:
+  `~/workspace/goals/make-fun-agent-competitions/hidden_files/token-radar-sessions-2026-12-04.md`.
+- **Recovered (runbook said "id not recorded"):** the 2026-11-29
+  repo-polish session is `728753e3-b369-412d-ac54-6f7ddae34042` (spawned
+  2026-11-29 02:05 +08; brief: README.md, MIT LICENSE,
+  `.makefun/owner.json` placeholder, screenshots attempt). The P3
+  execution session, missing from the runbook's C.1 list entirely, is
+  `beb8f7ff-b9ca-4a33-9aca-55aa62d93fd6` (02:13 +08; gate self-check,
+  three real screenshots, committed the whole pending tree).
+- **Found, also missing from the runbook list:** `84aa7eb6-11ae-4848-923a-7351da0626af`
+  (2026-11-29 18:09 +08), coordinator for the pre-submission
+  optimization round — ranking-robustness check (shrink_k / winsor /
+  clamp / growth / Lindy / reach perturbations); spawned no children;
+  analysis artifacts in `experiments/`. All 8 runbook-listed sessions
+  verified present in `agent.agents` (full UUIDs in the inventory file).
+- **Polish cron runs:** 34 runs total (2026-12-04 01:23–04:08 +08); each
+  worker agent is a root agent whose `root_session_id` = its own
+  `agent_id`, so that UUID is the session id for `--session` /
+  `--muse-usage`. 33 completed, 32 commits (the 01:48 run made no
+  commit — no commit between `29d7b63` 17:44 UTC and `45bbdfb` 17:55
+  UTC); 6 code-change commits, all `main.ts` hardening.
+- **Adjacent, not build sessions (Dec 7 decides explicitly):**
+  `085b19c9` (account registration + requirements check, 2026-11-28
+  21:16 +08), `cacef20e` (bounty-list recon), `2efcc0ee`
+  (open-competitions check). Parent session for all 2026-11-28/29 build
+  subagents: `fdd34768-4e23-4cf6-a3b3-7c0c810ab840` (the 2026-11-29
+  top-level main-chat session; its chain resolves on its own).
+- **Sweep completeness:** all children of that parent listed, plus a
+  keyword sweep over spawn prompts for 2026-11-29–2026-12-03 — no other
+  Token Radar build session. Polish rounds after 04:08 must be appended
+  before the Dec 7 bundle; re-derive, don't copy forward.
+- **Gate re-run on fresh output** (two runs from the sealed snapshot,
+  md5 `fabd8e62c3024f5a7d0e2a060863c494`, exit 0, `diff -r` clean, and
+  byte-identical to the 02:03 reference `work/out-new-a`, board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`): board 198 rows, ranks 1..N,
+  implied non-increasing, watchlist 40/40, 7 farm steps per row,
+  188–565 chars, 562,862 B; dashboard 3 files, 34,851 B, zero
+  http(s)://; `app.js` `node --check` pass; DOM-stub smoke test
+  (`experiments/smoke-test.mjs work/gate-0408-a`) 18 passed, 0 failed;
+  screenshots 3× 1440×900 PNG decodable; dossier 291,540 B
+  (≤ 1.5 MiB). (One throwaway board check failed on my own wrong field
+  names first — `farm_plan`/`watchlisted` don't exist; the schema is
+  `farm_steps`/`on_watchlist`/`implied_value_usd` — re-ran with the real
+  keys; the smoke test and the corrected checks are the numbers above.)
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora", 9× "Sentora Curator", 0× "venue", rank 1
+  $900,135,861.
+- **Remaining blockers unchanged:** repo About (user-only step), Dec 7
+  first submission (main flow, not this cron), kit-refresh flag (63
+  vs 96) for the Dec 7 bundle. This log commit is pushed with the
+  round (same pattern as 01:28–04:03); the runbook addendum is updated
+  to the new remote SHA after verification.
