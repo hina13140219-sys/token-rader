@@ -38,11 +38,13 @@ const PLAIN_NAME = /^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$/;
 const USAGE = 'usage: node main.ts [--input <snapshot.json|directory>] [--output <directory>]';
 
 /**
- * Reject unknown flags and missing flag values before doing any work:
- * a typo'd flag used to be silently ignored (e.g. `--inpt` fell back to
- * the default /input, and a trailing `--output` silently wrote to the
- * default /output), so a misspelled invocation failed — or worse,
- * succeeded — somewhere else entirely.
+ * Reject unknown flags, missing flag values and bare positional arguments
+ * before doing any work: a typo'd flag used to be silently ignored (e.g.
+ * `--inpt` fell back to the default /input, and a trailing `--output`
+ * silently wrote to the default /output), and a bare path such as
+ * `node main.ts snapshot.json` was silently ignored too, so a misspelled
+ * invocation failed — or worse, succeeded — somewhere else entirely.
+ * A lone `-` is still skipped: it carries no meaning here.
  */
 for (let i = 2; i < process.argv.length; i++) {
   const arg = process.argv[i]!;
@@ -50,7 +52,11 @@ for (let i = 2; i < process.argv.length; i++) {
     process.stdout.write(`${USAGE}\n`);
     process.exit(0);
   }
-  if (!arg.startsWith('-') || arg === '-') continue;
+  if (arg === '-') continue;
+  if (!arg.startsWith('-')) {
+    process.stderr.write(`radar: unexpected argument: ${arg}\n${USAGE}\n`);
+    process.exit(2);
+  }
   if (arg !== '--input' && arg !== '--output' && !arg.startsWith('--input=') && !arg.startsWith('--output=')) {
     process.stderr.write(`radar: unknown option: ${arg}\n${USAGE}\n`);
     process.exit(2);

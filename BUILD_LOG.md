@@ -1341,3 +1341,48 @@ session, exactly as the runbook already prescribes.
   This log commit is pushed with the round (same pattern as
   01:28–02:38); the runbook addendum is updated to the new remote
   SHA after verification.
+
+## 5-min polish round 2026-12-04 03:05 +08 — reject bare positional CLI args, no pipeline change
+- **Remote sync re-verified:** `git ls-remote` (tunnel route,
+  `UserKnownHostsFile=/home/hatch/.ssh/known_hosts`) returns
+  `8ddd31e00ebbfe358a3ca08598b8e1301d1408d6` = local HEAD. In sync at
+  round start.
+- **Item this round (new — the one CLI corner the 02:33/02:53 hardening
+  rounds had not exercised):** a bare positional argument was silently
+  ignored. Reproduced before the fix: `node main.ts /tmp/x.json
+  --input <sealed> --output /tmp/pos-test` exited 0 and ran a full
+  pipeline, the `/tmp/x.json` path swallowed without a word — a
+  misspelled invocation could succeed against the wrong input.
+  Verified clean in the same probe: missing `--input` file (exit 2),
+  `--input` dir without snapshot.json (exit 2), `--output` an existing
+  file (exit 1, clean `radar: cannot create output directory` line).
+- **Fix in main.ts:** the argv validation loop now rejects any bare
+  positional with `radar: unexpected argument: <arg>` + usage, exit 2.
+  A lone `-` is still skipped (carries no meaning here). No change to
+  the pipeline itself.
+- **Re-tests (10/10 pass):** positional before flags / after flags
+  (exit 2, clean line), lone `-` still skipped (exit 0, full run),
+  `--help` (0), unknown flag `--inpt` (2), trailing `--output` (2),
+  empty `--output=` (2), unwritable output under an existing file
+  (1, clean line), missing input (2), normal run (0). Note: an
+  unwritable-output probe against `/proc/nope/out` hung the shell
+  (Node recursive mkdir under /proc stalls in this sandbox) — killed,
+  re-probed under an existing file instead; the hang was the probe
+  path, not the code.
+- **Full gate re-run green on fresh output** (`work/out-new-c`,
+  sealed snapshot md5 fabd8e62c3024f5a7d0e2a060863c494):
+  `diff -r` vs the 02:03 reference `work/out-new-a` clean, board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376` identical; board 198 rows, ranks
+  1..N, watchlist 40/40, 7 farm steps/row, step text 188–565 chars,
+  scores non-increasing, 562,862 B; dashboard 3 files, 34,851 B,
+  zero http(s)://, `app.js` `node --check` pass; screenshots 3×
+  1440×900 PNG (60,970 / 58,965 / 71,210 B); dossier 291,540 B.
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora", 9× "Sentora Curator", rank 1
+  $900,135,861.
+- **Code changed this round (main.ts only).** Remaining blockers
+  unchanged: repo About (user-only step), Dec 7 first submission
+  (main flow, not this cron), kit-refresh flag (63 vs 96) for the
+  Dec 7 bundle. This log commit is pushed with the round (same
+  pattern as 01:28–02:53); the runbook addendum is updated to the
+  new remote SHA after verification.
