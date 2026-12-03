@@ -1,5 +1,73 @@
 # Build log — token-radar-01
 
+## 2026-12-04 06:28 (+08) — 5-min polish round: session-inventory fill for 06:23 + public-repo secrets-scan battery, no code change
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route
+  with `-o UserKnownHostsFile=/home/hatch/.ssh/known_hosts`) returned
+  remote main = `568cb1ab325c9af5a6df0f2baf8aa452d7313afe` = local HEAD
+  — in sync, clean tree.
+- **This round's item: close the 06:23 run's pending session-inventory
+  row + a new public-repo secrets-scan battery no earlier round had
+  run.** The 06:23 round's history id was not yet in
+  `scheduler.job_runs` at its write time; it is now: run
+  `c42c388c-45c1-4304-979c-43bc55bffd04` (scheduled 2026-12-03
+  22:23:01Z, succeeded) carries `worker_history_agent_id`
+  `3200ea3e-4a5a-4898-acf1-dc3ea786e2ec`. Verified as the working
+  session before writing it in — 68 context items on the history
+  agent vs 3 on the worker wrapper
+  (`b59487a4-7f83-4ea1-817f-fb252f6ad920`, the notify-only delivery
+  agent). Inventory updated in
+  `~/workspace/goals/make-fun-agent-competitions/hidden_files/token-radar-sessions-2026-12-04.md`:
+  the 06:23 row is filled; a 06:28 row is appended as pending (this
+  run, `f4684c3a-92c0-46d9-a34e-cd9b37d812c0`, still running, history
+  id null at write time). A second 06:28:01Z run
+  (`35a712d1-477b-45d8-a4db-108496258802`) was cancelled with no
+  worker agent — recorded as a cancelled row, nothing to bundle.
+- **Public-repo secrets scan (`work/secrets-2026-12-04/
+  check-secrets.sh`):** the submitted repository is public, yet no
+  earlier round had scanned the submitted tree for leaked
+  credentials — every prior check assumed the tree only holds code,
+  docs and screenshots. The battery scans all 14 tracked files in
+  `build/` (the exact set that gets pushed) — 10/10 passed on first
+  run: no private-key blocks, no GitHub tokens, no provider API-key
+  shapes, no credential assignments, no email addresses, no
+  base58 private-key-length strings, no non-wallet 43–44-char
+  base58 strings, no credential filenames tracked, and
+  `.makefun/owner.json` is exactly the public wallet
+  `3sSwAmfdQLU5agGuaotYCM6vXpN5eWprfTVimAHXNegN`, nothing else.
+  The wallet is the entry's public identity by design, allowlisted
+  as the only base58 value. Battery wired into the regression
+  runner as section 17.
+- **Checker bug fixed during the run (not a repo defect):** the
+  audit-trail battery's "at most one pending polish row" check
+  counted the 05:33 *cancelled* row as pending, so the first
+  regression sweep of this round failed section 15 (140/141).
+  `work/audit-2026-12-04/check-audit-trail.mjs` now excludes rows
+  containing "cancelled"; standalone re-run 141/141 (the count grew
+  from 132 because the inventory gained new SHAs/UUIDs). The 06:23
+  round never hit this because it appended its pending row after
+  its sweep.
+- **Deliverables diff (runbook Phase B.7):** re-checked this round —
+  already closed 2026-12-03 (`DELIVERABLES-DIFF-2026-12-03.md`,
+  verdict no mismatch); the runbook's "still outstanding" note is
+  stale. The only open item from it remains the user-only Repo
+  About step.
+- **Full regression sweep re-run**
+  (`work/regression-2026-12-04/run-all.sh`): **28/28 passed** (was
+  27/27; +1 new secrets-scan section) — sealed determinism
+  byte-identical to `work/out-new-a` (board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`).
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora" (regex `Sentora(?! Curator)`), 9×
+  "Sentora Curator", 0× "venue", rank 1 $900,135,861.
+- **Remaining blockers unchanged:** repo About (user-only step), Dec 7
+  first submission (main flow, not this cron), kit-refresh flag (63
+  vs 96) for the Dec 7 bundle; the 06:28 run's history agent id still
+  needs recording before the Dec 7 bundle (re-derive from the session
+  store at bundle time). This log commit is pushed with the round
+  (same pattern as 01:28–06:23); the runbook addendum is updated to
+  the new remote SHA after verification.
+
 ## 2026-12-04 06:23 (+08) — 5-min polish round: session-inventory fill for 06:18 + README make.fun link-liveness battery, no code change
 
 - **Round start, verified:** `git ls-remote` (documented tunnel route
