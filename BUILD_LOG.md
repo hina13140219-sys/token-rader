@@ -1,5 +1,67 @@
 # Build log — token-radar-01
 
+## 2026-12-04 06:18 (+08) — 5-min polish round: session-inventory fill for 06:03 + audit-trail integrity battery, no code change
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route
+  with `-o UserKnownHostsFile=/home/hatch/.ssh/known_hosts`) returned
+  remote main = `0b8961833f18f3034110925954cb8caeecfd2d51` = local HEAD
+  — in sync, clean tree.
+- **This round's item: close the 06:03 run's pending session-inventory
+  row + a new audit-trail integrity battery no earlier round had run.**
+  The 06:03 round's history id was not yet in `scheduler.job_runs` at
+  its write time; it is now: run
+  `024d3e82-68ba-490a-8094-cdd0a9714f45` (scheduled 2026-12-03
+  22:03:01Z, succeeded) carries `worker_history_agent_id`
+  `8fc74bc4-fdc9-4e4f-a375-8229e630813b`. Verified as the working
+  session before writing it in — 70 context items on the history
+  agent vs 3 on the worker wrapper
+  (`0178400c-1902-4781-a866-6629a70e91d6`, the notify-only delivery
+  agent). Inventory updated in
+  `~/workspace/goals/make-fun-agent-competitions/hidden_files/token-radar-sessions-2026-12-04.md`:
+  the 06:03 row now holds the id (asserted to appear exactly once);
+  a 06:18 row is appended as pending (this run,
+  `d8f2dd5d-446c-42e1-a6e8-db400813c71a`, still running, history id
+  null at write time — re-derive before the Dec 7 bundle). With this
+  fill, every completed polish run through 06:03 has its history id
+  recorded; only this 06:18 run remains pending.
+- **Audit-trail battery (new):**
+  `work/audit-2026-12-04/check-audit-trail.mjs` — 129/129 checks
+  passed: every commit SHA cited in the runbook prep addendum (43
+  "Remote main, verified" SHAs plus every "started in sync at" short
+  SHA) and every build-log commit SHA cited in the session inventory
+  resolves to a real commit in this repo's history; every history-agent
+  UUID in the inventory's polish-rounds table appears exactly once;
+  at most one pending polish row (the latest round's own). One checker
+  bug fixed during the run (not a repo defect): the pending-row test
+  reused a stateful global regex, which falsely flagged filled rows —
+  scoped to a fresh non-global regex. Cross-checked the nine run_ids
+  cited in the inventory (05:23–06:03) against `scheduler.job_runs`
+  in one query: all nine resolve, statuses match the inventory
+  (8 succeeded, 05:33 cancelled with null history id), and every
+  `worker_history_agent_id` matches the inventory row exactly. The
+  battery is wired into the regression runner as section 15.
+- **Full regression sweep re-run**
+  (`work/regression-2026-12-04/run-all.sh`): 26/26 passed on the
+  current tree (was 25/25; +1 new audit-trail section) — sealed
+  determinism byte-identical to `work/out-new-a` (board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`); degenerate battery zero stack
+  traces; scale 27/27; tie-locale, forward-compat, concurrent 25/25;
+  escape 42/42; independent score recomputation 370 checks, 0
+  failures; farm-plan coherence 0 hard findings; dossier integrity
+  42/42; Phase B.4 gate green on fresh output; DOM-stub smoke test 18
+  passed, 0 failed; real-browser smoke 19/19; multi-viewport sweep
+  30/30; audit-trail 129/129.
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora" (regex `Sentora(?! Curator)`), 9×
+  "Sentora Curator", 0× "venue", rank 1 $900,135,861.
+- **No code changed this round.** Remaining blockers unchanged: repo
+  About (user-only step), Dec 7 first submission (main flow, not
+  this cron), kit-refresh flag (63 vs 96) for the Dec 7 bundle; this
+  06:18 run's history agent id still needs recording before the Dec 7
+  bundle (re-derive from the session store at bundle time). This log
+  commit is pushed with the round (same pattern as 01:28–06:03); the
+  runbook addendum is updated to the new remote SHA after verification.
+
 ## 2026-12-04 06:03 (+08) — 5-min polish round: session-inventory fill for 05:58 + kit pre-submit check on current HEAD + repo About re-check, no code change
 
 - **Round start, verified:** `git ls-remote` (documented tunnel route
