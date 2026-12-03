@@ -2288,8 +2288,46 @@ session, exactly as the runbook already prescribes.
   "Sentora Curator", 0× "venue", rank 1 $900,135,861.
 - **Remaining blockers unchanged:** repo About (user-only step), Dec 7
   first submission (main flow, not this cron), kit-refresh flag (63
-  vs 96) for the Dec 7 bundle; the Phase C.1 session inventory still
-  needs the post-04:08 polish rounds appended before the Dec 7 bundle
-  (re-derive from the session store at bundle time). This log commit
+  vs 96) for the Dec 7 bundle. This log commit
   is pushed with the round (same pattern as 01:28–05:13); the runbook
   addendum is updated to the new remote SHA after verification.
+- **2026-12-04 05:23 round — Phase C.1 session-inventory correction, no code change.**
+  The round's item was a defect in the inventory itself, found by
+  re-deriving it from the session store instead of trusting the 04:08
+  round's derivation: the inventory listed
+  `scheduler.job_runs.worker_agent_id` for the 34 polish runs
+  01:23–04:08, but that agent is only a delivery wrapper — verified
+  from `agent.context_items` / `agent.agent_message_token_usage`, every
+  `worker_agent_id` holds exactly 3 context items and a single
+  `notify_main_agent` call (~60–115K input tokens), while the
+  `worker_history_agent_id` holds the run's full conversation (14–115
+  items, exec/read/db/edit/write calls, 1.5–4.2M input tokens) and is
+  the session that wrote the entry (the kit's own text requires the
+  Muse usage rows for the sessions that did the work). All 34 rows
+  corrected to history ids (each replacement asserted to appear exactly
+  once; zero old ids remain in the file); the 04:08/05:03/05:18 rows
+  were already history ids. Appended the missing 04:53, 04:58, 05:08,
+  05:13 history ids; recorded the 8 cancelled 04:13–04:48 runs (no
+  session, nothing to bundle) and this 05:23 run as pending (its history
+  id was not yet in `job_runs` at write time). The runbook's Phase C.1
+  bullet stated the same wrong column and is corrected, as is the
+  05:18 addendum note. If the Dec 7 bundle had used the old list it
+  would have attached usage for 34 notify-wrapper sessions and missed
+  the sessions that actually built the entry. Side finding: the
+  runbook labels rounds by execution time while the inventory labels
+  them by scheduled time (e.g. the runbook's "05:10 round" is the
+  05:08 scheduled run) — the `run_id` in `job_runs` is the join key.
+  Full regression sweep re-run (`work/regression-2026-12-04/run-all.sh`):
+  23/23 passed on the current tree — sealed determinism byte-identical
+  to `work/out-new-a` (board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`).
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora" (regex `Sentora(?! Curator)`), 9×
+  "Sentora Curator", 0× "venue", rank 1 $900,135,861.
+- **Remaining blockers unchanged:** repo About (user-only step), Dec 7
+  first submission (main flow, not this cron), kit-refresh flag (63
+  vs 96) for the Dec 7 bundle; the 05:23 run's history agent id still
+  needs recording before the Dec 7 bundle (re-derive from the session
+  store at bundle time). This log commit is pushed with the round
+  (same pattern as 01:28–05:18); the runbook addendum is updated to
+  the new remote SHA after verification.
