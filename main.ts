@@ -44,8 +44,12 @@ const USAGE = 'usage: node main.ts [--input <snapshot.json|directory>] [--output
  * silently wrote to the default /output), and a bare path such as
  * `node main.ts snapshot.json` was silently ignored too, so a misspelled
  * invocation failed — or worse, succeeded — somewhere else entirely.
+ * A repeated `--input`/`--output` used to be silently first-wins, so a
+ * typo'd second flag (e.g. a bogus path) was ignored and the run
+ * succeeded on the first value: that is rejected now, too.
  * A lone `-` is still skipped: it carries no meaning here.
  */
+const seenOptions = new Set<string>();
 for (let i = 2; i < process.argv.length; i++) {
   const arg = process.argv[i]!;
   if (arg === '--help' || arg === '-h') {
@@ -62,6 +66,11 @@ for (let i = 2; i < process.argv.length; i++) {
     process.exit(2);
   }
   const name = arg.startsWith('--input') ? 'input' : 'output';
+  if (seenOptions.has(name)) {
+    process.stderr.write(`radar: duplicate option: --${name}\n${USAGE}\n`);
+    process.exit(2);
+  }
+  seenOptions.add(name);
   if (arg.includes('=')) {
     if (arg.slice(arg.indexOf('=') + 1) === '') {
       process.stderr.write(`radar: --${name} needs a value\n${USAGE}\n`);

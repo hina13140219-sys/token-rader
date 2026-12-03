@@ -1588,3 +1588,45 @@ session, exactly as the runbook already prescribes.
   This log commit is pushed with the round (same pattern as
   01:28–03:23); the runbook addendum is updated to the new remote
   SHA after verification.
+
+## 5-min polish round 2026-12-04 03:28 +08 — duplicate --input/--output rejected in main.ts, full gate re-run green
+- **Round start, verified:** `git ls-remote` (documented tunnel route
+  with `-o UserKnownHostsFile=/home/hatch/.ssh/known_hosts`) returned
+  remote main = `63c8b53bac9bf6d578e8e976301b81c34e4d9053` = local HEAD
+  — in sync, clean tree. Sealed snapshot re-confirmed md5
+  `fabd8e62c3024f5a7d0e2a060863c494`.
+- **Item this round: duplicate CLI flags** — the one corner the
+  02:33 / 02:53 / 03:05 / 03:15 error-path rounds did not exercise.
+  Probed before the fix: `--input A --input B` silently ran on the
+  first value (exit 0), so a bogus second `--input` was ignored and
+  the run succeeded; same for a duplicated `--output` (wrote to the
+  first dir, second ignored). `readArg` uses `indexOf`, i.e. first
+  occurrence wins, with no duplicate check anywhere.
+- **Fix in main.ts (validation loop only):** a `seenOptions` set
+  rejects any repeated `--input`/`--output` — either spelling
+  (`--input X` or `--input=X`, mixed included) — with one clean line
+  `radar: duplicate option: --input` (or `--output`) plus usage,
+  exit 2. Comment block updated to record the case.
+- **CLI battery after the fix (exit codes read without pipes):**
+  dup `--input` space form / dup `--output` / mixed `=`+space dup /
+  dup `--output` `=`+space — all clean `radar: duplicate option`
+  line, exit 2. Regression: unknown flag `--inpt` exit 2, bare
+  positional exit 2, `--help` exit 0, `--input=<file>` (equals form
+  with a file — not exercised before) exit 0, full run.
+- **Gate re-run on fresh output** (two runs, `diff -r` clean, and
+  byte-identical to the 02:03 reference `work/out-new-a`, board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`): board 198 rows, ranks 1..N,
+  implied non-increasing, watchlist 40/40, 7 farm steps per row,
+  188–565 chars, 562,862 B; dashboard 3 files, 34,851 B, zero
+  http(s)://; `app.js` `node --check` pass; DOM-stub smoke test
+  (`experiments/smoke-test.mjs`) 18 passed, 0 failed; screenshots
+  3× 1440×900 PNG (60,970 / 58,965 / 71,210 B), byte-identical to the
+  committed files; dossier 291,540 B (≤ 1.5 MiB); runtime ~0.25 s.
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora", 9× "Sentora Curator", rank 1
+  $900,135,861.
+- **Remaining blockers unchanged:** repo About (user-only step), Dec 7
+  first submission (main flow, not this cron), kit-refresh flag (63
+  vs 96) for the Dec 7 bundle. This log commit is pushed with the
+  round (same pattern as 01:28–03:33); the runbook addendum is updated
+  to the new remote SHA after verification.
