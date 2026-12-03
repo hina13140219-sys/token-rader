@@ -1,5 +1,45 @@
 # Build log — token-radar-01
 
+## 2026-12-04 05:38 (+08) — 5-minute polish round: multi-viewport dashboard sweep, no code change
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route
+  with `-o UserKnownHostsFile=/home/hatch/.ssh/known_hosts`) returned
+  remote main = `3c725783940c9c4df4f171d31be05d662060f273` = local HEAD
+  — in sync, clean tree. Note: `/root/.ssh/known_hosts` no longer
+  exists (runbook's 01:28 fix wrote it there); the
+  `UserKnownHostsFile` option is the working route — do not re-add
+  the `/root` copy without checking whether the VM reset it.
+- **This round's item: multi-viewport sweep** — the one check no
+  earlier round had run (every browser check so far was 1440×900
+  only): `work/viewport-2026-12-04/check-viewports.mjs` drives
+  `/opt/meta-chromium/chrome` (Chrome 157) over CDP against a fresh
+  sealed-snapshot output at 1920×1080, 1280×800, 1024×768 and
+  800×600 — 30/30 passed: no page-level horizontal overflow at any
+  width (scrollWidth 1905/1265/1009/785 vs innerWidth), stats bar
+  never covers the first board row, search control visible, detail
+  panel opens (Sentora Curator, 7 farm steps) in frame with no
+  page-level overflow, valid PNG screenshot per viewport, zero
+  console errors, zero page exceptions. At 1024 and 800 the table
+  scrolls internally (`.tablewrap` overflow-x:auto, scrollWidth 964
+  vs wrap 899/675) — by design, not a defect. The 800×600 detail
+  screenshot was eyeballed: stats wrap to two rows, no clipping.
+  Battery wired into the regression runner as section 14.
+- **Full regression sweep re-run**
+  (`work/regression-2026-12-04/run-all.sh`): 25/25 passed on the
+  current tree (was 24/24; +1 new viewport section) — sealed
+  determinism byte-identical to `work/out-new-a` (board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`).
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora" (regex `Sentora(?! Curator)`), 9×
+  "Sentora Curator", 0× "venue", rank 1 $900,135,861.
+- **Remaining blockers unchanged:** repo About (user-only step), Dec 7
+  first submission (main flow, not this cron), kit-refresh flag (63
+  vs 96) for the Dec 7 bundle; the 05:23 run's history agent id still
+  needs recording before the Dec 7 bundle (re-derive from the session
+  store at bundle time). This log commit is pushed with the round
+  (same pattern as 01:28–05:28); the runbook addendum is updated to
+  the new remote SHA after verification.
+
 ## 2026-12-04 03:54 (+08) — 5-minute polish round: fresh-clone self-containment check (read-only), no code change
 
 - **Round start, verified:** `git ls-remote` (documented tunnel route
