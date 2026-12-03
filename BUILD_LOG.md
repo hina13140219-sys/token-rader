@@ -1672,3 +1672,48 @@ session, exactly as the runbook already prescribes.
   vs 96) for the Dec 7 bundle. This log commit is pushed with the
   round (same pattern as 01:28–03:33); the runbook addendum is updated
   to the new remote SHA after verification.
+
+## 2026-12-04 03:42 (+08) — 5-minute polish round: degenerate-snapshot battery, no code change
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route
+  with `-o UserKnownHostsFile=/home/hatch/.ssh/known_hosts`) returned
+  remote main = `e4b1c26a5c7f03ceca2a8e088ca6d965d5e8482c` = local HEAD
+  — in sync, clean tree.
+- **This round's item: degenerate synthetic snapshots** — the one
+  surface no earlier round had exercised (every prior error-path
+  round fed the sealed snapshot or bad CLI flags; none fed a
+  well-formed but degenerate snapshot). Battery
+  (`work/battery-2026-12-04/run-battery.mjs`, 12 cases, each a
+  minimal snapshot run through `node main.ts`): empty protocols,
+  no live-token calibration evidence, zero rankable protocols,
+  watchlist slug missing from the protocols, duplicate slugs,
+  negative TVL, zero TVL, malformed `listed_at` with `change_7d`
+  99999, watchlist holding only a product-category protocol — all
+  exit 1 or 2 with one clean `radar:` line, zero raw stack traces.
+  Two `boardIssue` branches that only trigger at >= 100 rows were
+  exercised separately on 120-row boards: a ghost watchlist slug
+  (`radar: the model wrote a board the gate refuses: the board
+  misses 1 watchlist slugs: ghost-slug`, exit 1) and a duplicated
+  slug (`… the board repeats a slug`, exit 1).
+- **Minimal valid board:** 1 live calibrator + 120 rankable
+  synthetic protocols exits 0 — 120 rows, ranks 1..120, watchlist
+  5/5, 7 farm steps per row, 189–529 chars, dossier 291,540 B, and
+  two runs `diff -r` clean. No code change: the parse / calibrate /
+  boardIssue guards already cover every degenerate case probed.
+- **Gate re-run on fresh output** (two runs, `diff -r` clean, and
+  byte-identical to the 02:03 reference `work/out-new-a`, board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`): board 198 rows, ranks 1..N,
+  implied non-increasing, watchlist 40/40, 7 farm steps per row,
+  188–565 chars, 562,862 B; dashboard 3 files, 34,851 B, zero
+  http(s)://; `app.js` `node --check` pass; DOM-stub smoke test
+  (`experiments/smoke-test.mjs work/out-gate-a`) 18 passed, 0 failed;
+  screenshots 3× 1440×900 PNG (60,970 / 58,965 / 71,210 B),
+  byte-identical to the committed files; dossier 291,540 B (≤ 1.5 MiB).
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora", 9× "Sentora Curator", rank 1
+  $900,135,861.
+- **Remaining blockers unchanged:** repo About (user-only step), Dec 7
+  first submission (main flow, not this cron), kit-refresh flag (63
+  vs 96) for the Dec 7 bundle. This log commit is pushed with the
+  round (same pattern as 01:28–03:38); the runbook addendum is updated
+  to the new remote SHA after verification.
