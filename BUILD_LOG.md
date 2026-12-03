@@ -1,5 +1,44 @@
 # Build log — token-radar-01
 
+## 2026-12-04 02:03 (+08) — 5-minute polish round: full gate re-run from fresh output, no code change
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route)
+  returned remote main = `a71f632d5d0370db4f4055d50b360ddffe94ab9f` =
+  local HEAD — in sync, nothing to push at round start.
+- **This round's item: the full Phase B.4 gate, re-run end to end on
+  fresh output** (last full gate was the 01:23 round; no code has
+  changed since, but the gate had not been re-executed on a fresh
+  tree). Sealed snapshot from the kit
+  (`kit/token-radar-01-kit/input/snapshot.json`), two runs into
+  separate directories, `diff -r` clean — determinism holds.
+  - board.json: 198 rows, 562,862 B (cap 8 MiB), ranks exactly 1..N,
+    implied non-increasing ($900,135,861 → $918,592), watchlist
+    coverage 40/40, farm steps 7 per row, step text 188–565 chars
+    (gate 3–12 steps, 20–600 chars each).
+  - Fresh board.json and dossier.json are byte-identical to the
+    previous run's output (`work/out-new-a/`) — the model and all
+    board numbers are untouched since the radar-3 tree.
+  - dashboard/: 3 files, 34,851 B total (cap 65,536), zero http(s)://
+    addresses; app.js passes `node --check`. The P2 DOM-stub harness
+    was not saved as a file and could not be re-run (same standing
+    note as P3).
+  - screenshots/: exactly 3 files, each 1440×900, fully decodable,
+    60,970 / 58,965 / 71,210 B (cap 512 KiB each).
+  - dossier.json: 291,540 B (cap 1.5 MiB) — ~1.28 MiB of headroom.
+- **Sentora wart (priority a): independently re-verified from the
+  fresh generated board** — rank 1 is "Sentora Curator"
+  (slug `sentora-curator`, implied $900,135,861), "Sentora Curator"
+  appears 9 times in board.json, zero bare "Sentora" without
+  "Curator", and no "Sentora Venue/Exchange/Protocol" wording
+  anywhere. Fixed — not re-litigated.
+- **No code changed this round.** Remaining blockers unchanged: repo
+  About (user-only step) and Dec 7 first submission (main flow, not
+  this cron); kit-refresh flag (kit level 63 vs site's 96) still
+  open for the main agent before Dec 7. This log commit is pushed
+  with the round (same pattern as
+  01:28/01:33/01:38/01:43/01:53/01:58); the runbook addendum is
+  updated to the new remote SHA after verification.
+
 ## 2026-11-29 (P3 execution session) — gate self-check re-run, real screenshots captured, everything committed
 
 Execution clearance was granted by the user ("放行", 2026-11-29 02:09 +08) and this
