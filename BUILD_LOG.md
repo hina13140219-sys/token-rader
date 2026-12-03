@@ -2022,3 +2022,48 @@ session, exactly as the runbook already prescribes.
   vs 96) for the Dec 7 bundle. This log commit is pushed with the
   round (same pattern as 01:28–04:03); the runbook addendum is updated
   to the new remote SHA after verification.
+
+## 2026-12-04 04:53 (+08) — 5-min polish round: concurrent-run + relative-path battery, no code change
+
+- **This round's item** was the concurrent-run and relative-path CLI
+  surface, which no earlier round had exercised empirically (prior rounds
+  ran sequentially, from `build/`, with absolute paths). Battery:
+  `work/battery-2026-12-04/concurrent/check-concurrent.sh` — **25/25
+  passed, 0 failed**.
+- **Concurrent runs:** two pipelines launched simultaneously from the
+  sealed snapshot (md5 `fabd8e62c3024f5a7d0e2a060863c494`) into separate
+  output dirs — both exit 0 in 492 ms wall time, `diff -r` clean between
+  them and byte-identical to the 02:03 reference `work/out-new-a`
+  (board md5 `2dd80e65c4e2384a85f3c9f0dcc94376`). No shared state, no
+  race: stdout exactly two clean `radar:` lines, stderr exactly the
+  known 4-line `MODULE_TYPELESS_PACKAGE_JSON` warning block (first
+  script version mis-flagged this — the warning's continuation lines
+  don't carry the tag; the check was fixed, not the program).
+- **Relative paths (3 forms, all exit 0, all byte-identical to the
+  reference):** relative file input + relative output from `build/`;
+  relative directory input + relative output from `build/`; relative
+  entrypoint (`node build/main.ts`) with relative input/output from the
+  `token-radar/` parent dir.
+- **README heading question closed:** read the kit's own `repo_readme`
+  definition (`cli/makefun.mjs`): required = the three live make.fun
+  badges as images + a link to a make.fun page + no placeholder in
+  badge/link URLs; `{description}`/`{run}`/`{referral_code}` are
+  "Recommended, never a refusal", and the `## Run it` heading is not
+  part of the check at all. README has zero `{...}` placeholders and
+  the badges filled — `## Running it` is definitively cosmetic, no
+  rename. (Also confirmed: README badge header owner/repo filled,
+  sealed snapshot md5 matches, local node v24.22.1 satisfies the kit's
+  Node 22.18+ prerequisite.)
+- **Gate re-run on fresh output** (`work/conc-a`): board 198 rows,
+  ranks 1..198, implied non-increasing, rank 1 $900,135,861, watchlist
+  40/40, 7 farm steps per row, 188–565 chars, 562,862 B; dashboard 3
+  files, 34,851 B, zero http(s)://; `app.js` `node --check` pass;
+  DOM-stub smoke test 18 passed, 0 failed; screenshots 3× 1440×900
+  PNG decodable; dossier 291,540 B (≤ 1.5 MiB).
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora", 9× "Sentora Curator", rank 1 $900,135,861.
+- **Remaining blockers unchanged:** repo About (user-only step), Dec 7
+  first submission (main flow, not this cron), kit-refresh flag (63
+  vs 96) for the Dec 7 bundle. This log commit is pushed with the
+  round (same pattern as 01:28–04:08); the runbook addendum is updated
+  to the new remote SHA after verification.
