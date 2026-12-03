@@ -1,5 +1,59 @@
 # Build log — token-radar-01
 
+## 2026-12-04 06:58 (+08) — 5-min polish round: session-inventory fill for 06:53 + input-form battery, no code change
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route
+  with `-o UserKnownHostsFile=/home/hatch/.ssh/known_hosts`) returned
+  remote main = `c309b2a4f6437cb9f40861b72fb16e2d659ed14e` = local HEAD
+  — in sync, clean tree.
+- **This round's item: close the 06:53 run's pending session-inventory
+  row + an input-form battery no earlier round had executed.** The
+  06:53 round's history id was not yet in `scheduler.job_runs` at its
+  write time; it is now: run
+  `be00a330-c204-497c-a8c2-a0a7de733293` (scheduled 2026-12-03
+  22:53:01Z, succeeded) carries `worker_history_agent_id`
+  `7a0a870e-2aeb-4f14-8ae2-0dba85e1918f`. Verified as the working
+  session before writing it in — 95 context items on the history
+  agent vs 3 on the worker wrapper
+  (`497c86fb-60ef-4702-908d-9f0238d8d68b`, the notify-only delivery
+  agent). Inventory updated in
+  `~/workspace/goals/make-fun-agent-competitions/hidden_files/token-radar-sessions-2026-12-04.md`:
+  the 06:53 row is filled; a 06:58 row is appended as pending (this
+  run, `1ab143b0-e2f3-4863-adae-1c239bd4f367`, still running, history
+  id null at write time).
+- **Input-form battery
+  (`work/input-form-2026-12-04/check-input-form.sh`):** the documented
+  `--input <snapshot.json|directory>` directory form was never
+  executed — the CLI battery (06:33 round) only tested an input
+  directory *without* snapshot.json (exit 2). This battery runs the
+  forms `main.ts` resolves via `inputArg.endsWith('.json') ? inputArg
+  : join(inputArg, 'snapshot.json')`: `--input <dir>`,
+  `--input <dir/>`, `--input=<dir>`, `MAKEFUN_INPUT_DIR=<dir>`,
+  `--input <file>` beating a bogus `MAKEFUN_INPUT_DIR`, `--input
+  <relative dir>` from another CWD, a symlinked snapshot.json inside
+  the dir, a symlinked snapshot file, and a snapshot.json with
+  trailing newlines — all exit 0 with the board byte-identical to the
+  reference (md5 `2dd80e65c4e2384a85f3c9f0dcc94376`); the directory
+  form's whole output tree is byte-identical to `work/out-new-a`.
+  Rejections stay clean: a `snapshot.json` that is a directory and a
+  `.json`-named directory both exit 2 with one `radar: cannot read
+  snapshot at ...` line, no stack trace, no output written; an
+  extensionless file as `--input` is treated as a directory and exits
+  2 with `radar: no snapshot at <file>/snapshot.json`, no stack, no
+  output. **25/25 passed at first run — no repo defect found.** The
+  battery is wired into the regression runner as section 23.
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board in the regression sweep — 0 bare "Sentora" (regex
+  `Sentora(?! Curator)`), 9× "Sentora Curator", 0× "venue", rank 1
+  $900,135,861.
+- **Remaining blockers unchanged:** repo About (user-only step),
+  Dec 7 first submission (main flow, not this cron). Full regression
+  sweep re-run (`work/regression-2026-12-04/run-all.sh`): 34/34
+  passed on the current tree (was 33/33; +1 new input-form section)
+  — sealed determinism byte-identical to `work/out-new-a` (board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`), audit-trail battery 171/171.
+- No code change. Build-log commit only; pushed per the runbook pattern.
+
 ## 2026-12-04 06:53 (+08) — 5-min polish round: session-inventory fill for 06:48 + snapshot identity-integrity battery + negative-TVL parse fix
 
 - **Round start, verified:** `git ls-remote` (documented tunnel route
