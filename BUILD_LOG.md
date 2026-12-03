@@ -1,5 +1,57 @@
 # Build log — token-radar-01
 
+## 2026-12-04 07:38 (+08) — 5-min polish round: dossier prose-claims battery, no repo code change
+
+- **Round start, verified:** remote main =
+  `dabd46721ba2d6810519f082c7e3e594b71e21dd` = local HEAD — in sync,
+  clean tree (`git ls-remote` over the documented tunnel route).
+- **This round's item: a dossier prose-claims battery no earlier
+  round had run.** The cross-file battery (section 29) verifies the
+  dossier's fenced source blocks are byte-identical to the dashboard
+  files and its images decode to the screenshots, and the gate
+  (section 11) pins the dashboard total and the dossier byte size —
+  but the numbers the dossier itself states in prose ("Files: 3
+  (34851 bytes)", "- app.css (9844 bytes)", "9844 bytes, 289
+  lines") were never held against the files they describe, so a
+  writer bug misstating a size or a line count would ship a dossier
+  that contradicts its own submission. New battery
+  `work/dossier-prose-2026-12-04/check-dossier-prose.mjs` — 22/22
+  passed at first run on the reference tree: header file count (3)
+  and total (34,851 B) match the dashboard dir, each listed size
+  matches its file, each per-file size/lines block matches
+  (app.css 9844 B / 289 lines, app.js 21055 B / 306 lines,
+  index.html 3952 B / 92 lines, all files newline-terminated so the
+  line-count convention is unambiguous), every digit run in the
+  dossier prose outside fenced code blocks is exactly one of the
+  header numbers (no unexamined numeric claim), cover is a valid
+  image index and the 3 embedded images are named exactly the
+  screenshots/. No repo defect found. Negative control: a copy with
+  the app.css line count tampered to 290 fails exactly that one
+  check (21/22, exit 1). The battery is wired into the regression
+  runner as section 30.
+- **Full regression sweep re-run**
+  (`work/regression-2026-12-04/run-all.sh`): 42/42 passed (was 41/41;
+  +1 new dossier-prose section) — sealed determinism byte-identical
+  to `work/out-new-a` (board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`).
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora", 9× "Sentora Curator", rank 1
+  $900,135,861.
+- **Session inventory:** closed the 07:33 pending row (run
+  `e11ff00b-5026-4aa0-9652-44e64b225322`, succeeded, history id
+  `2dd34346-8b8a-4586-8b54-d77470007f36`, verified as the working
+  session: 91 context items vs the worker wrapper's 3); a 07:38 row
+  is appended as pending (this run,
+  `35156027-7baf-4cb5-9c33-8bd7bd4bfea8`, still running, history id
+  null at write time).
+- **Remaining blockers unchanged:** repo About (user-only step), Dec 7
+  first submission (main flow, not this cron), kit-refresh flag (63
+  vs 96) for the Dec 7 bundle; the 07:38 run's history agent id still
+  needs recording before the Dec 7 bundle (re-derive from the session
+  store at bundle time). This log commit is pushed with the round
+  (same pattern as 01:28–07:33); the runbook addendum is updated to
+  the new remote SHA after verification.
+
 ## 2026-12-04 07:33 (+08) — 5-min polish round: output cross-file consistency battery, no repo code change
 
 - **Round start, verified:** remote main =
