@@ -2105,3 +2105,66 @@ session, exactly as the runbook already prescribes.
   vs 96) for the Dec 7 bundle. This log commit is pushed with the
   round (same pattern as 01:28–04:53); the runbook addendum is updated
   to the new remote SHA after verification.
+
+## 2026-12-04 05:03 (+08) — 5-min polish round: forward-compat battery + snapshot-identity check, no code change
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route
+  with `-o UserKnownHostsFile=/home/hatch/.ssh/known_hosts`) returned
+  remote main = `5c664f458531e3122be1d61593df0cf0dac2cf34` = local HEAD
+  — in sync, clean tree.
+- **This round's item: forward-compat battery** — the one check no
+  earlier round had run: does the pipeline ignore unknown fields a
+  future DefiLlama snapshot might add, instead of choking or leaking
+  them into the output? New battery
+  `work/battery-2026-12-04/forward-compat/check-forward-compat.sh`
+  builds two variants from the sealed kit input and runs each through
+  `main.ts`:
+  - A: schema evolution — top-level `schema_version: 2`,
+    `generated_by`, `extra_notes`, plus per-protocol `tvl_30d_ago` /
+    `audited` / `extra`. Exit 0, output tree byte-identical to the
+    02:03 reference `work/out-new-a` (board md5
+    `2dd80e65c4e2384a85f3c9f0dcc94376`).
+  - B: hostile-looking unknown fields — `<script>alert(1)</script>`
+    top-level comment, `<img src=x onerror=alert(1)>` per-protocol
+    note. Exit 0, output tree byte-identical to the reference; the
+    payload occurs 0 times in `board.json`/`data.js` — unknown fields
+    are dropped at parse time (`parseSnapshot` picks known fields
+    only) and never rendered.
+- **Snapshot-identity finding (no defect, but worth recording):** the
+  first battery run used `live/snapshots/snapshot-2026-11-29.json` and
+  produced a different board (193 rows, 38 on the watchlist, rank 1
+  $984,628,287) — because that file is NOT the sealed snapshot. It is
+  a live-fetch artifact from 2026-11-28 20:51 UTC (md5
+  `a9424480e544aa37cfcd7c0fc2de3e94`, 720 protocols, 38 watchlist;
+  `opentrade`/`plume-vaults` sit in its `unrankable` list instead of
+  its watchlist). The sealed snapshot is
+  `kit/token-radar-01-kit/input/snapshot.json` (md5
+  `fabd8e62c3024f5a7d0e2a060863c494`, 758 protocols, 40 watchlist),
+  unchanged. Re-running the battery from the kit input reproduces the
+  reference exactly. Lesson for later rounds: always verify the input
+  md5 before trusting a "reference mismatch".
+- **Screenshot currency (new check):** dashboard last changed in
+  `207f9c0` (2026-11-29 11:55 +08); screenshots re-captured in
+  `564f1be` (2026-11-29 17:14 UTC) — after the last dashboard change —
+  and no dashboard file has changed since, so the committed trio is
+  provably current with the submitted dashboard. (Runbook P3's
+  "3-filtered.png" name is stale prose; the actual third shot is the
+  model view, `3-model.png`, as the deliverables diff already records.)
+- **Gate re-run on fresh output** (`work/gate-0503-b` /
+  `work/gate-0503-c`, sealed snapshot md5
+  `fabd8e62c3024f5a7d0e2a060863c494`): both exit 0, `diff -r` clean
+  between them and byte-identical to `work/out-new-a` (board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`); board 198 rows, ranks 1..198,
+  implied non-increasing, watchlist 40/40, 7 farm steps per row,
+  188–565 chars; dashboard 3 files, 34,851 B, zero http(s)://; `app.js`
+  `node --check` pass; DOM-stub smoke test 18 passed, 0 failed;
+  screenshots 3× 1440×900 PNG decodable; dossier 291,540 B (≤ 1.5 MiB),
+  md5-identical to the reference.
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora", 9× "Sentora Curator", 0× "venue", rank 1
+  $900,135,861.
+- **Remaining blockers unchanged:** repo About (user-only step), Dec 7
+  first submission (main flow, not this cron), kit-refresh flag (63
+  vs 96) for the Dec 7 bundle. This log commit is pushed with the
+  round (same pattern as 01:28–04:58); the runbook addendum is updated
+  to the new remote SHA after verification.
