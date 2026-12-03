@@ -2067,3 +2067,41 @@ session, exactly as the runbook already prescribes.
   vs 96) for the Dec 7 bundle. This log commit is pushed with the
   round (same pattern as 01:28–04:08); the runbook addendum is updated
   to the new remote SHA after verification.
+
+## 2026-12-04 04:58 (+08) — 5-min polish round: independent score recomputation, no code change
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route
+  with `-o UserKnownHostsFile=/home/hatch/.ssh/known_hosts`) returned
+  remote main = `395292c4943dbb0fba196f245ca8fa8eda245815` = local HEAD
+  — in sync, clean tree.
+- **This round's item: independent score recomputation** — the one check
+  no earlier round had run: whether the board's numbers follow from the
+  model's published spec rather than from the code that produced them.
+  New checker `work/score-2026-12-04/check-scores.mjs`, written from
+  MODEL.md alone (calibration, shrinkage, growth, maturity, reach,
+  rankability, sort order, live set), reads only the sealed snapshot,
+  `board.json` and `data.js` — it imports nothing from `lib/model.ts`.
+  Two details come from the board's own stored precision, not the code:
+  multiples/factors stored rounded to 4 dp, `base_usd` as whole dollars.
+- **Result: 370 checks, 0 failures, exit 0.** Every one of the 198
+  rows re-derives exactly: slug order, rank, implied value, category
+  multiple, multiple samples, base, growth/maturity/reach factors and
+  age; calibration table re-derives exactly (33 categories, global
+  median 0.2459877… → multiple 0.246 from 119 live samples); the 32-row
+  live set re-derives exactly (slug, mcap, mcap/TVL). Rank 1
+  sentora-curator $900,135,861, rank 198 $918,592, watchlist 40/40.
+- **Gate re-run on fresh output** (`work/out-gate-g`, sealed snapshot
+  md5 `fabd8e62c3024f5a7d0e2a060863c494`): exit 0, `diff -r` clean vs
+  the 02:03 reference `work/out-new-a` (board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`); board 198 rows, ranks 1..198,
+  implied non-increasing, watchlist 40/40, 7 farm steps per row,
+  188–565 chars; dashboard 3 files, 34,851 B, zero http(s)://; `app.js`
+  `node --check` pass; DOM-stub smoke test 18 passed, 0 failed;
+  screenshots 3× 1440×900 PNG decodable; dossier 291,540 B (≤ 1.5 MiB).
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora", 9× "Sentora Curator", rank 1 $900,135,861.
+- **Remaining blockers unchanged:** repo About (user-only step), Dec 7
+  first submission (main flow, not this cron), kit-refresh flag (63
+  vs 96) for the Dec 7 bundle. This log commit is pushed with the
+  round (same pattern as 01:28–04:53); the runbook addendum is updated
+  to the new remote SHA after verification.
