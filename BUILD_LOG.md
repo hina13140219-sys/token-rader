@@ -2331,3 +2331,47 @@ session, exactly as the runbook already prescribes.
   store at bundle time). This log commit is pushed with the round
   (same pattern as 01:28–05:18); the runbook addendum is updated to
   the new remote SHA after verification.
+- **2026-12-04 05:28 round — real-browser dashboard smoke test, no code change.**
+  The round's item was the one check no earlier round had run: the
+  dashboard in a real browser driven from the shell (P3 checked it
+  visually; the DOM-stub smoke test uses a stub). New battery
+  `work/browser-2026-12-04/check-browser.mjs` drives
+  `/opt/meta-chromium/chrome` (Chrome 157) over CDP with Node's
+  built-in WebSocket client against a fresh sealed-snapshot output:
+  19/19 passed — stats bar 198 ranked / watchlist 40 / 40, board
+  renders all 198 rows, row-count line "198 of 198 protocols", no
+  horizontal overflow at 1440 (scrollWidth 1425), search "sentora"
+  narrows to 1 row, rank-1 detail opens as "Sentora Curator" with
+  7 farm steps, back button returns to the board, live tab 32 rows,
+  model tab 5,455 chars, TVL sort toggles (desc keeps rank 1 first —
+  verified from board.json that rank 1 is also the max-TVL protocol
+  at $2,757,585,593, so that is correct; asc moves rank 198 first),
+  board screenshot a valid 1440×900 PNG, zero console errors, zero
+  page exceptions. Two checker bugs fixed during the run (not repo
+  defects): the screenshot data lives at `response.result.data`, not
+  `result.result.data`, and the first-row comparison must use the
+  whole row text, not the rank cell. Chrome startup note: this build
+  refuses to start without a WebGL domain policy — pass
+  `--hatch-webgl-allowed-domains-file` (contents
+  `hatch-webgl-allowed-domains-v1` + sorted domains, newline-ended)
+  with its lowercase-hex sha256; the format was validated with
+  `--hatch-validate-webgl-allowed-domains --version`. The battery is
+  wired into the regression runner as section 13. Side check: a
+  UTF-8-BOM-prefixed sealed snapshot exits 2 with one clean
+  `radar: bad snapshot: snapshot is not valid JSON` line and writes
+  no output (the JSON.parse failure is already wrapped in
+  SnapshotError) — no defect. Full regression sweep re-run
+  (`work/regression-2026-12-04/run-all.sh`): 24/24 passed on the
+  current tree (was 23/23; +1 new browser section) — sealed
+  determinism byte-identical to `work/out-new-a` (board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`).
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora" (regex `Sentora(?! Curator)`), 9×
+  "Sentora Curator", 0× "venue", rank 1 $900,135,861.
+- **Remaining blockers unchanged:** repo About (user-only step), Dec 7
+  first submission (main flow, not this cron), kit-refresh flag (63
+  vs 96) for the Dec 7 bundle; the 05:23 run's history agent id still
+  needs recording before the Dec 7 bundle (re-derive from the session
+  store at bundle time). This log commit is pushed with the round
+  (same pattern as 01:28–05:23); the runbook addendum is updated to
+  the new remote SHA after verification.
