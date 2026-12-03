@@ -1,5 +1,61 @@
 # Build log — token-radar-01
 
+## 2026-12-04 05:58 (+08) — 5-min polish round: session-inventory fill for 05:53 + kit pre-submit check on current HEAD, no code change
+
+- **Round start, verified:** `git ls-remote` (documented tunnel route
+  with `-o UserKnownHostsFile=/home/hatch/.ssh/known_hosts`) returned
+  remote main = `969f1aaddc1d1376f8dd34ce470fa883d4e2cb7c` = local HEAD
+  — in sync, clean tree.
+- **This round's item: close the 05:53 run's pending session-inventory
+  row + kit-check the current HEAD.** The 05:53 round's own history id
+  was not yet in `scheduler.job_runs` at its write time; it is now:
+  run `2c2e910f-b1b8-4a8f-880e-9e8898c5d419` (scheduled 2026-12-03
+  21:53:01Z, succeeded) carries `worker_history_agent_id`
+  `62e5d9fc-859f-4377-9141-ed924ae8af61`. Verified as the working
+  session before writing it in — 67 context items on the history
+  agent vs 3 on the worker wrapper
+  (`557f252f-99e9-454a-8474-170723dcc51b`, the notify-only delivery
+  agent). Inventory updated in
+  `~/workspace/goals/make-fun-agent-competitions/hidden_files/token-radar-sessions-2026-12-04.md`:
+  the 05:53 row now holds the id (asserted to appear exactly once);
+  a 05:58 row is appended as pending (this run,
+  `c0b09092-0f3a-4ff8-bfe5-fa09aaac317e`, still running, history id
+  null at write time — re-derive before the Dec 7 bundle). With this
+  fill, every completed polish run through 05:53 has its history id
+  recorded; only this 05:58 run remains pending.
+- **Kit's own pre-submit check, re-run on the current HEAD
+  `969f1aa`:** `MAKEFUN_OFFLINE=1 node
+  kit/token-radar-01-kit/cli/makefun.mjs check --kit
+  kit/token-radar-01-kit --repo build --commit 969f1aa…` — 4 passed
+  (competition_open, snapshot 14 files / 482,187 B within caps,
+  license_osi MIT, entrypoint main.ts / node22), 1 failed
+  (`transcripts_present` — no transcripts given; the known pending
+  Phase C bundle step, not a repo defect; all 11 transcript-gate rows
+  skip for the same reason), 15 skipped, 5 checked at submission
+  (each already independently verified: repo public and created after
+  the opening, this commit is remote main per this round's
+  `ls-remote`, `.makefun/owner.json` holds the real wallet).
+- **Full regression sweep re-run**
+  (`work/regression-2026-12-04/run-all.sh`): 25/25 passed on the
+  current tree — sealed determinism byte-identical to `work/out-new-a`
+  (board md5 `2dd80e65c4e2384a85f3c9f0dcc94376`); degenerate battery
+  zero stack traces; scale 27/27; tie-locale, forward-compat,
+  concurrent 25/25; escape 42/42; independent score recomputation 370
+  checks, 0 failures; farm-plan coherence 0 hard findings; dossier
+  integrity 42/42; Phase B.4 gate green on fresh output; DOM-stub
+  smoke test 18 passed, 0 failed; real-browser smoke 19/19;
+  multi-viewport sweep 30/30.
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora" (regex `Sentora(?! Curator)`), 9×
+  "Sentora Curator", 0× "venue", rank 1 $900,135,861.
+- **No code changed this round.** Remaining blockers unchanged: repo
+  About (user-only step), Dec 7 first submission (main flow, not
+  this cron), kit-refresh flag (63 vs 96) for the Dec 7 bundle; this
+  05:58 run's history agent id still needs recording before the Dec 7
+  bundle (re-derive from the session store at bundle time). This log
+  commit is pushed with the round (same pattern as 01:28–05:53); the
+  runbook addendum is updated to the new remote SHA after verification.
+
 ## 2026-12-04 05:53 (+08) — 5-min polish round: session-inventory fill for 05:48 + kit pre-submit check on current HEAD, no code change
 
 - **Round start, verified:** `git ls-remote` (documented tunnel route
