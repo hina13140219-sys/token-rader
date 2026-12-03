@@ -2254,3 +2254,42 @@ session, exactly as the runbook already prescribes.
   (re-derive from the session store at bundle time). This log commit
   is pushed with the round (same pattern as 01:28–05:10); the runbook
   addendum is updated to the new remote SHA after verification.
+
+- **2026-12-04 05:18 round — full regression sweep, no code change.**
+  New artifact no earlier round had built: a single regression runner
+  `work/regression-2026-12-04/run-all.sh` that re-runs every battery
+  and checker built across the day's rounds in one go (each had only
+  ever been run once, when built; the last code change was the 03:38
+  write-phase fix, so a later edit could have silently regressed an
+  earlier fix). 23/23 sections passed on the current tree, log in
+  `work/regression-2026-12-04/regression-2026-12-04.log`:
+  (1) sealed determinism — two fresh runs exit 0, `diff -r` clean,
+  byte-identical to `work/out-new-a` (board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`); (2) degenerate battery — 11
+  cases, zero stack traces; (3) scale + future-date — 27/27;
+  (4) tie-break + locale — pass; (5) forward-compat — pass, 0 hostile
+  payloads in board/data.js; (6) escape — 42/42 on a fresh adversarial
+  run; (7) independent score recomputation — 370 checks, 0 failures;
+  (8) farm-plan coherence — 198 rows, 0 hard findings, 0 foreign-chain
+  mentions; (9) dossier integrity — 42/42 across the two fresh runs;
+  (10) concurrent + relative-path CLI — 25/25; (11) Phase B.4 gate on
+  the fresh output — board 198 rows, ranks 1..198, implied
+  non-increasing, watchlist 40/40, 7 farm steps/row, 188–565 chars;
+  dashboard 3 files, 34,851 B, zero http(s)://; `app.js` `node --check`
+  pass; DOM-stub smoke test 18 passed, 0 failed; screenshots 3×
+  1440×900 PNG decodable; dossier 291,540 B (≤ 1.5 MiB). Runner bugs
+  found and fixed during the first run (not repo defects): the
+  score checker takes `data.js` from the output root, not
+  `dashboard/`, and `board.json` is minified single-line, so the
+  Sentora counts must use `grep -o | wc -l` (with `-P` for the
+  lookahead), not `grep -c`.
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora" (regex `Sentora(?! Curator)`), 9×
+  "Sentora Curator", 0× "venue", rank 1 $900,135,861.
+- **Remaining blockers unchanged:** repo About (user-only step), Dec 7
+  first submission (main flow, not this cron), kit-refresh flag (63
+  vs 96) for the Dec 7 bundle; the Phase C.1 session inventory still
+  needs the post-04:08 polish rounds appended before the Dec 7 bundle
+  (re-derive from the session store at bundle time). This log commit
+  is pushed with the round (same pattern as 01:28–05:13); the runbook
+  addendum is updated to the new remote SHA after verification.
