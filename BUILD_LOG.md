@@ -1,5 +1,81 @@
 # Build log — token-radar-01
 
+## 2026-12-04 08:13 (+08) — 5-min polish round: robustness-sweep reproducibility battery, no repo code change
+
+- **Round start, verified:** remote main =
+  `0ae1fc6a97fc940b591fb1c34eea56968e603dab` = local HEAD — in sync,
+  clean tree (`git ls-remote` over the documented tunnel route; plain
+  `ls-remote` hit the known intermittent proxy reset first).
+- **This round's item: a robustness-sweep reproducibility battery no
+  earlier round had run.** `experiments/robustness-results.json` — the
+  25-board second sweep behind MODEL.md's "Robustness, measured"
+  section — was generated once on 2026-11-29 and never re-run, and the
+  script that produced it was unrunnable as shipped: it reads its
+  reference board from `/tmp/tr-base-a/board.json`, which no longer
+  exists after /tmp was cleared. New battery
+  `work/robustness-2026-12-04/check-robustness.mjs` — 29/29 passed at
+  first run (one checker bug fixed during the run, not a repo defect:
+  `createHash` is imported from `node:crypto`, not `node:fs`): a fresh
+  sealed-snapshot pipeline run is the reference board (md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`), the sweep re-runs from a scratch
+  copy in 5.6 s with baseline equivalence OK (198 rows), the
+  regenerated results file is byte-identical to the committed one, and
+  every MODEL.md prose claim about the sweep holds (25 variants, every
+  variant keeps ≥ 38/40 and ≥ 9/10, Spearman 0.9915–1.0000; k = 16 and
+  k = 20 each hold 39/40 ejecting a different row, noble vs axis;
+  fragile rows b14g/axis/ember/noble at ranks 35/38/39/40; entrants
+  gami-labs/doppler-finance/shift-defi at 41/42/47; b14g's two-sample
+  category with a −28.5% week, noble's one-sample category,
+  shift-defi's +4,448% week capped at ×2.0; widest mover
+  anemoy-capital, span 54). Negative control (spearman 0.5 + b14g rank
+  36) fails the same assertions. No repo defect found.
+- **Fix (local working material only, not the submitted repo):**
+  `experiments/robustness-2026-11-29.mjs` now reads its reference board
+  from `TR_BASE_BOARD` with the old /tmp path kept as default
+  (`process.env.TR_BASE_BOARD ?? '/tmp/tr-base-a/board.json'`), so the
+  experiment is runnable again. Verified end to end: the fixed script
+  run in place with `TR_BASE_BOARD=work/out-new-a/board.json`
+  reproduces the committed results file byte-identically (md5
+  `849b34e62086dea394b0ede77f148476` before and after; the file was
+  restored from backup after the run). `experiments/` is not tracked —
+  no submission artifact changed.
+- **The first full sweep after wiring the battery in caught a real
+  failure in section 33 (competition-metadata), not a repo defect but
+  a checker bug with a self-referential cause.** The 07:58 round's own
+  log entry, describing the battery, quotes the TODO-scan's pattern
+  string ("a TODO/FIXME/XXX/TBD/lorem scan"), and the checker's
+  BUILD_LOG whitelist (`/zero|DELIVERABLES-DIFF|no TODO\//`) did not
+  accept a line that merely quotes the pattern — so the sweep came back
+  45 passed / 1 failed on section 33 only. Fix in
+  `work/competition-meta-2026-12-04/check-competition-meta.mjs`: the
+  whitelist now also accepts the full quoted pattern string
+  (`TODO\/FIXME\/XXX\/TBD\/lorem`); a bare `TODO:`/`FIXME` marker
+  still fails the whitelist (verified directly against the regex).
+  Section 33 re-run standalone: 81/81 passed. The 07:58 round's
+  "81/81" stands — it ran before its own log entry landed.
+- **Full regression sweep re-run**
+  (`work/regression-2026-12-04/run-all.sh`): 46/46 passed (was 45/45;
+  +1 new robustness section). Sealed determinism byte-identical to
+  `work/out-new-a` (board md5 `2dd80e65c4e2384a85f3c9f0dcc94376`).
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora", 9× "Sentora Curator", rank 1
+  $900,135,861.
+- **Session inventory:** closed the 07:58 pending row (run
+  `f25eebb2-3939-4ea9-8c16-e3e3e2a51d13`, succeeded, history id
+  `135f09d6-0056-4c6b-bffa-c330051e366b`, verified as the working
+  session: 144 context items vs the worker wrapper's 3); recorded
+  three cancelled runs with no session — 07:53 (`e5304e4a`), the 08:03
+  twin (`c3d742ee`), 08:08 (`f7aa182b`); an 08:13 row is appended as
+  pending (this run, `fdbe8033-a11d-4cba-87c6-eacd1496e732`, still
+  running, history id null at write time).
+- **Remaining blockers unchanged:** repo About (user-only step; last
+  checked live by the 07:58 round, still `description: null`,
+  `homepage: null`, `topics: []`), Dec 7 first submission (main flow,
+  not this cron), kit-refresh flag (63 vs 96) for the Dec 7 bundle.
+  This log commit is pushed with the round (same pattern as
+  01:28–07:58); the runbook addendum is updated to the new remote SHA
+  after verification.
+
 ## 2026-12-04 07:58 (+08) — 5-min polish round: competition-metadata claims battery, no repo code change
 
 - **Round start, verified:** remote main =
