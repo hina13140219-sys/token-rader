@@ -4745,3 +4745,60 @@ session, exactly as the runbook already prescribes.
   checker scoping fix). Build-log commit only. This log commit is pushed
   with the round (same pattern as 01:28–13:38); the runbook addendum is
   updated to the new remote SHA after verification.
+- **5-min polish round, 2026-12-04 14:23 +08.** Item: a claim-phase
+  inventory battery no earlier round had run — the intake-inventory
+  battery pinned the intake phase only and merely counted the other
+  phases, so the five claim-phase checks were never pinned by name, and
+  nothing had checked what the claim deadline actually is. New battery
+  `work/claim-phase-2026-12-04/check-claim-phase.mjs` — 29/29 passed at
+  first green run after one checker fix (negative control 5/5 cases
+  caught: claim_geo dropped, claim_tax_form applies flipped to false,
+  claim_seconds set to 604800, runbook Phase A.7 reverted to the old
+  wording, escrow funded zeroed): claim_request exactly {claim_rate,
+  claim_root} and claim exactly {claim_geo, claim_sanctions,
+  claim_tax_form}, all applies=true, each check's operational fact
+  quoted (30 screens/hour per claim, 90/hour per account; payout-root
+  folding; sanctions-list and blocked/unknown-country holds; W-9 for US
+  persons); payout rail onchain with escrow fully funded (funded ==
+  total == 1,325,000,000 base units, $1,325, claimed 0); bands 1st
+  $1,000 / 2–5 $50 / 6–10 $25; windows challenge 0 / attest 172800 /
+  hold 259200 / claim 2592000 = 30 days computed; escrow deadlines agree
+  with the top-level deadlines; claim_deadline null in BOTH deadlines
+  objects (derived, not published); hard deadline 2027-03-10T22:10Z;
+  latest claim deadline derives to 2027-01-27T22:10Z (resolve deadline +
+  30d), before the hard deadline; competition.yaml payout prose for both
+  paths kept apart (escrow path claims from escrow to the signing wallet
+  once the result is posted; the 7-day claim belongs to the reward-wallet
+  path); runbook Phase A.7 / Phase E coverage scoped to their sections.
+  **Real finding, fixed in the runbook (not in the repo):** Phase A.7
+  said the claim-time declarations are "due by 2026-12-28T22:10Z", but
+  that is the RESULTS due date (resolve_deadline), not the claim
+  deadline — the claim window opens when the result becomes claimable
+  and runs 30 days, so the latest claim deadline is ~2027-01-27T22:10Z.
+  One checker bug fixed during the run, not a repo defect: the Phase E
+  sentence wraps across lines ("results\n  are due by ..."), so the
+  Phase A / Phase E checks now run on whitespace-normalised section
+  text. Battery wired into the regression runner as section 50; runner
+  section 39 ok-description updated (45 checkers, sections 1..50),
+  section 40 ok-description updated (snapshot 157 runs, 83/72/1/1).
+  Full regression sweep re-run
+  (`work/regression-2026-12-04/run-all.sh`): 62/62 passed (was 61/61; +1
+  new claim-phase section); Sentora wart re-verified fixed from a fresh
+  sealed run (0 bare "Sentora", 9x "Sentora Curator", rank 1
+  $900,135,861, board 198 rows). Runner battery standalone after the
+  sweep: 17/17.
+- Session inventory: closed the 13:58 pending row (run `496aeafd`,
+  succeeded, history id `9b4f43bf-1f50-427d-9c10-8759c2c8fbc0`, verified as
+  the working session: 171 context items vs the worker wrapper's 3);
+  recorded cancelled 14:03 (`7a58335c`), 14:08 (`5d304be7`), 14:13
+  (`7c26649c`) and 14:18 (`2cd0c792`) runs with no session; a 14:23 row
+  is appended as pending (this run,
+  `0d199d0f-ceef-49cc-9ddd-05e4164da03b`, still running, history id null at
+  write time). Snapshot regenerated: 157 runs, 83 succeeded / 72
+  cancelled / 1 failed / 1 running, 01:23..14:23; the session-inventory
+  battery's pinned counts updated to match (23/23, negative 5/5).
+  Through-claim now 14:23.
+- No code change to the submitted repo (one new battery in `work/`, one
+  runbook correction). Build-log commit only. This log commit is pushed
+  with the round (same pattern as 01:28–13:58); the runbook addendum is
+  updated to the new remote SHA after verification.
