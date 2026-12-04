@@ -6009,7 +6009,7 @@ session, exactly as the runbook already prescribes.
   after the section-41 description edit: 16/16 + 1 skip (agreement check
   skipped — runner newer than the sweep log, exercised by the next
   round's sweep). Push clean on the first attempt after the known_hosts
-  repair above. No code change. This round's commit landed ~51 min after
+  repair above. No code change. This round's commit landed ~50 min after
   its 23:33 slot, inside the ±60 min proximity bound.
 - Session inventory: closed the 22:38 pending row (run `2cdc96c3`,
   succeeded, history id `1c07194a-a864-4386-8ce6-cc9b404e6d54`, verified
