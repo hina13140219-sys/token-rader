@@ -5943,3 +5943,89 @@ session, exactly as the runbook already prescribes.
   negative 6/6); the dec7, dec13 and p4 batteries' "this slot" pins
   moved 21:53→22:38 with the same count move (dec7 27/27 + 5/5, dec13
   32/32 + 5/5, p4 33/33 + 5/5). Through-claim now 22:38.
+
+## 2026-12-04 23:33 (+08) — 5-min polish round: Phase C.1 usage-rows collection battery, no repo code change
+
+- **New battery, the gap this round:** no earlier round had pinned the
+  Phase C.1 `--muse-usage` collection step itself — yet it is the one
+  step that turns the kit's only failing check (`thinking_priced`, 0
+  usage rows on the 11:03 dry-run bundle) green, and the runbook only
+  ever said "the documented SELECT" without quoting it. Two live facts
+  proved the gap was real: (1) the kit's SELECT carries `LIMIT 500` per
+  SELECT, and the long-lived main session `fdd34768` alone holds 4,528
+  usage rows — a single combined SELECT over the main session plus the
+  five Nov 29 build sessions returns 500 rows, 500/500 from the main
+  session and 0 from the build sessions, verified live via muse.db, so
+  the build sessions' rows would silently drop out of the `--muse-usage`
+  file; (2) the rows name `ipnext/avocado-5.16-v1` / `5.17-v2`, not
+  `muse-spark-1.3` — not a contradiction: the kit checks a model by its
+  vendor alone and names these one model, and its meta vendor list
+  includes `avocado`, so `--model muse-spark-1.3 --provider meta`
+  stands. `work/usage-rows-2026-12-04/check-usage-rows.mjs` — 26/26
+  passed at first green run after one checker fix, negative 5/5 after
+  one negative fix: kit `MUSE_APP_USAGE_SELECT` verbatim + LIMIT 500,
+  runbook Phase C.1 quotes the SELECT + the per-agent rule + the
+  4,528/500/500 numbers, probes: 22:38 history agent 1 row
+  (17,579,332 in / 55,641 out, 297 context items) vs wrapper 1 row
+  (29,494 in / 437 out, 3 items), 5 build sessions 1 row each with
+  measured sums, main session 4,528 rows, unknown agent 0 rows,
+  inventory 12 UUIDs all with agent dirs. The checker fix was the
+  goals path missing one `..` level (read failed ENOENT); the negative
+  fix was case (e) replacing only the first of several vendor sentences
+  in the kit (now `replaceAll`). Runbook Phase C.1 now quotes the SELECT
+  verbatim and requires one SELECT per agent_id. Battery wired into the
+  regression runner as section 65; runner section 39 ok-description
+  updated (60 checkers, sections 1..65).
+- **Real drift, fixed in checkers (not the repo):** the
+  session-inventory, dec7, dec13 and p4 batteries' counts conditions
+  still said 97/156 in their numeric comparisons while their check
+  names had moved to 98/166 — the same stale-count class the 14:43
+  round fixed elsewhere; each failed on its first standalone run this
+  round (23/24, 26/27, 31/32, 32/33) and re-verified green after the
+  fix (24/24, 27/27, 32/32, 33/33). **Real drift, fixed in the runbook
+  (not the repo):** the 22:38 addendum entry's header named its first
+  commit `2c793ac` while HEAD was the follow-up `153fc24`, so the chain
+  battery's "latest entry is HEAD" check failed on this round's first
+  full sweep (76/77, the single failure section 41) — the header now
+  names the follow-up SHA, the precedent the 21:53 and 17:33 rounds set
+  for two-commit rounds; chain battery re-verified 384/384 standalone.
+  **Runtime restart mid-round:** the restart wiped
+  `/root/.ssh/known_hosts` (eighth break: 01:28, 09:53, 13:08, 15:18,
+  17:33, 19:58, 21:53, now) — restored from the surviving
+  `/home/hatch/.ssh/known_hosts` copy after verifying all 6 fingerprints
+  against the keys fetched over TLS from `https://api.github.com/meta`
+  (byte-identical); push-route battery re-verified 18/18 live after the
+  repair. The second full sweep went **77/77 passed, 0 lines starting
+  with FAIL**.
+- Sentora wart re-verified fixed from the fresh sealed runs in the sweep
+  (section 12: 9× "Sentora Curator", 0 bare "Sentora", 0× "venue";
+  section 11 gate: two fresh runs `diff -r` clean, board 198 rows /
+  562,862 B / md5 == reference, watchlist 40/40, 7 farm steps/row, step
+  text 188–565 chars, dashboard 34,851 B zero http(s)://, dossier
+  291,540 B). Runner battery standalone after the sweep: 17/17. Chain
+  battery standalone after the runbook entry: 388/388 (95 entries — the
+  chain battery's own pinned entry count moved 94→95 with the addendum,
+  and the 4N+8 total follows: 388 at 95). Runner battery standalone
+  after the section-41 description edit: 16/16 + 1 skip (agreement check
+  skipped — runner newer than the sweep log, exercised by the next
+  round's sweep). Push clean on the first attempt after the known_hosts
+  repair above. No code change. This round's commit landed ~51 min after
+  its 23:33 slot, inside the ±60 min proximity bound.
+- Session inventory: closed the 22:38 pending row (run `2cdc96c3`,
+  succeeded, history id `1c07194a-a864-4386-8ce6-cc9b404e6d54`, verified
+  as the working session: 297 context items vs the worker wrapper's 3);
+  recorded cancelled 22:43 (`0963edae`), 22:48 (`e840ca0f`), 22:53
+  (`8fd84d40`), 22:58 (`0b56bbc2`), 23:03 (`0f2cbc32`), 23:08
+  (`2ecd9f98`), 23:13 (`296cbd57`), 23:18 (`802f3227`), 23:23
+  (`a7d9bf13`) and 23:28 (`956bf3a6`) runs with no session; a 23:33 row
+  is appended as pending (this run,
+  `fad8a896-1860-4dcf-89d9-46cf15b732a7`, still running, history id null
+  at write time). Snapshot regenerated: 267 runs, 98 succeeded / 166
+  cancelled / 1 failed / 1 timeout / 1 running, 01:23..23:33 (the 23:38
+  slot is queued at write time and is left to the round that owns it);
+  the session-inventory battery's pinned counts updated to match (24/24,
+  negative 6/6); the dec7, dec13 and p4 batteries' "this slot" pins
+  moved 22:38→23:33 with the same count move (dec7 27/27 + 5/5, dec13
+  32/32 + 5/5, p4 33/33 + 5/5); the neg-leak audit battery's pins moved
+  46 checkers / 34 mkdtemp occurrences → 47 / 35 (71/71, negative
+  10/10). Through-claim now 23:33.
