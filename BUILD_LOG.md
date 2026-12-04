@@ -3927,3 +3927,60 @@ session, exactly as the runbook already prescribes.
   store at bundle time). This log commit is pushed with the round
   (same pattern as 01:28–05:23); the runbook addendum is updated to
   the new remote SHA after verification.
+
+- **5-min polish round, 2026-12-04 08:33 +08.** Item: a deliverables-freshness
+  battery no earlier round had run (the Dec 3 deliverables diff closed
+  runbook Phase B.7 against HEAD c3c308ab, and none of its claims had been
+  re-verified since, through 30+ further commits):
+  `work/deliverables-2026-12-04/check-deliverables.mjs` — 74/74 passed at
+  first green run (one checker bug fixed during the run, not a repo defect:
+  the entrypoint is not a check name in requirements.json — it lives on the
+  `thinking_reproduces` threshold as `entrypoints: ['main.ts']`): the five
+  competition.yaml Deliverables bullets each map to requirements.json
+  deliverables/checks (repo_url, commit_sha, bundle, LICENSE, main.ts,
+  .makefun/owner.json; repo_created_after_open, license_osi, repo_public,
+  commit_in_repo, repo_readme, repo_about, transcripts_present) and to the
+  seven yaml gate rows (dashboard_files, board_file, sorted_by_value,
+  coverage, farm_steps, screenshots, dossier_matches); quota 5/day and 10
+  total, payout $1,325 with band 1 $1,000, deadlines 2026-12-14T10:00:00Z
+  and final window 10:10Z agree across both files; LICENSE and
+  vendor/makefun-board.ts byte-identical to the kit starter (md5 5ba220c2…);
+  main.ts at root; fresh sealed output re-measured (198 rows, ranks 1..198,
+  implied non-increasing, watchlist 40/40, farm steps 3–12 × 20–600 chars,
+  dashboard 34,851 B byte-identical to build/dashboard, screenshots 3×
+  1440×900, dossier ≤ 1.5 MiB byte-identical across two runs); README badge
+  header names the real owner/repo with no placeholders and footer
+  ?ref=mmm-mmm; .makefun/owner.json holds a base58 wallet, no placeholder;
+  live GitHub: public, created 2026-11-28T18:35:03Z (after open),
+  default branch main, license NOASSERTION (the documented detector quirk),
+  About STILL EMPTY (the known user-only blocker), remote main == local
+  HEAD via ls-remote. Negative control (quota max_total tampered 10 → 11)
+  fails exactly that check, exit 1. Live rows SKIP (not fail) on GitHub API
+  403 rate-limit — the first run of the battery hit the shared-IP limit
+  (reset 00:49:36Z) and skipped 4 live rows; the re-run after the reset
+  went 74/74 with 0 skipped. Battery wired into the regression runner as
+  section 35.
+- **Checker bug caught by the first full sweep (not a repo defect):** the
+  sweep came back 46 passed / 1 failed — section 33 (competition-meta),
+  the same self-referential TODO-scan class the 08:13 round fixed: the
+  08:13 round's own BUILD_LOG entry quotes the scan's pattern in two new
+  phrasings the whitelist did not accept ("quotes the TODO-scan's
+  pattern"; the backslash-escaped quoted pattern
+  `TODO\/FIXME\/XXX\/TBD\/lorem` in a code span). The whitelist now also
+  accepts `TODO-scan` and the escaped quoted pattern; a bare `TODO:` /
+  `FIXME:` marker still fails (verified directly against the regex, 7
+  cases). Section 33 re-ran standalone at 81/81 after the fix.
+- Full regression sweep re-run (`work/regression-2026-12-04/run-all.sh`):
+  47/47 passed (was 46/46; +1 new deliverables section); Sentora wart
+  re-verified fixed (0 bare "Sentora", 9× "Sentora Curator").
+- Session inventory: closed the 08:13 pending row (run
+  `fdbe8033-a11d-4cba-87c6-eacd1496e732`, succeeded, history id
+  `59bcd8c6-ea79-4584-b6f9-9254a123b9f3`, verified as the working
+  session: 124 context items vs the worker wrapper's 3); recorded three
+  cancelled runs with no session (08:18 `0a6092e0`, 08:23 `6d61b1f1`,
+  08:28 `bb3333c2`); an 08:33 row is appended as pending (this run,
+  `65ff2408-1b0e-4631-8fc6-6cb9a19c6ac1`, still running, history id null
+  at write time).
+- No code change. Build-log commit only; pushed per the runbook pattern
+  (remote main `b0b8ab766454d1fc34a556f924a887d7af87d1b5`); the runbook
+  addendum is updated to the new remote SHA after verification.
