@@ -4129,3 +4129,49 @@ session, exactly as the runbook already prescribes.
   Build-log commit only. This log commit is pushed with the round (same
   pattern as 01:28–09:03); the runbook addendum is updated to the new
   remote SHA after verification.
+- **5-min polish round, 2026-12-04 09:23 +08.** Item: a regression-runner
+  completeness battery no earlier round had run (every prior battery checked
+  the repo or its artefacts, while run-all.sh — the one script whose green
+  result every round cites — was only ever eyeballed):
+  `work/runner-2026-12-04/check-runner.mjs` — 17/17 passed standalone after
+  the sweep (16/16 + 1 skip before it: the log-vs-runner ok-count agreement
+  SKIPs while the runner is newer than the log). Two real runner defects
+  found by the battery and fixed this round (work material, not the
+  submitted repo): a stray `tail -1 "$W/input-form.out"` after section 38
+  re-emitted section 23's output line right before the REGRESSION RESULT
+  summary (visible in the 09:13 sweep log), and the final `[ "$fail" = 0 ]`
+  exit check was duplicated. Two checker bugs fixed during the run, not repo
+  defects: the section-body `ok` regex lacked the multiline flag (5/38
+  bodies counted at first), and the first "no tail after last section" check
+  was too weak — a stray tail line itself matches the `.out` shape, so the
+  check now requires the last tail line to be the last section's own
+  out-file tail. Battery pins: sections 1..39 contiguous with every body
+  invoking `ok`; all 33 checkers + run-battery.mjs +
+  experiments/smoke-test.mjs invoked on real code lines (not comments);
+  every quoted $ROOT/$BUILD input path literal exists (`rm -rf` scratch
+  dirs excluded); the runner ends with echo / REGRESSION RESULT echo / a
+  single exit check; `ok` descriptions unique; checkers named in section
+  titles exist; the last sweep log is internally consistent and, when newer
+  than the runner, its summary count equals the runner's `ok`-invocation
+  count (51). Negative control fails exactly its 6 controls, exit 1
+  (duplicated section number, deleted browser invocation, stray tail +
+  duplicated exit check, log summary +1; verified directly against the
+  tampered copies: 11 passed, 6 failed). Battery wired into the regression
+  runner as section 39.
+- Full regression sweep re-run (`work/regression-2026-12-04/run-all.sh`):
+  51/51 passed (was 50/50; +1 new runner section); Sentora wart
+  re-verified fixed (0 bare "Sentora", 9× "Sentora Curator", rank 1
+  $900,135,861).
+- Session inventory: closed the 09:13 pending row (run
+  `f494d400-e94f-4734-b7c3-4b3264b974cc`, succeeded, history id
+  `53638d3a-702b-4926-b7cc-0bd122728404`, verified as the working session:
+  91 context items vs the worker wrapper's 3); the 09:18 run (`ad988dfb`)
+  is now cancelled with no worker agent (was queued at 09:13 write time);
+  a 09:28 run (`67f32733-38bc-404e-8f48-b08a14be0771`) is queued with no
+  worker agent yet; a 09:23 row is appended as pending (this run,
+  `2afef49f-f292-4203-a29d-448db1e4b75a`, still running, history id null at
+  write time).
+- No code change to the submitted repo (one new battery in `work/` plus
+  runner fixes in `work/`). Build-log commit only. This log commit is pushed
+  with the round (same pattern as 01:28–09:13); the runbook addendum is
+  updated to the new remote SHA after verification.
