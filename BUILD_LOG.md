@@ -5353,3 +5353,89 @@ session, exactly as the runbook already prescribes.
   fresh. Section 45 re-verified standalone 34/34, then the fourth full
   sweep went 69/69 with 0 FAIL lines; runner battery standalone after
   it: 17/17. This follow-up is committed separately below.
+
+## 2026-12-04 18:33 (+08) — 5-min polish round: Dec 7 first-submission readiness battery, no repo code change
+
+- **Round start, verified:** remote main =
+  `d02426f83d8d1bf1d0c6527b13ed19971384edea` = local HEAD — in sync,
+  clean tree (`git ls-remote` over the documented tunnel route).
+- **This round's item: a Dec 7 first-submission readiness battery no
+  earlier round had run.** The parts are each pinned somewhere else
+  (submit-form §55 the four submit values, deadline-clock §47 the
+  window, quota §48 the spend, bundle dry-run §43 the bundle shape,
+  full-check §45 the kit profile, session-inventory §40 the session
+  list, phase-a-state §53 the About pending state, redact §57 the
+  redact-file state machine) — but nothing had asked, in one place,
+  whether the first submission could go out right now, 2.5 days before
+  Dec 7. New battery
+  `work/dec7-readiness-2026-12-04/check-dec7-readiness.mjs` — 27/27
+  passed at first green run after three checker fixes (negative
+  control 5/5 cases caught: first-submission date moved into the past,
+  a planted receipt file, a title carrying the repo name, a planted
+  redact file, the snapshot generated stamp moved back; the negative
+  control itself needed two fixes, both the known chrome-profile
+  special files — the copy skipped the dangling `SingletonCookie`
+  symlink, the same file the 14:43 round's receipt scan learned to
+  skip, and the `SingletonSocket` Unix socket, which `stat` accepts
+  but `copyFileSync` refuses with ENXIO). The three checker fixes, not
+  repo defects: the receipt walk never returned its list (the `found`
+  variable was undefined and crashed the run); the tunnel path was
+  `join(PROJECT, 'ssh-tunnel.mjs')` instead of `join(PROJECT, '..',
+  'ssh-tunnel.mjs')`, so `ls-remote` failed and the check SKIPPED —
+  the same doubled-path class the 16:48 round fixed in the
+  submit-form checker; the origin-URL regex did not allow the `:443`
+  port form, so the real remote
+  `ssh://git@ssh.github.com:443/hina13140219-sys/token-rader.git`
+  failed to match. What the battery asserts, live this round:
+  pre-first-submission phase (now before Dec 7, entries close
+  2026-12-14T10:00:00Z), local HEAD a 40-char hex SHA with a clean
+  tree, origin names `hina13140219-sys/token-rader`, live remote main
+  == local HEAD, draft title 63 chars plain text carrying no repo
+  name, owner login or wallet, dry-run bundle is the recorded sha
+  (`007a5355ab7a136f`), kit check 13/1/6/5 failing only on
+  `thinking_priced` (0 usage rows, expected pre-bundle), 0 entries
+  spent (no receipt anywhere), redact state machine no-file + pending
+  note, inventory through-claim 18:33 with the 17:33 row closed
+  (history `11fb30a8`), snapshot 91/114/1/1 regenerated for 18:33,
+  About still unset (topics empty, no homepage, generic description).
+  Battery wired into the regression runner as section 58; runner
+  section 39 ok-description updated (53 checkers, sections 1..58),
+  section 40 ok-description updated (snapshot 207 runs, 91/114/1/1),
+  section 41 ok-description deliberately left at 87 entries for the
+  sweep (14:43 ordering lesson) and updated after the addendum.
+- **Real drift, fixed in a checker (not the repo):** the
+  session-inventory battery's counts condition still said 90/103 while
+  the check name had moved to 91/114 — the same stale-count class the
+  14:43 round fixed elsewhere; the battery failed 22/23 on its first
+  run this round with the counts line showing 91/114/1/1/0, which is
+  how the drift was caught. All four pinned counts now move together
+  (91/114/1/1); the battery re-verified 23/23 + negative 5/5. The
+  snapshot's `source` string was also stale (it still said 186 runs /
+  16:48 round while `generated` said 17:33); it now says 207 runs /
+  18:33 round.
+- **Session inventory:** closed the 17:33 pending row (run `df8e15b5`,
+  succeeded, history id `11fb30a8-c40f-4604-aeee-1f272dc8e4af`,
+  verified as the working session: 319 context items vs the worker
+  wrapper's 3); recorded cancelled 17:38 (`4d5d55f9`), 17:43
+  (`868d9f64`), 17:48 (`656b042d`), 17:53 (`24b26ffd`), 17:58
+  (`54f2ec2a`), 18:03 (`a95b6642`), 18:08 (`f6646b92`), 18:13
+  (`eaf9b320`), 18:18 (`5ecfa0be`), 18:23 (`54a41e76`) and 18:28
+  (`0a379908`) runs with no session; a 18:33 row is appended as
+  pending (this run, `6b0b5a6f-7828-4bd8-84dd-befc7802123f`, still
+  running, history id null at write time). Snapshot regenerated: 207
+  runs, 91 succeeded / 114 cancelled / 1 failed / 1 running,
+  01:23..18:33 (the 18:38 slot is queued at write time and is left to
+  the round that owns it); the session-inventory battery's pinned
+  counts updated to match (23/23, negative 5/5). Through-claim now
+  18:33.
+- Full regression sweep re-run
+  (`work/regression-2026-12-04/run-all.sh`): 70/70 passed on the
+  first full sweep (+1 new Dec 7 readiness section; the single FAIL
+  match in the sweep log is the quoted "FAIL thinking_priced" inside
+  the section-52 PASS description — the known pre-bundle kit state,
+  not a sweep failure); Sentora wart re-verified fixed from a fresh
+  sealed run (0 bare "Sentora", 9× "Sentora Curator"). Runner battery
+  standalone after the sweep: 17/17. Push clean on the first attempt
+  (no known_hosts repair needed this round). No code change. This
+  round's commit landed ~17 min after its 18:33 slot, inside the ±60
+  min proximity bound.
