@@ -5439,3 +5439,92 @@ session, exactly as the runbook already prescribes.
   (no known_hosts repair needed this round). No code change. This
   round's commit landed ~17 min after its 18:33 slot, inside the ±60
   min proximity bound.
+
+## 2026-12-04 18:53 (+08) — 5-min polish round: Dec 13 final-submission readiness battery, no repo code change
+
+- **Round start, verified:** remote main =
+  `629d886345b9ffc532d3427b6a5fb28d2b7b8b9c` = local HEAD — in sync,
+  clean tree (`git ls-remote` over the documented tunnel route).
+- **This round's item: a Dec 13 final-submission readiness battery no
+  earlier round had run.** The dec7 battery (§58) pins the first
+  submission, but Phase E — the final submission — had no dedicated
+  battery, and the one check only the final submission needs, that the
+  committed screenshots still match the submitted dashboard code,
+  lived nowhere: screenshot-naming (§56) pins the trio's names, the
+  pixel battery (§27) pins their content, the gate battery (§11) pins
+  the dossier size, but nothing had asked whether the dashboard
+  changed after the shots were taken. New battery
+  `work/dec13-readiness-2026-12-04/check-dec13-readiness.mjs` — 32/32
+  passed at first green run after one checker fix (negative control
+  5/5 cases caught: final-submission date moved into the past, a
+  planted receipt file, a dashboard file changed after the capture
+  commit, the screenshot trio broken, the snapshot generated stamp
+  moved back; the checker fix was the Phase E text checks failing on
+  line-wrapped bullets — the battery now matches against
+  whitespace-flattened text, the same line-wrap class the 17:13 round
+  hit on `(the model\n view)`). What the battery asserts, live this
+  round: pre-final phase (now before Dec 13, entries close
+  2026-12-14T10:00:00Z), Phase E complete in nine text checks
+  (feature freeze, freeze rule, re-run Phase B, re-capture rule,
+  re-bundle from scratch through Dec 13, Dec 14 morning buffer, final
+  window 2026-12-14T10:10Z, results due 2026-12-28T22:10Z,
+  grading-phase checks server-side), screenshot-code match (dashboard
+  last changed in `207f9c0`, 1795924516, before the capture `564f1be`,
+  1795972440; `git diff 564f1be` against the worktree empty for both
+  `dashboard/` and `screenshots/`; trio 1440×900, each ≤ 512 KiB,
+  shipped ~60–71 KiB quantised), dossier 291,540 B pinned in the
+  Phase B.4 gate list (≤ 1.5 MiB), tree clean with live remote main ==
+  local HEAD, 0 entries spent (no receipt anywhere), inventory
+  through-claim 18:53 with the 18:33 row closed (history `f527563f`),
+  snapshot 92/117/1/1 regenerated for 18:53. The battery pins the
+  pre-final clock by design: on Dec 13 itself the "now is before the
+  final-submission day" check must be retired, the same way the dec7
+  battery's pre-first-submission check is retired on Dec 7. Battery
+  wired into the regression runner as section 59; runner section 39
+  ok-description updated (54 checkers, sections 1..59), section 40
+  ok-description updated (snapshot 211 runs, 92/117/1/1), section 41
+  ok-description deliberately left at 88 entries for the sweep
+  (14:43 ordering lesson) and updated after the addendum.
+- **Real drift, fixed in checkers (not the repo):** the
+  session-inventory and dec7 batteries' counts conditions still said
+  91/114 while their check names had moved to 92/117 — the same
+  stale-count class the 14:43 round fixed elsewhere; each failed on
+  its first run this round (session-inventory 22/23, dec7 26/27) with
+  the counts line showing 92/117/1/1/0, which is how the drift was
+  caught. Both re-verified green after the fix (session-inventory
+  23/23 + negative 5/5, dec7 27/27 + negative 5/5). **Negative-control
+  infrastructure, fixed twice:** the first negative run died with
+  ENOSPC — the whole-project copy does not fit the 512M /tmp tmpfs
+  (project ~370M), and a stale 307M `dec7-neg-*` directory left in
+  /tmp by the 18:33 round was the proximate cause; the stale
+  negative-control directories from finished rounds were removed
+  (/tmp back to 512M free) and this battery's negative now copies
+  only the files the checker reads (runbook, requirements, build/
+  with .git, snapshot). The negative then caught a real checker bug:
+  `git diff 564f1be HEAD` compares two commits and misses an
+  uncommitted dashboard edit — the tampered worktree still passed;
+  the diff now compares the capture commit against the worktree, and
+  the case trips as intended.
+- **Session inventory:** closed the 18:33 pending row (run
+  `6b0b5a6f`, succeeded, history id
+  `f527563f-a2c4-4f0f-bc11-f01103b6a229`, verified as the working
+  session: 204 context items vs the worker wrapper's 5); recorded
+  cancelled 18:38 (`9aacc1ff`), 18:43 (`73c45ea7`) and 18:48
+  (`d07c2e81`) runs with no session; a 18:53 row is appended as
+  pending (this run, `c9ae2a02-eb7d-40d9-a458-5a256e5e2dd4`, still
+  running, history id null at write time). Snapshot regenerated: 211
+  runs, 92 succeeded / 117 cancelled / 1 failed / 1 running,
+  01:23..18:53 (the 18:58 slot is queued at write time and is left to
+  the round that owns it); the session-inventory battery's pinned
+  counts updated to match (23/23, negative 5/5). Through-claim now
+  18:53.
+- Full regression sweep re-run
+  (`work/regression-2026-12-04/run-all.sh`): 71/71 passed on the
+  first full sweep (+1 new Dec 13 readiness section; 0 lines starting
+  with FAIL in the sweep log); Sentora wart re-verified fixed from a
+  fresh sealed run (0 bare "Sentora", 9× "Sentora Curator", board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376` == reference, dossier 291,540 B).
+  Runner battery standalone after the sweep: 17/17. Push clean on the
+  first attempt (no known_hosts repair needed this round). No code
+  change. This round's commit landed ~20 min after its 18:53 slot,
+  inside the ±60 min proximity bound.
