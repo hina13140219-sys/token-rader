@@ -4084,3 +4084,48 @@ session, exactly as the runbook already prescribes.
   Build-log commit only. This log commit is pushed with the round (same
   pattern as 01:28–08:48); the runbook addendum is updated to the new
   remote SHA after verification.
+- **5-min polish round, 2026-12-04 09:13 +08.** Item: a live-version
+  doc-vs-live battery no earlier round had run (LIVE-VERSION.md's header
+  still said "nothing here is built yet" while `live/adapt.ts` + `live/run.ts`
+  were built on 2026-11-29 and reproduced byte-identically on 2026-12-04,
+  and its reachability facts were measured 2026-11-28 and never re-checked):
+  `work/live-version-2026-12-04/check-live-version.mjs` — 33/33 passed at
+  first green run (one checker bug fixed during the run, not a repo defect:
+  the URL string `https://api.llama.fi/protocols` appears twice in run.ts —
+  once in the log line — while `await fetch(...)` occurs exactly once).
+  Doc fix (outside the submitted repo): the header now states the prototype
+  IS built, cites the 09:03 adapter reproduction (33/33), states the
+  committed `live/output-2026-11-29` is stale pre-radar-3 with refresh
+  awaiting a deliberate decision, and records the 2026-12-04 reachability
+  re-measurement (`/protocols` HTTP 200 in ~1.4 s, `/raises` still HTTP 402).
+  Battery pins: watchlist.json 40 slugs set-equal to the sealed snapshot's
+  watchlist; floor $50M in run.ts and both snapshots; run.ts fetch → cache →
+  snapshot → `../build/main.ts` mechanics with the +08 run date; live
+  snapshot's 10-field shape == sealed shape, 720 protocols, watchlist 38,
+  unrankable exactly `opentrade`/`plume-vaults`; raw cache 9132 records
+  beside the dated output dir; live board 193 rows, ranks 1..193, implied
+  non-increasing, rank 1 sentora-curator, 38 on-watchlist rows, 6 farm steps
+  per row; calibration recomputed from the live payload (global multiple
+  0.2658 over 112 samples vs sealed 0.246 over 119; rank-1 category multiple
+  0.3776 vs 0.298); live data.js radar-2 / shrink_k 6 (the pre-radar-3
+  staleness signature); live dashboard 3 files, 29,989 B, zero http(s)://,
+  data.js rows deep-equal board rows, dossier 783,951 B, screenshots 3×
+  1440×900 PNG; rank-delta + left-the-board still unbuilt (absent from the
+  live dashboard app.js). Negative control fails exactly its 2 controls,
+  exit 1. Battery wired into the regression runner as section 38.
+- Full regression sweep re-run (`work/regression-2026-12-04/run-all.sh`):
+  50/50 passed (was 49/49; +1 new live-version section); Sentora wart
+  re-verified fixed (0 bare "Sentora", 9× "Sentora Curator", rank 1
+  $900,135,861).
+- Session inventory: closed the 09:03 pending row (run
+  `8f9a1fe6-b8a4-4532-9e8c-770529ec4099`, succeeded, history id
+  `6fdbdc57-c9f3-4b66-8e05-f2db4569374a`, verified as the working session:
+  108 context items vs the worker wrapper's 3); no new cancelled runs since
+  09:03 (the 09:08 cancellation was already recorded by the 09:03 round);
+  a 09:18 run (`ad988dfb`) is queued with no worker agent yet; a 09:13 row
+  is appended as pending (this run, `f494d400-e94f-4734-b7c3-4b3264b974cc`,
+  still running, history id null at write time).
+- No code change to the submitted repo (one new battery in `work/`).
+  Build-log commit only. This log commit is pushed with the round (same
+  pattern as 01:28–09:03); the runbook addendum is updated to the new
+  remote SHA after verification.
