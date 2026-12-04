@@ -5872,8 +5872,9 @@ session, exactly as the runbook already prescribes.
   `2dd80e65c4e2384a85f3c9f0dcc94376` == reference, 0 bare "Sentora",
   9× "Sentora Curator", 0× "venue", rank 1 "Sentora Curator", 198
   rows). Runner battery standalone after the sweep: 17/17. Chain
-  battery standalone after the runbook entry: 377/377 (93 entries,
+  battery standalone after the runbook entry: 380/380 (93 entries,
   pre-addendum count updated after the entry). Push clean on the first
   attempt after the known_hosts repair above. No code change.
-  This round's commit landed ~41 min after its 21:53 slot, inside the
-  ±60 min proximity bound.
+  This round's first commit landed ~41 min after its 21:53 slot; the
+  follow-up landed ~44 min after the slot, inside the ±60 min
+  proximity bound.
