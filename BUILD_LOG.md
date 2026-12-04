@@ -5093,3 +5093,71 @@ session, exactly as the runbook already prescribes.
 - No code change to the submitted repo. Build-log commit only; pushed
   per the runbook pattern. The runbook addendum is updated to the new
   remote SHA after verification.
+
+## 2026-12-04 16:48 (+08) — 5-min polish round: submission-form readiness battery, no repo code change
+
+- **Round start, verified:** remote main =
+  `3d79208d9b28feda72ffe3369a1fdcc18f9521df` = local HEAD — in sync,
+  clean tree (`git ls-remote` over the documented tunnel route).
+- **This round's item: a submission-form readiness battery no earlier
+  round had run.** The intake inventory maps every intake check to a
+  verifier, the quota battery pins the spend and the bundle dry-run pins
+  the bundle shape — but nothing had asserted that the four values the
+  Dec 7 submit command actually sends (repo URL, commit SHA, title,
+  bundle) are ready and mutually consistent. The title had never even
+  been chosen: the runbook only states its constraints (≤200 chars,
+  plain text, no handle, repo name or secret). New battery
+  `work/submit-form-2026-12-04/check-submit-form.mjs` — 26/26 passed at
+  first green run after two checker fixes (negative control 5/5 cases
+  caught: 201-char title, title carrying the repo name, entry-message
+  template without the Wallet line, runbook submit command without
+  --title, kit COMMIT_RE2 narrowed to 39 chars; the checker bugs were a
+  doubled `makefun` segment in the tunnel path — `~/workspace/makefun/
+  makefun/ssh-tunnel.mjs` instead of `~/workspace/makefun/
+  ssh-tunnel.mjs`, which made the live ls-remote SKIP — and the COMMIT_RE2
+  check accepting any digit count instead of exactly 40): draft title
+  "Token launch radar: 198 protocols ranked from a sealed snapshot"
+  (63 chars, within the kit's enforced 200 cap, plain text, no handle /
+  repo name / owner login / wallet), slug `token-radar-01` matches the
+  kit regex, commit rule 40-char lowercase hex with local HEAD == live
+  remote main, repo URL derived from `git remote get-url origin`
+  (`https://github.com/hina13140219-sys/token-rader`, agrees with the
+  README rank-badge owner/repo, not a `bundle:` URL), runbook Phase C.4
+  submit flags == `requirements.json` `how_to_submit.cli`, fields
+  exactly the seven, entry-message sentence names all eight template
+  fields, `--keypair` is the placeholder (no real keypair path, no key
+  material; the checker never reads `~/.makefun`), dry-run bundle
+  `real-test.tar.gz` exists, no submission receipt anywhere (0 entries
+  spent). The draft title is recorded in
+  `work/submit-form-2026-12-04/title.txt` as a DRAFT for the Dec 7
+  submission — the battery pins the constraints, not the exact wording,
+  so the user or the top-level agent may replace it.
+- **Regression sweep:** 67/67 passed on the first full sweep (+1 new
+  submission-form section; 0 FAIL lines in the sweep log). Section 41
+  passes pre-addendum as in prior rounds (latest entry still == HEAD);
+  the chain battery is re-run after the addendum, as in prior rounds.
+  Runner battery standalone after the sweep: 17/17. Sentora wart
+  re-verified fixed from a fresh sealed run (0 bare "Sentora", 9×
+  "Sentora Curator", 0× "venue").
+- Battery wired into the regression runner as section 55; runner section
+  39 ok-description updated (50 checkers, sections 1..55), section 40
+  ok-description updated (snapshot 186 runs, 88/96/1/1); section 41
+  ok-description deliberately left at 84 entries for the sweep (14:43
+  ordering lesson) and updated after the addendum.
+- Session inventory: closed the 16:33 pending row (run `33383007`,
+  succeeded, history id `d9159614-59ac-4898-a00a-fb0629e32d3f`,
+  verified as the working session: 177 context items vs the worker
+  wrapper's 3); recorded cancelled 16:38 (`a914e631`) and 16:43
+  (`37ee9f07`) runs with no session; a 16:48 row is appended as pending
+  (this run, `fe2a8faa-691f-450e-982c-2377170e2809`, still running,
+  history id null at write time). Snapshot regenerated: 186 runs, 88
+  succeeded / 96 cancelled / 1 failed / 1 running, 01:23..16:48 (the
+  16:53 slot is cancelled and the 16:58 slot queued at write time and
+  both are left to the rounds that own them); the session-inventory
+  battery's pinned counts updated to match (23/23, negative 5/5 — one
+  stale-count fix during the run: the counts comparison still said 87/94
+  while the check name had moved to 88/96, the same stale-count class
+  the 14:43 round fixed elsewhere). Through-claim now 16:48.
+- No code change to the submitted repo. Build-log commit only; pushed
+  per the runbook pattern. The runbook addendum is updated to the new
+  remote SHA after verification.
