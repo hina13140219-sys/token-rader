@@ -4376,3 +4376,62 @@ session, exactly as the runbook already prescribes.
   Build-log commit only. This log commit is pushed with the round (same
   pattern as 01:28–10:13); the runbook addendum is updated to the new
   remote SHA after verification.
+- **5-min polish round, 2026-12-04 11:03 +08.** Item: a bundle dry-run
+  battery no earlier round had run — the Phase C bundle command had not
+  been re-run since the P0 dry run on 2026-11-29, yet it is the Dec 7
+  submission's critical path and the session store it discovers from has
+  grown to 2,675 session files. `work/bundle-dryrun-2026-12-04/check-bundle-dryrun.mjs`
+  — 25/25 passed (negative control 4/4 cases caught: run prompt swapped
+  for the auto-derived memory line, repo commit zeroed, unknown warning
+  added, system prompt marked missing): the Phase C.2-shape dry run
+  (discovery + the 10 named build sessions via --session + --prompt-file
+  + --provider meta + --model muse-spark-1.3 + --effort medium + --mcp
+  none) exits 0 with 189 sessions (10 explicit, 179 discovered), run
+  prompt == "那现在其实可以先干啊。" (origin typed), system prompt
+  uploaded, instructions collected, parent/subagent chains complete,
+  keypair material redacted, all 27 warnings in known categories
+  (cut-to-repo / turn-cut / taken-whole / read-sources / 0-usage-rows /
+  no-model). One checker bug fixed during the run, not a kit defect: the
+  first version missed the turn-cut warning category (sessions cut to
+  the single turn that wrote an outside file the build read). Finding
+  that drove the battery, fixed in the runbook (not in the repo): the
+  run record prompt NO LONGER auto-resolves to the P0 prompt — full
+  discovery gives the Nov 22 memory-ingestion line from the long-lived
+  main session fdd34768, and --no-discover + the 10 explicit sessions
+  gives the scoping session's "这不是日本经典剧情吗？". The remedy is
+  verified live: --prompt-file holding exactly "那现在其实可以先干啊。"
+  (main session seq 13504, the message that started the build; kept at
+  `work/bundle-dryrun-2026-12-04/prompt-file.txt`, 33 bytes, no trailing
+  newline) plus --prompt-origin typed resolves the run record to the P0
+  prompt, and a real bundle built that way (189 sessions, 50,122,024 B)
+  passes the kit `check --transcripts` run-record check
+  (transcripts_run_record pass; thinking_reproduces 90.2%,
+  thinking_turns 8698, thinking_in_window pass; the only failure is
+  thinking_priced — 0 usage rows — the known pending Phase C.1 step).
+  Runbook Phase C.2 now requires --prompt-file (+ --prompt-origin typed)
+  and --model muse-spark-1.3 at bundle time, and Phase C.3 requires the
+  run record to read exactly "那现在其实可以先干啊。" (auto-derivation
+  must not be trusted). Battery wired into the regression runner as
+  section 43; runner section 39 ok-description updated (38 checkers,
+  sections 1..43), section 40 ok-description updated (snapshot 117
+  runs, 76/39/1/1).
+- Full regression sweep re-run
+  (`work/regression-2026-12-04/run-all.sh`): 55/55 passed (was 54/54; +1
+  new bundle-dryrun section); Sentora wart re-verified fixed (0 bare
+  "Sentora", 9× "Sentora Curator", rank 1 $900,135,861). Runner battery
+  standalone after the sweep: 17/17.
+- Session inventory: closed the 10:38 pending row (run `dde72d11`,
+  succeeded, history id `ffea2df6-7fff-43e1-b9f7-3a0fd69ba84d`, verified as
+  the working session: 186 context items vs the worker wrapper's 3);
+  recorded cancelled 10:43 (`5c275e74`), 10:48 (`306b0c5b`), 10:53
+  (`77d3ab72`) and 10:58 (`f0c08d53`) runs with no session; a 11:03 row
+  is appended as pending (this run,
+  `ab87a4c8-b244-4f0a-a795-427d449eb875`, still running, history id null
+  at write time). Snapshot regenerated: 117 runs, 76 succeeded / 39
+  cancelled / 1 failed / 1 running, 01:23..11:03; the session-inventory
+  battery's pinned counts updated to match (23/23, negative 5/5).
+  Through-claim now 11:03.
+- No code change to the submitted repo (one new battery in `work/`).
+  Build-log commit only. This log commit is pushed with the round (same
+  pattern as 01:28–10:13); the runbook addendum is updated to the new
+  remote SHA after verification.
