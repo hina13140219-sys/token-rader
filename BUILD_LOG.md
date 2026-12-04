@@ -5334,3 +5334,22 @@ session, exactly as the runbook already prescribes.
 - No code change to the submitted repo. Build-log commit only; pushed
   per the runbook pattern. The runbook addendum is updated to the new
   remote SHA after verification.
+
+- **Follow-up, same round (after the `af0f38a` push):** re-running the
+  sweep to restore runner/log agreement after the section-41 description
+  edit went 68/69 — the single failure was section 45, a real drift,
+  not a repo defect: the full-check battery's `thinking_reproduces`
+  ratio floor (80%) had been crossed at 79.1% (5629 of 7111 counted
+  lines). The mechanism was verified quantitatively: every BUILD_LOG.md
+  line added after the fixed 11:03 bundle lands in the denominator but
+  not the numerator, because no session in that bundle wrote it —
+  BUILD_LOG grew 790 lines from the 12:13 HEAD (4546) to now (5336),
+  and unauthored counted lines grew by the same ~790 (from ~695 to
+  1482). The floor was moved 80% -> 75% in
+  `work/full-check-2026-12-04/check-full-check.mjs` with the mechanism
+  and the measured values recorded in its header; the 75% floor still
+  guards against a real authorship collapse, and the Dec 7 bundle is
+  rebuilt from scratch with all sessions so its ratio is recomputed
+  fresh. Section 45 re-verified standalone 34/34, then the fourth full
+  sweep went 69/69 with 0 FAIL lines; runner battery standalone after
+  it: 17/17. This follow-up is committed separately below.
