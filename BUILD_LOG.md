@@ -4272,3 +4272,47 @@ session, exactly as the runbook already prescribes.
   Build-log commit only. This log commit is pushed with the round (same
   pattern as 01:28–09:38); the runbook addendum is updated to the new
   remote SHA after verification.
+- **5-min polish round, 2026-12-04 10:13 +08.** Item: a runbook-chain
+  continuity battery no earlier round had run — the audit-trail battery
+  (section 15) checks every cited SHA *resolves*, but nothing had checked
+  the *relationships* in the prep addendum: each round's "started in sync
+  at" against the previous round's end, the cited round times against the
+  commits' real times, the newest claim against HEAD, or the pre-chain
+  (Nov 30 prep `c3c308ab` -> 01:23 push `7ac77d7f` -> first verified
+  entry). `work/runbook-chain-2026-12-04/check-runbook-chain.mjs` — 288/288
+  passed at first green run (negative control 3/3 cases caught: changed
+  start SHA, cited time moved 2h, latest entry deleted): 70 addendum
+  entries, chain continuous in commit-date order with zero breaks, every
+  start an ancestor of its end, every end an ancestor of HEAD, latest
+  entry (09:53) == HEAD `11fd447`, all labels within ±30 min of commit
+  times (worst +20 min at 09:53), REPO ROOT trap holds (parent dir is not
+  a repo). Investigation folded in: the 03:28 / 03:33 labels cross in
+  commit order (63c8b53 landed 03:24:42, 9b05597 at 03:30:50) — the chain
+  itself is intact; the 03:28 label is verified correct from its own
+  agent session (097ea4c0 committed 9b05597 and wrote the 03:28 entry);
+  the 03:33 round's session is unrecorded (history agent fa055eec holds
+  0 context items), so its label stands as the round's own claim and
+  labels are NOT required monotonic — the battery pins chain + proximity
+  instead. The entry-count pin (70) must be bumped by each round when it
+  appends its addendum entry, same discipline as the session-inventory
+  snapshot counts. Battery wired into the regression runner as section 41;
+  runner section 39 ok-description updated (36 checkers, sections 1..41).
+- Full regression sweep re-run
+  (`work/regression-2026-12-04/run-all.sh`): 53/53 passed (was 52/52; +1
+  new runbook-chain section); Sentora wart re-verified fixed (0 bare
+  "Sentora", 9× "Sentora Curator", rank 1 $900,135,861). Runner battery
+  standalone after the sweep: 17/17.
+- Session inventory: closed the 09:53 pending row (run `f6aef548`,
+  succeeded, history id `5cb83057-af6f-4e0f-81ec-ae65653c2368`, verified as
+  the working session: 188 context items vs the worker wrapper's 3);
+  recorded cancelled 09:58 (`6964084b`), 10:03 (`b5af9051`) and 10:08
+  (`d9504574`) runs with no session; a 10:13 row is appended as pending
+  (this run, `c9cc1d26-e5e1-4a56-84e3-3a408bd1484c`, still running, history
+  id null at write time). Snapshot regenerated: 107 runs, 74 succeeded /
+  31 cancelled / 1 failed / 1 running, 01:23..10:13; the session-inventory
+  battery's pinned counts updated to match (23/23, negative 5/5).
+  Through-claim now 10:13.
+- No code change to the submitted repo (one new battery in `work/`).
+  Build-log commit only. This log commit is pushed with the round (same
+  pattern as 01:28–09:53); the runbook addendum is updated to the new
+  remote SHA after verification.
