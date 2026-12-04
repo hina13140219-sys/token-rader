@@ -4544,3 +4544,49 @@ session, exactly as the runbook already prescribes.
   Build-log commit only. This log commit is pushed with the round (same
   pattern as 01:28–11:48); the runbook addendum is updated to the new
   remote SHA after verification.
+- **5-min polish round, 2026-12-04 12:43 +08.** Item: a push-route
+  health battery no earlier round had run — every round pushes and cites
+  "push clean on the first attempt", but the route has already broken
+  twice (01:28 and 09:53, both `Host key verification failed` after a
+  runtime restart wiped a known_hosts file), and a third break on Dec 7
+  or Dec 13 would strand the submission commit locally. New battery
+  `work/push-route-2026-12-04/check-push-route.mjs` — 18/18 passed at
+  first green run (negative control 3/3 cases caught: swapped ed25519
+  fingerprint, missing [ssh.github.com]:443 ed25519 entry, remote URL
+  swapped): both known_hosts files (`/home/hatch/.ssh/known_hosts` and
+  `/root/.ssh/known_hosts`) hold all 6 host|type entries with
+  fingerprints equal to GitHub's published values (ed25519
+  `+DiY3wvvV…`, ECDSA `p2QAMXNI…`, RSA `uNiVztks…`), the tunnel script
+  passes `node --check` and proxies via https_proxy CONNECT with auth,
+  the deploy key exists at mode 0600 with its public key, origin is the
+  `ssh://git@ssh.github.com:443/hina13140219-sys/token-rader.git` URL,
+  the runbook records the tunnel route, and — live, read-only —
+  `ssh -T` authenticates as `hina13140219-sys` and `git ls-remote`
+  returns the local HEAD. No push is attempted by the battery:
+  ls-remote is the read-only half of the same route, and the actual push
+  stays the round's own step. Battery wired into the regression runner
+  as section 46; runner section 39 ok-description updated (41 checkers,
+  sections 1..46), section 40 ok-description updated (snapshot 137
+  runs, 79/56/1/1), section 41 ok-description updated (76 addendum
+  entries).
+- Full regression sweep re-run
+  (`work/regression-2026-12-04/run-all.sh`): 58/58 passed (was 57/57; +1
+  new push-route section); Sentora wart re-verified fixed from a fresh
+  sealed run (0 bare "Sentora", 9× "Sentora Curator", rank 1
+  $900,135,861, board 198 rows, watchlist 40/40, 7 farm steps per row).
+  Runner battery standalone after the sweep: 17/17.
+- Session inventory: closed the 12:13 pending row (run `d2cf7758`,
+  succeeded, history id `d6d305e0-56a9-4782-916e-df5925cae313`, verified as
+  the working session: 207 context items vs the worker wrapper's 3);
+  recorded cancelled 12:18 (`f09b2a97`), 12:23 (`3c5abac7`), 12:28
+  (`e5486474`), 12:33 (`f0a55329`) and 12:38 (`fe698425`) runs with no
+  session; a 12:43 row is appended as pending (this run,
+  `9260bf0c-b256-4928-bbf2-75ccdd23a34e`, still running, history id null
+  at write time). Snapshot regenerated: 137 runs, 79 succeeded / 56
+  cancelled / 1 failed / 1 running, 01:23..12:43; the session-inventory
+  battery's pinned counts updated to match (23/23, negative 5/5).
+  Through-claim now 12:43.
+- No code change to the submitted repo (one new battery in `work/`).
+  Build-log commit only. This log commit is pushed with the round (same
+  pattern as 01:28–12:13); the runbook addendum is updated to the new
+  remote SHA after verification.
