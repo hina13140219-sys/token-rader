@@ -5727,3 +5727,82 @@ session, exactly as the runbook already prescribes.
   attempt after the known_hosts repair above. No code change. This
   round's commit landed ~30 min after its 19:58 slot, inside the
   ±60 min proximity bound.
+
+## 2026-12-04 20:28 (+08) — 5-min polish round: committed-tree inventory battery, no repo code change
+
+- **Round start, verified:** remote main =
+  `75df98837a772c116644339922c0dceb29f5bc40` = local HEAD — in sync,
+  clean tree. No known_hosts repair needed this round; `ls-remote`
+  answered on the first attempt.
+- **This round's item: a committed-tree inventory battery no earlier
+  round had run.** The intake inventory (§49) maps every applies=true
+  intake check to a verifier, the secrets scanners (§17, §28) look for
+  leaked material, and the 01:53 round ran a one-off `git ls-tree -r
+  HEAD` inventory — but nothing asserted, on every sweep, that the
+  submission commit holds exactly the 14 expected files and nothing
+  else. A stray file committed by accident (a work artifact, a
+  generated output, a placeholder screenshot) would sail through all
+  61 sections until the Dec 7 submission refused it. New battery
+  `work/committed-tree-2026-12-04/check-committed-tree.mjs` — 22/22
+  passed at first green run after one checker fix (negative control
+  5/5 cases caught: a stray file committed, a pinned file's content
+  changed, a pinned file deleted, a forbidden generated output
+  committed, BUILD_LOG.md truncated; the checker bug was the `ls-tree
+  -l` size column being space-padded — the parse regex allowed only
+  one space). What the battery pins: exactly the 14 expected files,
+  all modes 100644, the blob hash of each of the 13 stable files (at
+  HEAD `75df988`; BUILD_LOG.md carries a 300,000 B size floor instead
+  of a hash, since it grows every round), no forbidden names (no
+  .env / node_modules / work/ / output/ / kit/ / tarball / log /
+  generated board.json, data.js, dossier.json), a clean worktree, no
+  untracked files, HEAD a 40-char hex SHA. Any later legitimate change
+  to a pinned file must move its pin here in the same round — the
+  intended tripwire, the same rule §59 applies to the dashboard.
+  Battery wired into the regression runner as section 62; runner
+  section 39 ok-description updated (57 checkers, sections 1..62),
+  section 40 ok-description updated (snapshot 230 runs, 95/133/1/1),
+  section 41 ok-description deliberately left at 91 entries for the
+  sweep (14:43 ordering lesson) and updated after the addendum.
+- **Real drift, fixed in checkers (not the repo):** the
+  session-inventory battery's counts condition still said 94/128 while
+  its check name had moved to 95/133 — the same stale-count class the
+  14:43 round fixed elsewhere; it failed on its first run this round
+  (22/23) and re-verified green after the fix (23/23 + negative 5/5).
+  The dec7, dec13 and p4 batteries' "this slot" pins moved 19:58→20:28
+  with the same count move (94/128 → 95/133/1/1); each re-verified
+  standalone green with its negative (dec7 27/27 + 5/5, dec13 32/32 +
+  5/5, p4 33/33 + 5/5).
+- **Negative-control infrastructure, fixed in two more batteries:**
+  this round's own negative runs left three stale directories in /tmp
+  (`check-session-inventory-neg-*` ×2, `dec13-neg-*` ×1) — the
+  session-inventory and dec13 negatives still called `process.exit()`
+  inside their `try`, skipping the `finally` cleanup, the same leak
+  the 19:58 round fixed in dec7 and p4 but not here. Both now exit
+  after their try/finally (the same shape as the new committed-tree
+  negative); both negatives re-verified 5/5 with zero leftover
+  directories in /tmp afterwards. /tmp is 512M free again.
+- Session inventory: closed the 19:58 pending row (run `89b526a7`,
+  succeeded, history id `e833fee9-a2de-433b-9c31-d8199b096ef3`,
+  verified as the working session: 237 context items vs the worker
+  wrapper's 3); recorded cancelled 20:03 (`d1d85e82`), 20:08
+  (`096c597b`), 20:13 (`f09f29fb`), 20:18 (`823ab777`) and 20:23
+  (`bdb73ecb`) runs with no session; a 20:28 row is appended as
+  pending (this run, `1158157e-d8ac-4dc0-b54f-853c8263932b`, still
+  running, history id null at write time). Snapshot regenerated: 230
+  runs, 95 succeeded / 133 cancelled / 1 failed / 1 running,
+  01:23..20:28 (the 20:33 slot is queued at write time and is left to
+  the round that owns it); the session-inventory battery's pinned
+  counts updated to match (23/23, negative 5/5). Through-claim now
+  20:28.
+- Full regression sweep re-run
+  (`work/regression-2026-12-04/run-all.sh`): 74/74 passed on the first
+  full sweep (+1 new committed-tree section; 0 lines starting with
+  FAIL in the sweep log); Sentora wart re-verified fixed from a fresh
+  sealed run (`diff -r` clean, board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376` == reference, 0 bare "Sentora",
+  9× "Sentora Curator", 0× "venue", rank 1 "Sentora Curator", 198
+  rows). Runner battery standalone after the sweep: 17/17. Chain
+  battery standalone after the sweep: 372/372 (91 entries,
+  pre-addendum). Push clean on the first attempt. No code change.
+  This round's commit landed ~25 min after its 20:28 slot, inside the
+  ±60 min proximity bound.
