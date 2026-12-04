@@ -5161,3 +5161,78 @@ session, exactly as the runbook already prescribes.
 - No code change to the submitted repo. Build-log commit only; pushed
   per the runbook pattern. The runbook addendum is updated to the new
   remote SHA after verification.
+
+## 2026-12-04 17:13 (+08) — 5-min polish round: screenshot-naming battery, no repo code change
+
+- **Round start, verified:** remote main =
+  `dd15b6de7be7bbe7f25175ae59bc0a3cdb5ffdea` = local HEAD — in sync,
+  clean tree (`git ls-remote` over the documented tunnel route).
+- **This round's item: a screenshot-naming battery no earlier round had
+  run.** The radar-3 session retired `3-filtered.png` for `3-model.png`
+  on 2026-11-29 (BUILD_LOG: "3-filtered.png retired; 3-model.png (the
+  model view) takes its place"), and the README, the deliverables diff
+  and the pixel-content battery all name the model trio — but the
+  normative re-capture spec, runbook Phase B.2, still said
+  `3-filtered.png` (a visibly narrowing filter), and P3-EXECUTION.md
+  step 3 still says it too. That is a live risk, not a typo: a Dec 13
+  re-capture following Phase B.2 literally would shoot the wrong view,
+  inconsistent with the committed `3-model.png`, the deliverables diff
+  and the dossier. New battery
+  `work/screenshot-naming-2026-12-04/check-screenshot-naming.mjs` —
+  21/21 passed at first green run after two checker fixes (negative
+  control 5/5 cases caught: runbook Phase B.2 reverted to 3-filtered,
+  P3 amendment note removed, README third shot renamed to 3-filtered,
+  committed trio with 3-model renamed to 3-filtered, requirements
+  prerequisites reworded to "a model view"; the checker bugs were a
+  `BUILD_LOG` decision-record regex that did not span the line wrap —
+  `(the model\n view)` — and a negative tamper that replaced only one
+  of the two 3-model mentions in Phase B.2, so the "names 3-model"
+  check still passed on the intro line): committed
+  `build/screenshots/` exactly 1-board/2-detail/3-model.png with no
+  `3-filtered.png` anywhere under `build/`; README Screenshots section
+  names the trio with the model-view third shot and no 3-filtered
+  anywhere; runbook Phase B.2 names `3-model.png` with the model-view
+  description (formula, constants, calibration table, measured
+  robustness) and cites the P3 sheet amendment; P3-EXECUTION.md carries
+  the dated 2026-12-04 amendment note naming `3-model.png`, retiring
+  `3-filtered.png` and pointing at runbook Phase B.2, with its
+  2026-11-28 body preserved as history; deliverables diff and the
+  pixel-content battery's NAMES list agree; `requirements.json`
+  prerequisites still say "a filtered view" — the competition's own
+  wording, pinned as the known origin of the stale name, with the
+  shape-only scorer rule recorded in the P3 sheet; BUILD_LOG holds the
+  radar-3 decision record; the live output still carries the old trio
+  (3-filtered.png) as a deliberate not-yet-refreshed state.
+  **Real findings, fixed this round:** runbook Phase B.2 now names
+  `3-model.png` (with the model-view description and the "as amended"
+  citation) instead of `3-filtered.png`; P3-EXECUTION.md carries the
+  amendment note at its top (body untouched as history).
+- **Regression sweep:** 68/68 passed on the first full sweep (+1 new
+  screenshot-naming section; the single FAIL match in the sweep log is
+  the quoted "FAIL thinking_priced" inside the section-52 PASS
+  description — the known pre-bundle kit state, not a sweep failure).
+  Section 41 passes pre-addendum as in prior rounds (latest entry
+  still == HEAD); the chain battery is re-run after the addendum, as in
+  prior rounds. Runner battery standalone after the sweep: 17/17.
+  Sentora wart re-verified fixed from a fresh sealed run (0 bare
+  "Sentora", 9× "Sentora Curator", 0× "venue").
+- Battery wired into the regression runner as section 56; runner section
+  39 ok-description updated (51 checkers, sections 1..56), section 40
+  ok-description updated (snapshot 191 runs, 89/100/1/1); section 41
+  ok-description deliberately left at 85 entries for the sweep (14:43
+  ordering lesson) and updated after the addendum.
+- Session inventory: closed the 16:48 pending row (run `fe2a8faa`,
+  succeeded, history id `e804dd8f-31e0-4284-9694-91ed770b373d`,
+  verified as the working session: 192 context items vs the worker
+  wrapper's 3); recorded cancelled 16:53 (`87083a2a`), 16:58
+  (`fe12899d`), 17:03 (`58ed7468`) and 17:08 (`f166bf34`) runs with no
+  session; a 17:13 row is appended as pending (this run,
+  `1f338a74-4e19-4d6f-9fee-000b37ec5598`, still running, history id null
+  at write time). Snapshot regenerated: 191 runs, 89 succeeded / 100
+  cancelled / 1 failed / 1 running, 01:23..17:13 (the 17:18 slot is
+  queued at write time and is left to the round that owns it); the
+  session-inventory battery's pinned counts updated to match (23/23,
+  negative 5/5). Through-claim now 17:13.
+- No code change to the submitted repo. Build-log commit only; pushed
+  per the runbook pattern. The runbook addendum is updated to the new
+  remote SHA after verification.
