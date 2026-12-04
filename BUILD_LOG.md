@@ -4227,3 +4227,48 @@ session, exactly as the runbook already prescribes.
   Build-log commit only. This log commit is pushed with the round (same
   pattern as 01:28–09:23); the runbook addendum is updated to the new
   remote SHA after verification.
+- **5-min polish round, 2026-12-04 09:53 +08.** Item: a session-inventory
+  battery generalisation no earlier round had needed — the 09:38 battery
+  could only pass at 09:38: it hardcoded 100 runs, 73/26/1 counts and a
+  succeeded-only history-id shape, and the store has since grown a first
+  `failed` run (09:38: its history agent did the full work — 144 context
+  items, 33 exec / 17 edit / 2 write, battery + inventory fixes, build-log
+  commit `0c4f6eb` pushed, remote main verified by `git ls-remote` this
+  round — while the store recorded the run failed with a result summary
+  claiming the repo was unreadable at `~/workspace/makefun/token-radar/`,
+  the same top-dir trap as this round's first `git` call; the repo lives
+  in `build/`, and the summary contradicts the session's own tool calls
+  and the pushed commit, mechanism not determinable from the store):
+  `work/session-inventory-2026-12-04/check-session-inventory.mjs` — 23/23
+  passed (negative control 5/5 cases caught, including the new
+  failed-to-succeeded flip). Snapshot sanity now derives the run count
+  from the cadence instead of hardcoding 100; counts are 73 succeeded /
+  28 cancelled / 1 failed / 1 running over 103 runs 01:23..09:53; the
+  history-id shape covers succeeded AND failed; a failed row must carry
+  its history id and say failed (status word right after the row's opening
+  paren — the first version used a bare /failed/i and false-positived on
+  05:43's "1 failed", 07:03's section-33 failure and this round's own
+  "first failed run" prose); the closed-row-claim regex accepts
+  ", failed,". Snapshot regenerated from the store as before; it covers
+  slots through the currently running slot only, so the queued 09:58 run
+  (`6964084b`) is left to the round that owns it. Runner section 40
+  ok-description updated to the new counts. Note: the first full sweep
+  attempt this round was killed mid-section-36 by a runtime restart (log
+  showed 49 PASS / 0 FAIL through section 35, no summary); the sweep was
+  re-run in full and the result below is from the clean re-run.
+- Full regression sweep re-run
+  (`work/regression-2026-12-04/run-all.sh`): 52/52 passed (unchanged
+  section count); Sentora wart re-verified fixed (0 bare "Sentora", 9×
+  "Sentora Curator", rank 1 $900,135,861). Runner battery standalone
+  after the sweep: 17/17.
+- Session inventory: closed the 09:38 pending row (run `85493a2b`,
+  failed, history id `ad953792-9191-4708-8a5f-c983b2a15e15`, verified as
+  the working session: 144 context items vs the worker wrapper's 9);
+  recorded cancelled 09:43 (`6ae3b329`) and 09:48 (`28bedc71`) runs with
+  no session; a 09:53 row is appended as pending (this run,
+  `f6aef548-4cc3-4910-80da-2cbcfd164a99`, still running, history id null at
+  write time). Through-claim now 09:53.
+- No code change to the submitted repo (battery generalisation in `work/`).
+  Build-log commit only. This log commit is pushed with the round (same
+  pattern as 01:28–09:38); the runbook addendum is updated to the new
+  remote SHA after verification.
