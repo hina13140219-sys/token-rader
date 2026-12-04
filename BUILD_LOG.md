@@ -1,5 +1,81 @@
 # Build log — token-radar-01
 
+## 2026-12-04 07:58 (+08) — 5-min polish round: competition-metadata claims battery, no repo code change
+
+- **Round start, verified:** remote main =
+  `e5e0f510d2371ccf917a8b7707cced2d659ebc49` = local HEAD — in sync,
+  clean tree (`git ls-remote` over the documented tunnel route).
+- **This round's item: a competition-metadata claims battery no
+  earlier round had run.** Every battery so far held the repo's own
+  artefacts against each other or the sealed snapshot; the competition
+  facts the runbook states — pool, prize bands, deadlines, submission
+  quotas, the README/About templates, the entry-message shape, the
+  Node runtime — were never held against requirements.json, the one
+  authoritative source for them. New battery
+  `work/competition-meta-2026-12-04/check-competition-meta.mjs` —
+  81/81 passed on the reference tree (three checker bugs fixed during
+  the run, not repo defects: the max_total threshold lives on the
+  `quota` check, not `competition_open`; opens_at lives on
+  `repo_created_after_open`; the entry-signature "submit within 10
+  minutes" wording is in the check's fix field, not its description):
+  quota 5/day, competition total 10 entries, 50 submissions/day, 100
+  GitHub checks/hour, refused attempts count, UTC-day window; payout
+  $1,325 total with $1,000 / $50 / $25 bands summing exactly, USDC
+  mint, 6 decimals, no entry fee; entries close 2026-12-14T10:00:00Z
+  (= 18:00 +08), final window 10:10Z, results due 2026-12-28T22:10:00Z,
+  escrow deadlines consistent, Dec 7 and Dec 13 plan dates inside the
+  open window, competition status open; About template (summary max
+  254, homepage, four topics, $1,325 in USDC); README opens with the
+  template title + three badge lines owner/repo filled, no unfilled
+  placeholders, run command present, footer with referral code
+  mmm-mmm; entry message `make.fun entry v1` with all seven submit
+  fields, signature issued within the last 10 minutes and submitted
+  within 10 minutes of signing; entrypoint main.ts, Node 22.18+
+  prerequisite (this machine v24.22.1), MIT LICENSE,
+  `.makefun/owner.json` the public wallet. The battery pins the
+  distinction that could mislead a future reader: requirements.json
+  names two entry totals — `quota.max_entries_per_account` 40 (the
+  platform-wide hard limit) and the quota check's `max_total` 10 (this
+  competition's own total) — the runbook's "10 entries total" is the
+  second one. Folded into the same battery: a TODO/FIXME/XXX/TBD/lorem
+  scan (zero outside BUILD_LOG.md audit prose, 3 lines) and a PNG
+  text-chunk scan of the three screenshots (no tEXt/iTXt/zTXt/eXIf
+  chunks, no machine path or username in the bytes). Negative control
+  (max_total tampered 10 → 11) fails exactly that check, exit 1. No
+  repo defect found. The battery is wired into the regression runner
+  as section 33. The `## Running it` heading was not renamed — a prior
+  round already closed that question (the heading is not part of the
+  `repo_readme` check); the battery asserts either heading form.
+- **Repo About re-checked live via the GitHub API** (the earlier
+  rate-limit window had reset): still `description: null`,
+  `homepage: null`, `topics: []` — the one remaining user-only blocker
+  before the Dec 7 first submission; repo public, created
+  2026-11-28T18:35:03Z.
+- **Full regression sweep re-run**
+  (`work/regression-2026-12-04/run-all.sh`): 45/45 passed (was 44/44;
+  +1 new competition-metadata section) — sealed determinism
+  byte-identical to `work/out-new-a` (board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`).
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora", 9× "Sentora Curator", rank 1
+  $900,135,861.
+- **Session inventory:** closed the 07:48 pending row (run
+  `a3bcc15c-f3ed-4645-953c-2234d175ffaa`, succeeded, history id
+  `27e2e409-fed5-4fe1-b921-dce0c6d41141`, verified as the working
+  session: 113 context items vs the worker wrapper's 3); a 07:58 row
+  is appended as pending (this run,
+  `f25eebb2-3939-4ea9-8c16-e3e3e2a51d13`, still running, history id
+  null at write time), plus a queued 08:03 twin run
+  (`c3d742ee-79f9-40b0-9fcb-a7687bcf23cf`, no worker agent yet) to be
+  recorded by the next round.
+- **Remaining blockers unchanged:** repo About (user-only step), Dec 7
+  first submission (main flow, not this cron), kit-refresh flag (63
+  vs 96) for the Dec 7 bundle; the 07:58 run's history agent id still
+  needs recording before the Dec 7 bundle (re-derive from the session
+  store at bundle time). This log commit is pushed with the round
+  (same pattern as 01:28–07:48); the runbook addendum is updated to
+  the new remote SHA after verification.
+
 ## 2026-12-04 07:48 (+08) — 5-min polish round: sensitivity-sweep reproducibility battery, no repo code change
 
 - **Round start, verified:** remote main =
