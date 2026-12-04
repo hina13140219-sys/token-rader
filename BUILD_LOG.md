@@ -5806,3 +5806,74 @@ session, exactly as the runbook already prescribes.
   pre-addendum). Push clean on the first attempt. No code change.
   This round's commit landed ~25 min after its 20:28 slot, inside the
   ±60 min proximity bound.
+
+## 2026-12-04 21:53 (+08) — 5-min polish round: neg-leak audit validation + timeout-status inventory handling, no repo code change
+
+- The 20:53 round timed out before its commit/push/runbook entry
+  (`scheduler.job_runs` run `fce01cb0`, status `timeout`,
+  `worker_execution_timed_out` true, history agent
+  `b9369c00-a62e-43ef-b9d4-5d59db1f170b` with 326 context items vs the
+  worker wrapper's 3). Its work survived in `work/`: the neg-leak audit
+  battery (`work/neg-leak-audit-2026-12-04/check-neg-leak-audit.mjs`,
+  wired as regression section 63), the exit-after-finally fix in five
+  more checkers (push-route, runner, runbook-chain, phase-a-state,
+  bundle-params), and the snapshot regen to 235 runs. This round
+  completes and validates that orphaned work. Its own sweep had died
+  mid-section-36 at 21:48–21:49 +08 when the timeout killed the worker.
+- **Push-route repair, before this round's own push:** the neg-leak
+  battery first ran 67/69 — the push-route live probe failed because
+  `/root/.ssh/known_hosts` was missing again (seventh break: 01:28,
+  09:53, 13:08, 15:18, 17:33, 19:58, now; a runtime restart wiped it).
+  GitHub's keys were re-fetched over TLS from
+  `https://api.github.com/meta` and all 3 fingerprints verified against
+  GitHub's published values before the route was used again; the file
+  was restored from the surviving `/home/hatch/.ssh/known_hosts` copy
+  (all 6 host|type entries). Push-route then re-verified 18/18 with
+  negative 3/3, and the neg-leak battery re-verified 69/69 with
+  negative 10/10.
+- **New run status, handled in the inventory machinery:** `timeout` is
+  a status the session-inventory battery had never seen — its snapshot
+  sanity checks knew only succeeded/cancelled/failed/running/queued,
+  and a timeout run carries a history UUID like a succeeded one. The
+  battery now treats `timeout` alongside succeeded/failed (counts pin,
+  shape rule, second-table representation, timeout-marked check both
+  ways, closed-row claim regex) with a sixth negative case
+  (timeout flipped to succeeded). It re-verified 24/24 with negative
+  6/6 (was 23/23 + 5/5). Snapshot regenerated: 247 runs, 96 succeeded
+  / 148 cancelled / 1 failed / 1 timeout / 1 running, 01:23..21:53
+  (the 21:58 slot is queued at write time and is left to the round
+  that owns it); the dec7, dec13 and p4 batteries' "this slot" pins
+  moved 20:53→21:53 with the same count move (96/137/1/1 →
+  96/148/1/1/1); each re-verified standalone green with its negative
+  (dec7 27/27 + 5/5, dec13 32/32 + 5/5, p4 33/33 + 5/5). One checker
+  bug fixed during the run, not a repo defect: a sed replacement in
+  the three readiness batteries mangled the counts condition (an
+  unescaped `&` in the sed replacement re-emitted the matched text);
+  fixed by direct edit and re-verified.
+- Session inventory: closed the 20:53 pending row (run `fce01cb0`,
+  timeout, history id `b9369c00-a62e-43ef-b9d4-5d59db1f170b`, verified as
+  the working session: 326 context items vs the worker wrapper's 3);
+  recorded cancelled 20:58 (`eaff94d5`), 21:03 (`22d9ab67`), 21:08
+  (`92530ac4`), 21:13 (`b210da00`), 21:18 (`c4d1f430`), 21:23
+  (`cde4d986`), 21:28 (`f549c5a9`), 21:33 (`3d23911f`), 21:38
+  (`920a7538`), 21:43 (`456236b4`) and 21:48 (`69a2fbbc`) runs with no
+  session; a 21:53 row is appended as pending (this run,
+  `33719e8e-150f-4e6e-971a-02589367d626`, still running, history id null
+  at write time). Snapshot regenerated: 247 runs, 96 succeeded / 148
+  cancelled / 1 failed / 1 timeout / 1 running, 01:23..21:53 (the
+  21:58 slot is queued at write time and is left to the round that
+  owns it); the session-inventory battery's pinned counts updated to
+  match (24/24, negative 6/6). Through-claim now 21:53.
+- Full regression sweep re-run
+  (`work/regression-2026-12-04/run-all.sh`): 75/75 passed on the first
+  full sweep (+1 new neg-leak-audit section; 0 lines starting with
+  FAIL in the sweep log); Sentora wart re-verified fixed from two fresh
+  sealed runs (`diff -r` clean, board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376` == reference, 0 bare "Sentora",
+  9× "Sentora Curator", 0× "venue", rank 1 "Sentora Curator", 198
+  rows). Runner battery standalone after the sweep: 17/17. Chain
+  battery standalone after the runbook entry: 377/377 (93 entries,
+  pre-addendum count updated after the entry). Push clean on the first
+  attempt after the known_hosts repair above. No code change.
+  This round's commit landed ~41 min after its 21:53 slot, inside the
+  ±60 min proximity bound.
