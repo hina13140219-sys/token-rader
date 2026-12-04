@@ -5878,3 +5878,65 @@ session, exactly as the runbook already prescribes.
   This round's first commit landed ~41 min after its 21:53 slot; the
   follow-up landed ~44 min after the slot, inside the ±60 min
   proximity bound.
+
+## 2026-12-04 22:38 (+08) — 5-min polish round: environment-hygiene disk-space guard battery, no repo code change
+
+- **New battery, the gap this round:** no earlier round had pinned the
+  live disk state the sweep itself runs on — yet the sweep died twice on
+  it this day (the 18:53 round's first negative run died with ENOSPC on a
+  stale 307M dec7-neg directory in /tmp, and the 19:58 round's first full
+  sweep failed section 57 the same way, a stale 363M dec7-neg directory
+  leaving only 127M free). The 20:53 round's neg-leak audit battery
+  (§63) fixed the leak at its source (the ordering invariant now holds
+  in every checker, and §63 asserts no *-neg-* leftovers survive), but
+  nothing asserted that /tmp has enough free space for the sweep's
+  biggest single consumer before the sweep starts.
+  `work/env-hygiene-2026-12-04/check-env-hygiene.mjs` — 5/5 passed at
+  first green run, negative 5/5: /tmp free >= 200 MiB (measured 512 MiB
+  free at write time), /tmp total pinned at 524288 KiB (the 512 MiB tmpfs
+  — the floor's calibration anchor, so a resized tmpfs fails first
+  instead of silently passing a meaningless floor), workspace home free
+  >= 1024 MiB (139 GiB free), and the floor exceeds the largest single
+  /tmp consumer re-measured live — the redact probe's extraction of the
+  dry-run bundle (192 files, 147,495,709 B ≈ 141 MiB). Stale *-neg-*
+  directories are deliberately NOT re-pinned here (§63 owns that check).
+  Battery wired into the regression runner as section 64; runner section
+  39 ok-description updated (59 checkers, sections 1..64).
+- **First full sweep went 75/76** — the single failure was section 63
+  (neg-leak audit), a stale-count tripwire of exactly the class that
+  battery was built to catch, not a repo defect: the new checker moved
+  its pins from 45 checkers / 33 mkdtemp occurrences to 46 / 34 (the new
+  checker follows the exit-after-finally rule from birth, so the
+  structural scan passed otherwise). The pin move also moved the
+  battery's own total: the per-file scan emits one check per checker
+  file, so 69/69 became 70/70 (verified standalone: 70 passed, 0
+  failed, negative 10/10). Fixed in the checker pins and the section-63
+  ok line; the second full sweep went **76/76 passed, 0 lines starting
+  with FAIL**.
+- Sentora wart re-verified fixed from the fresh sealed runs in the sweep
+  (section 12: 9× "Sentora Curator", 0 bare "Sentora", 0× "venue";
+  section 11 gate: two fresh runs `diff -r` clean, board 198 rows /
+  562,862 B / md5 == reference, watchlist 40/40, 7 farm steps/row, step
+  text 188–565 chars, dashboard 34,851 B zero http(s)://, dossier
+  291,540 B). Runner battery standalone after the sweep: 17/17. Chain
+  battery standalone after the runbook entry: verified separately below
+  (the 21:53 round's lesson: never predict the 4N+8 total in the first
+  commit — verify it live and correct in the follow-up if needed). Push
+  clean on the first attempt (no known_hosts repair needed this round).
+  No code change. This round's first commit landed ~47 min after its
+  22:38 slot, inside the ±60 min proximity bound.
+- Session inventory: closed the 21:53 pending row (run `33719e8e`,
+  succeeded, history id `fae7b4f9-3269-4283-8a80-f4124e096bf0`, verified
+  as the working session: 240 context items vs the worker wrapper's 3);
+  recorded cancelled 21:58 (`a04724c9`), 22:03 (`006fce4e`), 22:08
+  (`31d2dfb0`), 22:13 (`d43ab73d`), 22:18 (`dd44f029`), 22:23
+  (`c9de0b7b`), 22:28 (`26484525`) and 22:33 (`a2a3c532`) runs with no
+  session; a 22:38 row is appended as pending (this run,
+  `2cdc96c3-f887-47ca-94ae-75962c00d6f5`, still running, history id null
+  at write time). Snapshot regenerated: 256 runs, 97 succeeded / 156
+  cancelled / 1 failed / 1 timeout / 1 running, 01:23..22:38 (the 22:43
+  slot is queued at write time and is left to the round that owns it);
+  the session-inventory battery's pinned counts updated to match (24/24,
+  negative 6/6); the dec7, dec13 and p4 batteries' "this slot" pins
+  moved 21:53→22:38 with the same count move (dec7 27/27 + 5/5, dec13
+  32/32 + 5/5, p4 33/33 + 5/5). Through-claim now 22:38.
