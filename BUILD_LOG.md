@@ -6029,3 +6029,91 @@ session, exactly as the runbook already prescribes.
   32/32 + 5/5, p4 33/33 + 5/5); the neg-leak audit battery's pins moved
   46 checkers / 34 mkdtemp occurrences → 47 / 35 (71/71, negative
   10/10). Through-claim now 23:33.
+
+## 2026-12-05 01:33 (+08) — 5-min polish round: completing the orphaned 00:33 round + second zero-row agent, no repo code change
+
+- **Round start, verified:** remote main =
+  `5255a0b788164c564c9055e4b4566205cd2dbfea` = local HEAD — in sync,
+  clean tree (`git ls-remote` over the documented tunnel route).
+- **This round's item: completing the orphaned 00:33 round.** The 00:33
+  round did real work — the usage-assembly rehearsal battery
+  (`work/usage-assembly-2026-12-04/check-usage-assembly.mjs`, 28/28),
+  the probe with the paged main-session fetch (200/200/100 = 500), the
+  runbook Phase C.1 paging note, the runner section-66 wiring and a
+  78/78 full sweep — then timed out before the build-log commit, the
+  runbook addendum entry and the session-inventory closure, leaving its
+  row pending and its work unrecorded. The store now shows that run
+  (`74465759-b6e1-47c1-b862-b15495307b40`) as `timeout`, history agent
+  `e34a128d-e66f-4c61-8936-b3b5b398d285` — verified as the working
+  session: 295 context items vs the worker wrapper's 3 — and, like the
+  20:53 timeout agent, it holds **0 usage rows** (its rows never flushed
+  when the worker timed out), so the runbook's "One listed agent holds 0
+  usage rows" claim was false from the moment the 00:33 run timed out.
+  **Real finding, fixed in the runbook (not in the repo):** runbook
+  Phase C.1 now names both zero-row timeout agents (`b9369c00` and
+  `e34a128d`, 295 context items), and the usage-assembly battery pins
+  both (32/32, negative 6/6 after a sixth case swapping the second
+  zero-row agent for one that holds a row): the small-agent list is now
+  113 (11 build subagents + 102 polish history agents) while the rows
+  stay 111 and the frozen 00:33 rehearsal file still totals 611 lines —
+  the probe keeps the 00:33 capture untouched and carries the 01:33
+  recheck separately, with the deduction recorded (the list grew by
+  exactly one agent, 0 rows verified live; every other agent is a closed
+  session whose rows cannot change). The session-inventory battery's
+  pinned counts moved to the regenerated snapshot (24/24, negative 7/7);
+  the dec7, dec13 and p4 batteries' "this slot" pins moved 00:33→01:33
+  with the same count move (dec7 27/27 + 5/5, dec13 32/32 + 5/5, p4
+  33/33 + 5/5). Runner section 66 ok-description updated (32/32,
+  102 polish ids, two zero-row agents, negative 6/6).
+- **Real drift, fixed in checkers (not the repo):** the counts
+  conditions in the session-inventory, dec7, dec13 and p4 batteries
+  still said 177 cancelled / 1 timeout in their numeric comparisons
+  while their check names had moved to 188 / 2 — the same stale-count
+  class the 14:43 round fixed elsewhere (my own sed moved the names but
+  not the conditions); each failed once standalone and re-verified green
+  after the fix. **Checker bug, fixed this round:** the
+  session-inventory battery's first-table check looked history ids up in
+  a `bySched` map keyed by HH:MM alone — Dec 5 01:23/01:28/01:33
+  duplicate Dec 4's first three slots, so the map returned the Dec 5
+  runs and the check failed on 01:23/01:28/01:33; the lookup is now
+  positional (runs[0..33], asserted by the cadence check above) — the
+  same midnight-wrap class the battery's `absMinutes` fix addressed for
+  cadence, but not for the map. The 00:33 inventory row also failed the
+  timeout-mark check (`(timeout` right after the opening paren) until
+  reworded to the 20:53 row's shape. **Runtime restart mid-round:** the
+  first full sweep was killed mid-section-44 by a runtime restart (log
+  showed 57 PASS / 0 FAIL through section 43, no summary); the restart
+  also wiped `/root/.ssh/known_hosts` (ninth break: 01:28, 09:53,
+  13:08, 15:18, 17:33, 19:58, 21:53, 23:33, now) — restored from the
+  surviving `/home/hatch/.ssh/known_hosts` copy after verifying all 6
+  fingerprints against the keys fetched over TLS from
+  `https://api.github.com/meta` (byte-identical). The first re-run went
+  76/78 — both failures the same cause (push-route 18/18 live probe, and
+  the neg-leak audit's live probe of the push-route negative), not repo
+  defects; both re-verified standalone green after the repair
+  (push-route 18/18, neg-leak 72/72) and the second full sweep went
+  **78/78 passed, 0 lines starting with FAIL**.
+- Sentora wart re-verified fixed from two fresh sealed runs this round
+  (`diff -r` clean, board 198 rows / 562,862 B / md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376` == reference, rank 1 "Sentora
+  Curator", 0 bare "Sentora", 9× "Sentora Curator", 0× "venue",
+  watchlist 40/40, 7 farm steps on rank 1). Runner battery standalone
+  after the sweep: 17/17. Chain battery standalone after the runbook
+  entry: 392/392 (96 entries). Runner battery standalone after the
+  section-41 description edit: 16/16 + 1 skip (agreement check skipped —
+  runner newer than the sweep log, exercised by the next round's sweep).
+  Push clean on the first attempt after the known_hosts repair above. No
+  code change.
+- Session inventory: closed the 00:33 pending row (run `74465759`,
+  timeout, history id `e34a128d-e66f-4c61-8936-b3b5b398d285`, verified as
+  the working session: 295 context items vs the worker wrapper's 3);
+  recorded cancelled 00:38 (`327c4e67`), 00:43 (`1686dc0b`), 00:48
+  (`b8cedd1a`), 00:53 (`fafe667f`), 00:58 (`c558d997`), 01:03
+  (`fca50bf2`), 01:08 (`bb328138`), 01:13 (`ffa4e784`), 01:18
+  (`47a42964`), 01:23 (`f024121c`) and 01:28 (`15fd2246`) runs with no
+  session; a 01:33 row is appended as pending (this run,
+  `ab03e2d9-d3c9-4d49-8292-6da23a31b630`, still running, history id null
+  at write time). Snapshot regenerated: 291 runs, 99 succeeded / 188
+  cancelled / 1 failed / 2 timeout / 1 running, 01:23..01:33 (the 01:38
+  slot is queued at write time and is left to the round that owns it).
+  Through-claim now 01:33.
