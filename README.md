@@ -71,11 +71,11 @@ asset — not pasted from a slogan template. Each plan works on the cheapest
 chain the protocol itself is live on, and a mainnet-only position is sized up
 to $500 so Ethereum gas stays a small share of the capital it serves.
 
-## Running it
+## Run it
 
 Requires Node 22. There is nothing to install and no network access is used.
 
-```
+```sh
 node main.ts [--input <snapshot.json|directory>] [--output <directory>]
 ```
 
