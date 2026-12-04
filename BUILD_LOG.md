@@ -1,5 +1,56 @@
 # Build log — token-radar-01
 
+## 2026-12-04 07:48 (+08) — 5-min polish round: sensitivity-sweep reproducibility battery, no repo code change
+
+- **Round start, verified:** remote main =
+  `079cdef27c35243569b80534c2c7a516405fdfe8` = local HEAD — in sync,
+  clean tree (`git ls-remote` over the documented tunnel route).
+- **This round's item: a sensitivity-sweep reproducibility battery no
+  earlier round had run.** `experiments/sensitivity-results.json` (the
+  85-board sweep behind the model's robustness claims — worst Spearman
+  0.9872, shipped minimax R 32 vs best 27) was generated once on
+  2026-11-29 and never re-run; a drift between `model-exp.ts` and the
+  shipped model, or a non-deterministic sweep, would have let its
+  numbers go stale unnoticed. New battery
+  `work/sensitivity-2026-12-04/check-sensitivity.mjs` — 20/20 passed
+  at first run (16.6 s for the sweep): the regenerated results file
+  is byte-identical to the committed one; every recorded number holds
+  (85 boards, worst watchlist max|drank| 32, worst Spearman 0.9872,
+  worst moved>25% share 0.187, shipped_R 32, best_R 27 at the k=6 /
+  winsor-high 10 / winsor-low 0.01 corner, top5 all R 27, all four
+  one-at-a-time variants keeping sentora-curator at rank 1); and the
+  sweep's premise checks out independently — the box-centre board
+  from `model-exp.ts` deep-equals the shipped reference board
+  (198/198 rows on slug/rank/implied/watchlist, rank 1 Sentora
+  Curator $900,135,861). No repo defect found. Negative control: a
+  copy with shipped_R tampered to 33 and worst Spearman to 0.5 fails
+  the recorded-number assertions. The battery is wired into the
+  regression runner as section 32. Runner fix (not a repo defect):
+  the section-32 edit initially dropped run-all.sh's closing summary
+  lines; restored, and the sweep was re-run for a clean log.
+- **Full regression sweep re-run**
+  (`work/regression-2026-12-04/run-all.sh`): 44/44 passed (was 43/43;
+  +1 new sensitivity-sweep section) — sealed determinism byte-identical
+  to `work/out-new-a` (board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376`).
+- **Sentora wart (priority a):** re-verified fixed from the fresh
+  board — 0 bare "Sentora", 9× "Sentora Curator", rank 1
+  $900,135,861.
+- **Session inventory:** closed the 07:43 pending row (run
+  `758ae4ff-54f2-4648-98c2-95fcb15d91af`, succeeded, history id
+  `29146aaf-fc42-4560-b8c3-9466d6c04f41`, verified as the working
+  session: 78 context items vs the worker wrapper's 3); a 07:48 row
+  is appended as pending (this run,
+  `a3bcc15c-f3ed-4645-953c-2234d175ffaa`, still running, history id
+  null at write time).
+- **Remaining blockers unchanged:** repo About (user-only step), Dec 7
+  first submission (main flow, not this cron), kit-refresh flag (63
+  vs 96) for the Dec 7 bundle; the 07:48 run's history agent id still
+  needs recording before the Dec 7 bundle (re-derive from the session
+  store at bundle time). This log commit is pushed with the round
+  (same pattern as 01:28–07:43); the runbook addendum is updated to
+  the new remote SHA after verification.
+
 ## 2026-12-04 07:43 (+08) — 5-min polish round: BUILD_LOG claims battery, no repo code change
 
 - **Round start, verified:** remote main =
