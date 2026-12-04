@@ -4435,3 +4435,53 @@ session, exactly as the runbook already prescribes.
   Build-log commit only. This log commit is pushed with the round (same
   pattern as 01:28–10:13); the runbook addendum is updated to the new
   remote SHA after verification.
+- **5-min polish round, 2026-12-04 11:48 +08.** Item: a kit
+  submit-refusal battery no earlier round had run — the kit's `submit`
+  command had never been invoked in any form, yet it is the Dec 7 /
+  Dec 13 submission's critical path, and the runbook's iron rule (never
+  submit from this cron) means the only safe way to exercise it is
+  through its local refusal gates. New battery
+  `work/submit-refusals-2026-12-04/check-submit-refusals.mjs` — 22/22
+  passed (negative control 3/3 cases caught: exit code flipped to 0,
+  message swapped, case dropped): 14 live invocations of the real CLI,
+  all with a dummy key, a scratch HOME (no stored credentials, no saved
+  recordings) and MAKEFUN_OFFLINE=1 except the title-online case — no
+  API key → exit 2 "an API key is required"; 201-char title → exit 1
+  (200-char cap); missing --repo-url / --commit → exit 2; malformed
+  --commit / bad slug / missing --bundle / --bundle + --transcript →
+  exit 1 with the exact local message; --source without a signer,
+  --source + --repo-url, --keypair + --signer-cmd → exit 2; the default
+  path (no --no-play-link-check) reaches the same local commit refusal,
+  so the play-link pre-check does not block or fetch for this
+  competition; the 201-char title with MAKEFUN_OFFLINE unset fails
+  identically, proving the title refusal precedes any network read even
+  when online. Structural pins read off the CLI source: titleOf6 is
+  called before closeBeforeSubmit in submit(), submissionForm before
+  postEntry in submitRepository(), and the close/quota preflights return
+  early on MAKEFUN_OFFLINE=1. Safety design: every case carries at
+  least one local-validation failure, so no invocation can reach
+  postEntry; a fully valid invocation is never run by this battery.
+  Battery wired into the regression runner as section 44; runner
+  section 39 ok-description updated (39 checkers, sections 1..44),
+  section 40 ok-description updated (snapshot 126 runs, 77/47/1/1).
+- Full regression sweep re-run
+  (`work/regression-2026-12-04/run-all.sh`): 56/56 passed (was 55/55; +1
+  new submit-refusals section); Sentora wart re-verified fixed (0 bare
+  "Sentora", 9× "Sentora Curator", rank 1 $900,135,861). Runner battery
+  standalone after the sweep: 17/17.
+- Session inventory: closed the 11:03 pending row (run `ab87a4c8`,
+  succeeded, history id `e39f39d3-b4e0-4406-a555-03734f300bc1`, verified as
+  the working session: 251 context items vs the worker wrapper's 3);
+  recorded cancelled 11:08 (`29364b9d`), 11:13 (`62a4dfa0`), 11:18
+  (`988f9a40`), 11:23 (`58f151fb`), 11:28 (`7f3f54bf`), 11:33
+  (`300240c4`), 11:38 (`9618b311`) and 11:43 (`0681ee2f`) runs with no
+  session; a 11:48 row is appended as pending (this run,
+  `a3701f9b-bd7f-484a-a7d0-e4281e31cfef`, still running, history id null
+  at write time). Snapshot regenerated: 126 runs, 77 succeeded / 47
+  cancelled / 1 failed / 1 running, 01:23..11:48; the session-inventory
+  battery's pinned counts updated to match (23/23, negative 5/5).
+  Through-claim now 11:48.
+- No code change to the submitted repo (one new battery in `work/`).
+  Build-log commit only. This log commit is pushed with the round (same
+  pattern as 01:28–11:03); the runbook addendum is updated to the new
+  remote SHA after verification.
