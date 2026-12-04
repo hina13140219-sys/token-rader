@@ -3984,3 +3984,52 @@ session, exactly as the runbook already prescribes.
 - No code change. Build-log commit only. This log commit is pushed with
   the round (same pattern as 01:28–08:13); the runbook addendum is updated
   to the new remote SHA after verification.
+
+- **5-min polish round, 2026-12-04 08:48 +08.** Item: a stability-detail
+  reproducibility battery no earlier round had run
+  (`experiments/stability-detail.mjs` — the 81-board box script behind
+  MODEL.md's "Robustness, measured" medians — was generated once on
+  2026-11-29 and never re-run; the sensitivity battery re-runs sweep.mjs
+  and pins the worsts, but the medians and top-5 worst rows lived only in
+  this script's stdout, which was never captured to a file): new battery
+  `work/stability-detail-2026-12-04/check-stability-detail.mjs` — 27/27
+  passed at first run (one checker bug fixed during the run, not a repo
+  defect: the experiments-inventory check counted this battery's own file
+  in its haystack, so the stability-detail row passed by self-reference;
+  the battery's own file is now excluded and the row passes genuinely via
+  the runner's section 36): the 81-board box re-runs twice byte-identical
+  (17 s a run), worst watchlist swing 32 on reti-pooling 76 -> 108 at the
+  least-shrunk corner (k=6, winsor floor 0.002), median Spearman 0.9955
+  (MODEL.md "median 0.996"), median watchlist mean move 1.75 (MODEL.md
+  "about 2 ranks"), top-5 worst rows all reti-pooling at 32; the
+  experiments/ inventory is now pinned (exactly the 8 known files, each
+  referenced by the sweep or a battery). Negative control (worst 33 +
+  median 0.5) fails the same assertions. No repo defect found. Battery
+  wired into the regression runner as section 36.
+- **Checker bug caught by the first full sweep (not a repo defect):** the
+  sweep came back 47 passed / 1 failed — section 33 (competition-meta),
+  the same self-referential scan class the 08:13 and 08:33 rounds fixed:
+  the 08:33 round's own log entry closes with a line quoting the bare
+  marker in backticks while describing the whitelist test itself. The
+  whitelist now also accepts the backticked `FIXME:` marker still fails
+  audit sentence; a bare marker still fails (verified directly against
+  the regex, 8 cases: 5 bare markers rejected, the closing line and all
+  13 log matches accepted). Section 33 re-ran standalone at 81/81 after
+  the fix.
+- Full regression sweep re-run (`work/regression-2026-12-04/run-all.sh`):
+  48/48 passed (was 47/47; +1 new stability-detail section); Sentora wart
+  re-verified fixed (0 bare "Sentora", 9× "Sentora Curator", rank 1
+  $900,135,861).
+- Session inventory: closed the 08:33 pending row (run
+  `65ff2408-1b0e-4631-8fc6-6cb9a19c6ac1`, succeeded, history id
+  `eee5f9c7-5c58-4ad4-b12f-9ea3b37a73c5`, verified as the working session:
+  120 context items vs the worker wrapper's 3); recorded three cancelled
+  runs with no session (08:38 `bdbe04e5`, 08:43 `2b03013c`, 08:53
+  `b621326a`) plus a queued 08:58 run (`6e989065`) to be recorded by the
+  next round; an 08:48 row is appended as pending (this run,
+  `f5d0bb7f-6a5e-41c3-9865-09ca650b9108`, still running, history id null
+  at write time).
+- No code change to the submitted repo (one checker-whitelist fix in
+  `work/`, one new battery in `work/`). Build-log commit only. This log
+  commit is pushed with the round (same pattern as 01:28–08:33); the
+  runbook addendum is updated to the new remote SHA after verification.
