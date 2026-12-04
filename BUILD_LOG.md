@@ -4590,3 +4590,55 @@ session, exactly as the runbook already prescribes.
   Build-log commit only. This log commit is pushed with the round (same
   pattern as 01:28–12:13); the runbook addendum is updated to the new
   remote SHA after verification.
+- **5-min polish round, 2026-12-04 13:08 +08.** Item: a submission-window
+  clock battery no earlier round had run — sections 33 and 35 pin the
+  deadline *values*, but nothing had asserted that *now* is still before
+  the close, and the task body's iron rule turns on exactly that. New
+  battery `work/deadline-clock-2026-12-04/check-deadline-clock.mjs` —
+  14/14 passed at first green run after two checker fixes (negative
+  control 4/4 cases caught: clock past the close, entries_close moved a
+  day, planted receipt file, plus a phase positive control):
+  entries_close agrees across requirements.json / competition.yaml /
+  runbook (2026-12-14T10:00:00Z), 10:00Z == 18:00 +08 computed not
+  string-compared, final window +10 min and 12 h to 22:10Z, results due
+  2026-12-28T22:10Z, competition status open, window OPEN with 10d 4h
+  remaining, phase pre-first-submission, no submission receipt (0 of 10
+  entries spent), dry-run bundle only. The two checker fixes, not repo
+  defects: the final-end arithmetic is 12 h from the 10:10 final-window
+  start, not from the 10:00 close; the receipt scan must skip `kit-read/`
+  (harness source tarball). Battery wired into the regression runner as
+  section 47; runner section 39 ok-description updated (42 checkers,
+  sections 1..47), section 40 ok-description updated (snapshot 142 runs,
+  80/60/1/1).
+- First full sweep caught three real failures in sections 17, 28 and 46
+  (56/59). Sections 17/28: the secrets scanners flagged
+  `git@ssh.github.com` in BUILD_LOG.md as an email address — a false
+  positive from the 12:43 entry quoting the push URL; both scanners now
+  exclude exactly that SSH-endpoint string (a real address on synthetic
+  input still fails, verified directly). Section 46: a runtime restart
+  had wiped `/root/.ssh/known_hosts` again (third break: 01:28, 09:53,
+  now) — GitHub's keys re-fetched over TLS from
+  `https://api.github.com/meta`, written to both known_hosts files,
+  fingerprints verified against GitHub's published values. All three
+  sections re-ran standalone green (10/10, 11/11, 18/18).
+- Full regression sweep re-run
+  (`work/regression-2026-12-04/run-all.sh`): 59/59 passed (was 58/58; +1
+  new deadline-clock section); Sentora wart re-verified fixed from a
+  fresh sealed run (0 bare "Sentora", 9× "Sentora Curator", board 198
+  rows, watchlist 40/40, 7 farm steps per row). Runner battery standalone
+  after the sweep: 17/17.
+- Session inventory: closed the 12:43 pending row (run `9260bf0c`,
+  succeeded, history id `ff8c3087-1941-4919-8b0f-17cc1a85f684`, verified as
+  the working session: 167 context items vs the worker wrapper's 3);
+  recorded cancelled 12:48 (`3a8cf055`), 12:53 (`8b16ba4d`), 12:58
+  (`79fa4283`) and 13:03 (`5966d92d`) runs with no session; a 13:08 row
+  is appended as pending (this run,
+  `dafd794a-4349-4ff6-98a0-4e7661d253c8`, still running, history id null
+  at write time). Snapshot regenerated: 142 runs, 80 succeeded / 60
+  cancelled / 1 failed / 1 running, 01:23..13:08; the session-inventory
+  battery's pinned counts updated to match (23/23, negative 5/5).
+  Through-claim now 13:08.
+- No code change to the submitted repo (one new battery in `work/`, two
+  checker whitelist fixes). Build-log commit only. This log commit is
+  pushed with the round (same pattern as 01:28–12:43); the runbook
+  addendum is updated to the new remote SHA after verification.
