@@ -3981,6 +3981,6 @@ session, exactly as the runbook already prescribes.
   08:28 `bb3333c2`); an 08:33 row is appended as pending (this run,
   `65ff2408-1b0e-4631-8fc6-6cb9a19c6ac1`, still running, history id null
   at write time).
-- No code change. Build-log commit only; pushed per the runbook pattern
-  (remote main `b0b8ab766454d1fc34a556f924a887d7af87d1b5`); the runbook
-  addendum is updated to the new remote SHA after verification.
+- No code change. Build-log commit only. This log commit is pushed with
+  the round (same pattern as 01:28–08:13); the runbook addendum is updated
+  to the new remote SHA after verification.
