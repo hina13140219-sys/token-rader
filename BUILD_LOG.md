@@ -4316,3 +4316,63 @@ session, exactly as the runbook already prescribes.
   Build-log commit only. This log commit is pushed with the round (same
   pattern as 01:28–09:53); the runbook addendum is updated to the new
   remote SHA after verification.
+- **5-min polish round, 2026-12-04 10:38 +08.** Item: a kit-integrity
+  battery no earlier round had run — the Dec 7 bundle and submit commands
+  run out of `kit/token-radar-01-kit/` (Phase C), yet nothing had verified
+  that directory still matches `kit.tar.gz`, that the kit's own manifest
+  (`kit.json`) still describes the files on disk, or that the harness
+  source tarball still matches its two shipped manifests. A drifted kit
+  would make the bundle behave differently from the pristine kit the
+  competition shipped — a silent, late failure at submit time, not a
+  build defect. `work/kit-integrity-2026-12-04/check-kit-integrity.mjs`
+  — 30/30 passed (negative control 3/3 cases caught: tampered kit.json
+  manifest hash, tampered on-disk kit file, tampered harness SOURCES
+  entry): tarball md5 `783bfa9b…` / sha256 `4d2ab93d…` pinned, unpacked
+  tree byte-identical to the on-disk kit (20 files), kit.json identity
+  fields + `bundle_sha256` recorded, manifest 20/20 sha256+size, sealed
+  snapshot hash pinned (`42a71213…`, 247,940 B), harness tarball sha256
+  matches its `.sha256` file, SOURCES.sha256 232/232 verified against
+  the extracted files, CODE/SOURCES split pinned exactly (187 `.ts`
+  differ, 45 non-`.ts` agree: 43 `.json` + 2 `.sh`). Two findings folded
+  in, both documented not fixed (no derivation exists to recompute
+  against): `bundle_sha256` matches none of seven tried derivations
+  (concat of hex digests, sha256sum-style lines, concat of raw digests,
+  files-array JSON, concat of file bytes, path+hash records,
+  deterministic tar) and is pinned as recorded, with the per-file
+  manifest as the verifiable anchor; CODE.sha256 is a different
+  derivation from SOURCES.sha256 (presumably compiled/transformed TS),
+  pinned as the exact 187/45 split instead. One checker bug fixed during
+  the run, not a kit defect: the first version asserted all 232 CODE
+  hashes differ from SOURCES — 45 agree (all non-`.ts` files). Battery
+  wired into the regression runner as section 42; runner section 39
+  ok-description updated (37 checkers, sections 1..42). Also fixed a
+  staleness bug in the 10:13 round's runbook-chain battery found while
+  re-running it: its negative control case (c) hardcoded deleting the
+  09:53 entry and expecting latest 09:38 — after the 10:13 entry was
+  appended it deleted a middle entry and could no longer match; case (c)
+  now finds the latest entry by HEAD SHA and derives the expected new
+  latest from the remaining entries' commit dates (292/292, negative
+  3/3 with the pin still at 71). The addendum's file order is not
+  newest-first (the three earliest entries sit at the top in ascending
+  order, newer entries were prepended after them) — recorded here so the
+  next round does not repeat the "first matching line" mistake.
+- Full regression sweep re-run
+  (`work/regression-2026-12-04/run-all.sh`): 54/54 passed (was 53/53; +1
+  new kit-integrity section); Sentora wart re-verified fixed (0 bare
+  "Sentora", 9× "Sentora Curator", rank 1 $900,135,861). Runner battery
+  standalone after the sweep: 17/17.
+- Session inventory: closed the 10:13 pending row (run `c9cc1d26`,
+  succeeded, history id `7bcd1b7c-5cb1-40d4-81ec-bd34d92643b2`, verified as
+  the working session: 190 context items vs the worker wrapper's 3);
+  recorded cancelled 10:18 (`800efa14`), 10:23 (`2066c53c`), 10:28
+  (`5a16e3fb`) and 10:33 (`5252ef9c`) runs with no session; a 10:38 row
+  is appended as pending (this run,
+  `dde72d11-2b35-4b25-9d00-06f09e0a3fe0`, still running, history id null
+  at write time). Snapshot regenerated: 112 runs, 75 succeeded / 35
+  cancelled / 1 failed / 1 running, 01:23..10:38; the session-inventory
+  battery's pinned counts updated to match (23/23, negative 5/5).
+  Through-claim now 10:38.
+- No code change to the submitted repo (one new battery in `work/`).
+  Build-log commit only. This log commit is pushed with the round (same
+  pattern as 01:28–10:13); the runbook addendum is updated to the new
+  remote SHA after verification.
