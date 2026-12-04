@@ -4033,3 +4033,54 @@ session, exactly as the runbook already prescribes.
   `work/`, one new battery in `work/`). Build-log commit only. This log
   commit is pushed with the round (same pattern as 01:28–08:33); the
   runbook addendum is updated to the new remote SHA after verification.
+
+- **5-min polish round, 2026-12-04 09:03 +08.** Item: a live-adapter
+  reproducibility battery no earlier round had run (the post-contest live
+  prototype in `live/`, per LIVE-VERSION.md: the 2026-11-29 snapshot and
+  board were generated once and never reproduced, and the adapter's mapping
+  rules lived only in `adapt.ts` comments plus a hand-check note).
+  `work/live-adapter-2026-12-04/check-live-adapter.mjs` — 33/33 passed at
+  first green run (two checker bugs fixed during the run, not repo defects:
+  the scratch copy carried the committed output dir and `main.ts` does not
+  clean its output dir, so a stale `3-filtered.png` survived the
+  regeneration and got embedded in the dossier; and the staleness
+  signatures first claimed all 193 implied values differ — actually 169 —
+  and that no committed shot name exists in `build/screenshots` —
+  `1-board`/`2-detail` share names with the sealed shots): regenerated
+  snapshot byte-identical to the committed one (9132 cache records -> 720
+  protocols, watchlist 38, unrankable exactly `opentrade`/`plume-vaults`,
+  327 null-symbol rows from the 4412 `-` records); live-path output tree
+  == a direct pipeline run on the same snapshot; adapter mapping rules on
+  synthetic payloads (symbol `-`/`""` -> null, duplicate slug keeps the
+  largest TVL in either order, below-$5M watchlist kept / non-watchlist
+  excluded / at-line kept, null/missing TVL + non-object rows + non-string
+  name/slug skipped, TVL/mcap whole-dollar and change_7d 4dp rounding,
+  listedAt 0/negative/non-number -> null, non-array chains -> []);
+  negative control (tampered snapshot + a wrong `-` expectation) fails
+  exactly those checks, exit 1. **Finding (documented, not fixed this
+  round): the committed `live/output-2026-11-29` is stale — generated with
+  the pre-radar-3 build: 169/193 implied values differ, farm steps carry no
+  `[Once]` cadence tags, dashboard 29,989 B vs the current 34,851 B; its
+  three screenshots are genuine Nov 29 live captures (168,230 / 194,097 /
+  201,858 B). Refreshing it means re-capturing the live screenshots too,
+  so it waits for a deliberate live-refresh decision.** Also pinned:
+  `main.ts` does not clean its output dir — a planted stale file survives
+  a re-run (all gates use fresh dirs, so a documented footgun, not a
+  submission defect). Battery wired into the regression runner as
+  section 37.
+- Full regression sweep re-run (`work/regression-2026-12-04/run-all.sh`):
+  49/49 passed (was 48/48; +1 new live-adapter section); Sentora wart
+  re-verified fixed (0 bare "Sentora", 9× "Sentora Curator", rank 1
+  $900,135,861).
+- Session inventory: closed the 08:48 pending row (run
+  `f5d0bb7f-6a5e-41c3-9865-09ca650b9108`, succeeded, history id
+  `933cf23d-0423-42ee-a662-d3e233d8dd45`, verified as the working session:
+  115 context items vs the worker wrapper's 3); the queued 08:58 run
+  (`6e989065`) is now cancelled with no session; recorded a cancelled
+  09:08 run (`18265023`) with no session; a 09:03 row is appended as
+  pending (this run, `8f9a1fe6-b8a4-4532-9e8c-770529ec4099`, still running,
+  history id null at write time).
+- No code change to the submitted repo (one new battery in `work/`).
+  Build-log commit only. This log commit is pushed with the round (same
+  pattern as 01:28–08:48); the runbook addendum is updated to the new
+  remote SHA after verification.
