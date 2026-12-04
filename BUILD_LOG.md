@@ -4175,3 +4175,55 @@ session, exactly as the runbook already prescribes.
   runner fixes in `work/`). Build-log commit only. This log commit is pushed
   with the round (same pattern as 01:28–09:13); the runbook addendum is
   updated to the new remote SHA after verification.
+- **5-min polish round, 2026-12-04 09:38 +08.** Item: a session-inventory
+  completeness battery no earlier round had run (the Phase C.1 inventory is
+  the list the Dec 7 bundle derives its `--muse-usage` sessions from, and a
+  missing session is a compliance risk — yet the file was only ever appended
+  to by hand, one round at a time):
+  `work/session-inventory-2026-12-04/check-session-inventory.mjs` — 21/21
+  passed after the fixes below (negative control 4/4 cases caught: changed
+  history id, dropped succeeded run, cancelled run flipped to succeeded,
+  through-claim moved back). The battery pins the inventory against
+  `work/session-inventory-2026-12-04/job-runs-snapshot.json` (100 runs from
+  `scheduler.job_runs`, 73 succeeded / 26 cancelled / 1 running, 5-minute
+  cadence 01:23..09:38; regenerate the snapshot from the store each round —
+  the battery sanity-checks it first, so a transcription slip fails there
+  instead of silently passing a wrong file). Two checker bugs fixed during
+  the run, not file defects: the run-id regex missed the `twin \`uuid\``
+  form, so the 07:03 twin's run id was misread as a history id, and the
+  closed-row-claim regex required a full run UUID while the file quotes
+  8-hex run prefixes and wraps the claim across lines — both fixed, and the
+  negative-control assertions now require the `FAIL <name>` prefix instead
+  of a bare substring. **Inventory gaps found by the battery and fixed this
+  round (work material, not the submitted repo):** 14 store slots had no
+  representation in the second table — three cancelled runs never recorded
+  at all (06:08 `4c6d77fb`, 06:13 `952dc718`, 07:23 `14b5b087`), the 08:13 /
+  08:48 rows still carried "history agent id not yet in
+  `scheduler.job_runs`" pending language after their ids had been
+  re-derived in later sections (`59bcd8c6` / `933cf23d`), the 08:58 row
+  still said "queued" after the run was cancelled, and the table stopped at
+  08:58 — the 09:03–09:38 slots existed only in the "What this round did"
+  sections. The 06:28 / 06:53 twin rows named N5-tool runs without naming
+  the job — both now carry the `n5-tool-20min-upgrades` attribution
+  (verified from the store: both runs belong to that job, status cancelled).
+  The sweep-completeness through-claim was stale at 06:43 — now 09:38. The
+  re-derivation chain prose inside that section is still a snapshot of the
+  07:13 write-time state; left as historical record — the battery pins only
+  the through-claim. Battery wired into the regression runner as section 40.
+- Full regression sweep re-run
+  (`work/regression-2026-12-04/run-all.sh`): 52/52 passed (was 51/51; +1
+  new session-inventory section); Sentora wart re-verified fixed (0 bare
+  "Sentora", 9× "Sentora Curator", rank 1 $900,135,861). Runner battery
+  standalone after the sweep: 17/17.
+- Session inventory: closed the 09:23 pending row (run `2afef49f`,
+  history id `851a0b6c-9212-434b-b49c-58240869fe47`, verified as the working
+  session: 130 context items vs the worker wrapper's 3); the 09:28 run
+  (`67f32733`) is now cancelled with no worker agent (was queued at 09:23
+  write time); recorded a cancelled 09:33 run (`2aec8d95`) with no session;
+  a 09:38 row is appended as pending (this run,
+  `85493a2b-b065-44b1-ae5b-0b7367bae4ec`, still running, history id null at
+  write time).
+- No code change to the submitted repo (one new battery in `work/`).
+  Build-log commit only. This log commit is pushed with the round (same
+  pattern as 01:28–09:23); the runbook addendum is updated to the new
+  remote SHA after verification.
