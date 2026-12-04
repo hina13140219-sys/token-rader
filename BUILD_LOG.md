@@ -4802,3 +4802,69 @@ session, exactly as the runbook already prescribes.
   runbook correction). Build-log commit only. This log commit is pushed
   with the round (same pattern as 01:28–13:58); the runbook addendum is
   updated to the new remote SHA after verification.
+- **5-min polish round, 2026-12-04 14:43 +08.** Item: a grading-phase
+  inventory battery no earlier round had run — the intake-inventory
+  battery pinned the intake phase only and the claim-phase battery the
+  claim phases, so the 10 grading checks were never pinned by name,
+  yet they decide placement. New battery
+  `work/grading-phase-2026-12-04/check-grading-phase.mjs` — 34/34 passed
+  at first green run after two checker fixes (negative control 5/5
+  cases caught: finalist_review places flipped to 10, run_completes
+  wall raised to 300, model_call applies flipped to true, harness kind
+  flipped to agent/v1, a new applies=true grading check added):
+  grading exactly the 10 named checks, applies=true {run_completes,
+  run_deterministic, distinct_entrant, finalist_review} / applies=false
+  {hindsight_clean, model_call, dev_profitable, practice_floor,
+  contender, disqualified}; run_completes threshold == competition.yaml
+  limits (wall 120, cpus 1, memory 1024, pids 64); finalist_review
+  threshold {phase: final, places: 5, minutes: 60} ==
+  harness.judge.review; each applies=false reason grounded in the
+  config (program/v1 not agent/v1, no race/trials/timing/heat keys
+  under harness, no hindsight string in competition.yaml or RULES.txt,
+  sealed snapshot protocols-only with no trade/signature/slot fields);
+  kit prints no grading rows ("grading is the server's, not check's");
+  dev provisional rate never weighed, final heat judges every entry
+  afresh; house entries hold their places unpaid. Two checker bugs
+  fixed during the run, not repo defects: the receipt scan's directory
+  walk crashed on a dangling symlink (chrome-profile SingletonCookie),
+  now skipped; the full-check cross-reference match missed the
+  backslash-escaped quotes in that file, now unescaped before matching;
+  the negative harness passed a stray exit-code argument, removed.
+  **Runbook addition (not a repo change):** Phase E now carries the
+  post-heat grading note (top 5 held up to 60 minutes, cleared by rule;
+  distinct_entrant cluster scan with its carve-out; house holds places;
+  the six non-applying checks with reasons) — the normative phases had
+  never mentioned the grading checks at all.
+  **Real finding, fixed in a checker (not the repo):** the
+  session-inventory battery's negative control was failing 2/5 — its
+  want strings still said "82 succeeded / 68 cancelled" from an older
+  snapshot while the check name had moved to 83/72, so three tamper
+  cases never matched their FAIL lines. All four pinned counts now move
+  together (84/75/1/1) and the negative control is 5/5 again. Battery
+  wired into the regression runner as section 51; runner section 39
+  ok-description updated (46 checkers, sections 1..51), section 40
+  ok-description updated (snapshot 161 runs, 84/75/1/1), section 41
+  ok-description updated (81 addendum entries, 332/332).
+  Full regression sweep re-run
+  (`work/regression-2026-12-04/run-all.sh`): 62/63 passed — the single
+  failure is section 41, which expects the 81st addendum entry that is
+  written only after this commit is pushed (the known ordering; the
+  chain battery is re-run standalone after the addendum, as in prior
+  rounds). Sentora wart re-verified fixed from a fresh sealed run (0
+  bare "Sentora", 9x "Sentora Curator", board 198 rows, watchlist
+  40/40). Runner battery standalone after the sweep: 17/17.
+- Session inventory: closed the 14:23 pending row (run `0d199d0f`,
+  succeeded, history id `1e9a7f7b-472d-40f3-94ed-d4c83be189fd`, verified
+  as the working session: 198 context items vs the worker wrapper's 3);
+  recorded cancelled 14:28 (`686f128c`), 14:33 (`9112f170`) and 14:38
+  (`3fb8483a`) runs with no session; a 14:43 row is appended as pending
+  (this run, `214aef51-3b5e-4589-9990-bdb9b88fe74b`, still running,
+  history id null at write time). Snapshot regenerated: 161 runs, 84
+  succeeded / 75 cancelled / 1 failed / 1 running, 01:23..14:43; the
+  session-inventory battery's pinned counts updated to match (23/23,
+  negative 5/5 after the stale-want fix above). Through-claim now
+  14:43.
+- No code change to the submitted repo (one new battery in `work/`, one
+  runbook addition). Build-log commit only. This log commit is pushed
+  with the round (same pattern as 01:28–14:23); the runbook addendum is
+  updated to the new remote SHA after verification.
