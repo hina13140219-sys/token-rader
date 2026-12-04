@@ -4949,3 +4949,82 @@ session, exactly as the runbook already prescribes.
   runbook addition). Build-log commit only. This log commit is pushed
   with the round (same pattern as 01:28–14:43); the runbook addendum is
   updated to the new remote SHA after verification.
+
+## 2026-12-04 15:48 (+08) — 5-min polish round: Phase A state battery + README `## Run it` heading, one-word repo change
+
+- **Round start, verified:** remote main =
+  `289c9ef575ed780786dd1f5c390102ee6be45836` = local HEAD — in sync,
+  clean tree (`git ls-remote` over the documented tunnel route).
+- **This round's item: a Phase A state battery no earlier round had run.**
+  The batteries pinned the intake checks, the quota, the clock and the
+  push route, but nothing had asserted the actual current state of the
+  six Phase A items — and two had silently drifted from what the
+  runbook said. New battery
+  `work/phase-a-state-2026-12-04/check-phase-a-state.mjs` — 32/32 passed
+  at first green run after one checker fix (negative control 5/5 cases
+  caught: owner.json back to the placeholder, `## Run it` renamed back
+  to `## Running it`, one badge line deleted, repo createdAt moved
+  before the competition opened with a topic planted, runbook Phase A.4
+  reverted to the stale placeholder wording): owner.json holds the
+  merged-account wallet `3sSwAmfdQLU5agGuaotYCM6vXpN5eWprfTVimAHXNegN`
+  (no placeholder; set in `307f671` after the account merge), README
+  header/footer match the `requirements.json` template with
+  owner/repo/referral (`mmm-mmm`) filled, a literal `## Run it` section
+  carries the run command in a ```sh fence, the remote repo is public,
+  created 2026-11-28T18:35:03Z (after the competition opened), HEAD ==
+  local HEAD, and the repository About is still unset (topics empty, no
+  description, no homepage) — the correct pending state for the
+  user-only step; runbook Phase A.6 gh command shape matches
+  `requirements.json` repo_about (description template, summary_max
+  254, homepage, four topics).
+- **Real findings, fixed this round.** (1) The README's run section was
+  titled `## Running it`, not the template's literal `## Run it` —
+  renamed, fence changed to ```sh, committed as `36079af` (the 04:53
+  round had closed the heading question for the kit's own `repo_readme`
+  check, which does not check the heading, so this is a
+  template-fidelity rename, not a kit fix; the runbook's own Phase A.5
+  text and the `requirements.json` template both name the literal
+  heading). (2) Runbook Phase A.4 still said owner.json "currently
+  holds a marked placeholder" and Phase A.5 still read as an outstanding
+  "replace the placeholder" to-do — both corrected to the done state
+  (`307f671`, `5d0a784`). One checker bug fixed during the run, not a
+  repo defect: the footer comparison took the template's trailing empty
+  line instead of its last non-empty line.
+- **Session inventory:** closed the 15:18 pending row (run `a11ec2ca`,
+  succeeded, history id `17c6ef42-ee45-428d-89e9-ec437818ab5f`, verified
+  as the working session: 262 context items vs the worker wrapper's 4);
+  recorded cancelled 15:23 (`e7150c00`), 15:28 (`5dd0ab19`), 15:33
+  (`c0f811b2`), 15:38 (`df29603f`) and 15:43 (`ec37421c`) runs with no
+  session; a 15:48 row is appended as pending (this run, `d6c71fe7`,
+  still running, history id null at write time). Snapshot regenerated:
+  174 runs, 86 succeeded / 86 cancelled / 1 failed / 1 running,
+  01:23..15:48; the session-inventory battery's pinned counts updated to
+  match (23/23, negative 5/5 — one stale-count fix during the run: the
+  counts condition still said 85/81 while the check name had moved to
+  86/86, the same stale-count class the 14:43 round fixed elsewhere).
+  Through-claim now 15:48.
+- **Regression sweep:** the first full sweep went 64/65 — the single
+  failure was section 43 (bundle dry-run), an ordering artifact of this
+  round, not a repo defect: the README rename was still uncommitted, so
+  the dry-run bundle recorded `repo.dirty`. The README was committed
+  (`36079af`) and pushed (remote main verified `36079af`); the second
+  sweep went 61/65 with four failures, all the same cause — sections
+  35/46/53 failed only on remote main == local HEAD (fixed by that
+  push) and section 41 on the addendum entry not yet written (fixed by
+  this round's addendum, below). Sections 35, 46 and 53 re-ran
+  standalone green after the push (deliverables 69/69 + 3 live skips,
+  push-route 18/18, phase-a-state 32/32); the chain battery is re-run
+  after the addendum, as in prior rounds. Sentora wart re-verified
+  fixed from a fresh sealed run (0 bare "Sentora", 9x "Sentora
+  Curator", board 198 rows, rank 1 "Sentora Curator", board md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376` == reference, dossier 291,540 B).
+- Battery wired into the regression runner as section 53; runner section
+  39 ok-description updated (48 checkers, sections 1..53), section 40
+  ok-description updated (snapshot 174 runs, 86/86/1/1); section 41
+  ok-description deliberately left at 82 entries for the sweep (14:43
+  ordering lesson) and updated after the addendum.
+- One repo change this round (README heading + fence, `36079af`) plus
+  this build-log commit; pushed per the runbook pattern (remote main
+  `36079af` after the README push; this log commit pushed after it).
+  The runbook addendum is updated to the new remote SHA after
+  verification.
