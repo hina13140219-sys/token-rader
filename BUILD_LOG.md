@@ -4868,3 +4868,84 @@ session, exactly as the runbook already prescribes.
   runbook addition). Build-log commit only. This log commit is pushed
   with the round (same pattern as 01:28–14:23); the runbook addendum is
   updated to the new remote SHA after verification.
+
+## 2026-12-04 15:18 (+08) — 5-min polish round: transcripts-phase inventory battery, no repo code change
+
+- **Round start, verified:** remote main =
+  `a46e41dc9d42f2abd68c79647f57e90a99481855` = local HEAD — in sync,
+  clean tree (`git ls-remote` over the documented tunnel route; an early
+  `ls-remote` from the parent directory failed with "not a git
+  repository" — the REPO ROOT trap again, this time the worker's own
+  slip, corrected by cd'ing to `build/`).
+- **This round's item: a transcripts-phase inventory battery no earlier
+  round had run.** Intake (26), claim_request (2) + claim (3) and grading
+  (10) were pinned by name; transcripts (16) was the last phase never
+  pinned, yet it decides whether the entry's build is believed. New
+  battery `work/transcripts-inventory-2026-12-04/check-transcripts-inventory.mjs`
+  — 32/32 passed at first green run after one checker fix (negative
+  control 5/5 cases caught: thinking_reproduces min_reproduced flipped
+  to 0.9, thinking_on_task applies flipped to true, thinking_priced
+  min_muse_app_usage_rows raised to 5, transcripts_run_record
+  required_from moved to 2027-01-01, a new applies=true transcripts
+  check added): transcripts exactly the 16 named checks, applies=true 12
+  / false 4 exact sets, every applies=true threshold pinned
+  (min_reproduced 0.3 with entrypoints [main.ts], min_assistant_turns 5,
+  min_file_writes 2, thinking_priced 1/0.5/500/1, min_fresh_share 1,
+  run_record required_from 2026-11-17, thinking_own_work full set,
+  max_step_back 60, clock_skew 60, handed_over_places none),
+  applies=false reasons grounded in the competition config
+  (thinking_on_task: min_terms 0, terms []; thinking_launch: no pump.fun
+  entry link — no entry-link field or deliverable, competition.yaml has
+  no "pump"; transcripts_witnessed: submission is by bundle upload,
+  fields include bundle + transcripts, competition.yaml has no "makefun
+  record"; transcripts_tool: how_to_submit names no requires_tool key),
+  live kit check still 13/1/6/5 with transcripts pass 9 / FAIL
+  thinking_priced (0 usage rows) / skip 3 (committed: not signed;
+  on_task: no task terms; fresh: no beacon root, GitHub repository),
+  launch/witnessed/tool print no local row, full-check battery
+  cross-reference holds. One checker bug fixed during the run, not a
+  repo defect: the Phase C.3 assertion looked for "the kit's check"
+  without the backticks the runbook actually uses.
+- **Runbook addition:** Phase C.1 now names `thinking_priced` as the
+  check the `--muse-usage` rows fix — the normative phases never named
+  the one failing check.
+- **Runtime restart mid-round:** the first full sweep was killed
+  mid-section-34 by a runtime restart; the restart also wiped
+  `/root/.ssh/known_hosts` (fourth break: 01:28, 09:53, 13:08, now) —
+  restored from the surviving `/home/hatch/.ssh/known_hosts` copy after
+  verifying all 6 fingerprints against GitHub's published values, then
+  the sweep was re-run from scratch. Push route re-verified (`ls-remote`
+  = local HEAD) before pushing.
+- **Session-inventory battery catch, fixed in a checker (not the repo):**
+  the counts comparison still said 84/75 while the check name had moved
+  to 85/81 — the same stale-count class the 14:43 round fixed in the
+  negative wants; all five pinned counts now move together (85/81/1/1,
+  snapshot 168 runs).
+- Battery wired into the regression runner as section 52; runner section
+  39 ok-description updated (47 checkers, sections 1..52), section 40
+  ok-description updated (snapshot 168 runs, 85/81/1/1); section 41
+  ok-description deliberately left at 81 entries for the sweep (14:43
+  ordering lesson) and updated after the addendum.
+- Session inventory: closed the 14:43 pending row (run `214aef51`,
+  succeeded, history id `d2e4e39f-fb74-4957-b268-1b056d6d64d8`, verified
+  as the working session: 179 context items vs the worker wrapper's 3);
+  recorded cancelled 14:48 (`b7b79ccd`), 14:53 (`168e755f`), 14:58
+  (`890f9a08`), 15:03 (`ab2ef810`), 15:08 (`2d0fc8ae`) and 15:13
+  (`a871cc0a`) runs with no session; a 15:18 row is appended as pending
+  (this run, `a11ec2ca-f4f8-4e6a-a7b2-0e9d056cfe9b`, still running,
+  history id null at write time). Snapshot regenerated: 168 runs, 85
+  succeeded / 81 cancelled / 1 failed / 1 running, 01:23..15:18; the
+  session-inventory battery's pinned counts updated to match (23/23,
+  negative 5/5). Through-claim now 15:18.
+- Full regression sweep re-run (`work/regression-2026-12-04/run-all.sh`):
+  64/64 passed (was 62/63; +1 new transcripts-inventory section, and
+  the 14:43 section-41 ordering failure cleared — the green sweep the
+  14:43 round predicted). Sentora wart re-verified fixed from a fresh
+  sealed run (0 bare "Sentora", 9x "Sentora Curator", board 198 rows, 7
+  farm steps per row, dossier 291,540 B). Runner battery standalone
+  after the sweep: 17/17. Chain battery standalone after the sweep:
+  332/332 (81 entries); re-run after the addendum, as in prior rounds.
+- No code change to the submitted repo (one new battery in `work/`, one
+  runbook addition). Build-log commit only. This log commit is pushed
+  with the round (same pattern as 01:28–14:43); the runbook addendum is
+  updated to the new remote SHA after verification.
