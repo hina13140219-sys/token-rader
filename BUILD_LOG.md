@@ -5528,3 +5528,96 @@ session, exactly as the runbook already prescribes.
   first attempt (no known_hosts repair needed this round). No code
   change. This round's commit landed ~20 min after its 18:53 slot,
   inside the ±60 min proximity bound.
+
+## 2026-12-04 19:13 (+08) — 5-min polish round: bundle --effort / --mcp parameters battery, no repo code change
+
+- **Round start, verified:** remote main =
+  `d8d61cb1619a56c2649d89d1201366cd36d4c90b` = local HEAD — in sync,
+  clean tree (`git ls-remote` over the documented tunnel route; plain
+  `ls-remote` hit the known intermittent proxy reset first).
+- **This round's item: a bundle-parameters battery no earlier round had
+  run.** Two flags of the Phase C.2 bundle command were undetermined:
+  `--effort` (the 11:03 dry run passed the placeholder "medium") and
+  `--mcp` (the dry run passed "none" on the kit's say-so alone) — and
+  the values matter because the run record is the submission's
+  transcript evidence: a declared effort is recorded as stated, only
+  the harness and the model being checked against the sessions, so
+  declaring "medium" would assert a reasoning level nobody ever
+  selected. New battery
+  `work/bundle-params-2026-12-04/check-bundle-params.mjs` — 43/43
+  passed at first green run after one checker fix (negative control
+  7/7 cases caught: effort swapped to medium, an MCP server planted,
+  the prompt swapped for the auto-derived memory line, a fake mcp__
+  call / structured effort key planted in session copies, the
+  run-record row flipped to FAIL, the runbook command reverted to
+  medium). What the battery determined, live this round: no build
+  session records an effort (structural scan of the 10 sessions: 406
+  function calls, 0 structured `effort`/`reasoning_effort` keys — the
+  only prose hits are the judge's reasoning_effort and kit docs quoted
+  in message text), so the harness ran at its own default and the
+  honest declaration is `--effort default` (the kit: "--effort default
+  says the harness ran at its own default"); no session called an
+  `mcp__*` tool (0 of 406 calls), so `--mcp none` is verified from the
+  sessions, not just declared. A dry run with `--effort default --mcp
+  none` exits 0 with reasoning_effort "default" and mcp_servers /
+  mcp_used []; a real bundle built that way (223 sessions, 57,720,329
+  B, sha256 `adc8233b…`) passes the kit `check --transcripts` with
+  the known 13/1/6/5 profile — the only failure is thinking_priced
+  (0 usage rows, the pending Phase C.1 step) — and
+  transcripts_run_record passes ("no MCP server listed and every one
+  the sessions used among them"). The flag is load-bearing: a dry run
+  WITHOUT `--effort` exits 0 but writes no run record at all (the
+  manifest carries no `run` key; run.record is null), and a real
+  bundle without `--effort` refuses outright (exit 1, no file
+  written) naming the effort — so a Dec 7 bundle missing `--effort`
+  is never submittable. Runbook Phase C.2 now carries `--effort
+  default --mcp none` with the dated determination note, and the §43
+  checker's "effort not pinned" comment now points at this battery.
+  The checker fix, not a repo defect: the first version asserted the
+  no-effort dry run "writes manifest.run null" — wrong in a way the
+  first run caught (41/42): the manifest carries NO `run` key at all
+  (Python's `.get()` had hidden the missing-key vs null-value
+  distinction in the probe); the check now asserts the missing key
+  plus run.record null, and the runbook note says the same.
+- **Real drift, fixed in checkers (not the repo):** the new
+  `bundle-default.tar.gz` tripped the deadline-clock (§47) and quota
+  (§48) batteries on the first sweep (70/72): both scan the project
+  for bundle tarballs and allowlisted only the 11:03 dry run. Both
+  now allowlist the two documented bundles (11:03 dry run + 19:13
+  default-effort bundle); each re-verified standalone green
+  (deadline-clock 14/14, quota 35/35) with negatives passing, and the
+  second full sweep went 72/72. The same stale-count class the 14:43
+  round fixed elsewhere recurred: the session-inventory, dec7 and
+  dec13 batteries' counts still said 92/117 while the regenerated
+  snapshot reads 93/120/1/1 (the 18:53 row flipped running→succeeded,
+  adding one succeeded, plus three cancelled slots); all three
+  updated, with the dec7/dec13 "this slot" pins moved 18:53→19:13.
+  Battery wired into the regression runner as section 60; runner
+  section 39 ok-description updated (55 checkers, sections 1..60),
+  section 40 ok-description updated (snapshot 215 runs, 93/120/1/1),
+  section 41 ok-description deliberately left at 89 entries for the
+  sweep (14:43 ordering lesson) and updated after the addendum.
+- **Session inventory:** closed the 18:53 pending row (run
+  `c9ae2a02`, succeeded, history id
+  `19430192-5817-4206-ac1e-7406ecd2f143`, verified as the working
+  session: 191 context items vs the worker wrapper's 3); recorded
+  cancelled 18:58 (`80c18201`), 19:03 (`9504e415`) and 19:08
+  (`b0eaecea`) runs with no session; a 19:13 row is appended as
+  pending (this run, `89285cfa-bc26-464f-b24d-6f98ff4e3cca`, still
+  running, history id null at write time). Snapshot regenerated: 215
+  runs, 93 succeeded / 120 cancelled / 1 failed / 1 running,
+  01:23..19:13 (the 19:18 slot is cancelled at write time and is left
+  to the round that owns it); the session-inventory battery's pinned
+  counts updated to match (23/23, negative 5/5). Through-claim now
+  19:13.
+- Full regression sweep re-run
+  (`work/regression-2026-12-04/run-all.sh`): 72/72 passed on the
+  second full sweep (+1 new bundle-params section; 0 lines starting
+  with FAIL in the sweep log — the first sweep went 70/72 on the two
+  tarball-allowlist failures above, fixed in checkers); Sentora wart
+  re-verified fixed from a fresh sealed run (0 bare "Sentora", 9×
+  "Sentora Curator", 0× "venue"). Runner battery standalone after
+  the sweep: 17/17. Push clean on the first attempt (no known_hosts
+  repair needed this round). No code change. This round's commit
+  landed ~44 min after its 19:13 slot, inside the ±60 min proximity
+  bound.
