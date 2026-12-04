@@ -4689,3 +4689,59 @@ session, exactly as the runbook already prescribes.
   Build-log commit only. This log commit is pushed with the round (same
   pattern as 01:28–13:08); the runbook addendum is updated to the new
   remote SHA after verification.
+- **5-min polish round, 2026-12-04 13:58 +08.** Item: an intake-check
+  inventory battery no earlier round had run — the kit's local `check`
+  (section 45) prints rows for only 25 of the 57 checks in
+  requirements.json, and nothing had asserted that every applies=true
+  intake check has a designated verifier, or that the applies=false list
+  is still the nine it was. A requirements edit adding an intake check,
+  flipping an `applies` flag, or renaming a check would have sailed
+  through all 48 sections unnoticed until the Dec 7 submission refused
+  it. New battery `work/intake-inventory-2026-12-04/check-intake-inventory.mjs`
+  — 36/36 passed at first green run (negative control 5/5 cases caught:
+  repo_about flipped to applies=false, quota dropped, repo_readme
+  renamed, a new applies=true intake check added, entry_fee flipped to
+  applies=true): 57 checks, phases intake 26 / transcripts 16 / grading
+  10 / claim_request 2 / claim 3, intake applies=true 17 / false 9 exact
+  sets, every applies=true intake check mapped to a verifier
+  cross-checked against its own source (kit pass/skip/at-submission sets
+  from section 45, named batteries, runbook Phase A.1 for account_wallet,
+  site-side for security_audit / reward_locked / source_bundle),
+  applies=false reasons verified from requirements.json itself (harness
+  program/v1, no sponsor origin, entry_fee null, no entry_link),
+  handed_over_places none, prerequisites Node.js 22.18, retired_rules
+  names thinking_own_work and 23 November 2026. Battery wired into the
+  regression runner as section 49; runner section 39 ok-description
+  updated (44 checkers, sections 1..49), section 40 ok-description
+  updated (snapshot 152 runs, 82/68/1/1).
+- Sweep catch, fixed in a checker (not a repo defect): the first full
+  sweep this round went 60/61 — section 48 quota failed 33/34 on "no
+  surviving 'count against both' wording". Cause: the quota battery
+  tested the WHOLE runbook, and the 13:38 addendum entry quotes the old
+  wording as the history of its own fix, so the check false-positived on
+  the record of the correction (same class as the 13:08 secrets-scanner
+  false positive on a quoted SSH endpoint). Fix: the section-5 checks
+  now test only the Phase D section (extracted `## Phase D` to the next
+  `## ` heading), with a new guard check that the section is present;
+  the negative control's revert case still targets Phase D text.
+  Quota battery now 35/35 (negative 4/4); section 48 ok-description
+  updated. Full regression sweep re-run
+  (`work/regression-2026-12-04/run-all.sh`): 61/61 passed (was 60/60; +1
+  new intake-inventory section); Sentora wart re-verified fixed from a
+  fresh sealed run (0 bare "Sentora", 9x "Sentora Curator", board 198
+  rows, watchlist 40/40, 7 farm steps per row). Runner battery standalone
+  after the sweep: 17/17.
+- Session inventory: closed the 13:38 pending row (run `8ec37373`,
+  succeeded, history id `bb465523-1ead-480e-b1ad-3e8f58f07b33`, verified as
+  the working session: 148 context items vs the worker wrapper's 3);
+  recorded cancelled 13:43 (`acac37d6`), 13:48 (`16b2e4e5`) and 13:53
+  (`13d82fe0`) runs with no session; a 13:58 row is appended as pending
+  (this run, `496aeafd-2a77-4d9d-b7b6-e9760d5137b4`, still running,
+  history id null at write time). Snapshot regenerated: 152 runs, 82
+  succeeded / 68 cancelled / 1 failed / 1 running, 01:23..13:58; the
+  session-inventory battery's pinned counts updated to match (23/23,
+  negative 5/5). Through-claim now 13:58.
+- No code change to the submitted repo (one new battery in `work/`, one
+  checker scoping fix). Build-log commit only. This log commit is pushed
+  with the round (same pattern as 01:28–13:38); the runbook addendum is
+  updated to the new remote SHA after verification.
