@@ -5028,3 +5028,68 @@ session, exactly as the runbook already prescribes.
   `36079af` after the README push; this log commit pushed after it).
   The runbook addendum is updated to the new remote SHA after
   verification.
+
+## 2026-12-04 16:33 (+08) — 5-min polish round: runbook gate-numbers battery, no repo code change
+
+- **Round start, verified:** remote main =
+  `3292edbca435dbfc26893d25ea06723b3e54bb4a` = local HEAD — in sync,
+  clean tree (`git ls-remote` over the documented tunnel route; a plain
+  `ls-remote` run from the parent dir failed first — the repo root is
+  `build/`, per the runbook's REPO ROOT note).
+- **This round's item: a runbook gate-numbers battery no earlier round had run.**
+  The runbook's Phase B.4 gate list is the normative re-run checklist
+  ("re-run in full after any change"), yet its numbers had silently drifted
+  from the shipped radar-3 output — farm steps "6 per row" (actual 7),
+  step text "181–352" chars (actual 188–565), dashboard "will have moved from
+  27,096 B — re-measure" (re-measured 34,851 B, never written back) — plus
+  board "385,945 B at P2" (actual 562,862 B), smoke test "12 assertions at P2"
+  (actual 18), and a dossier line with no measured value at all (actual
+  291,540 B). The 02:03 round measured the new numbers and the runner's
+  section 11 already asserts the current band, but the runbook — the document
+  a future round re-runs from — still stated the P2 values as the
+  expectations. New battery
+  `work/runbook-gate-numbers-2026-12-04/check-runbook-gate-numbers.mjs` —
+  31/31 passed at first green run after one checker fix (negative control 5/5
+  cases caught: steps back to 6, chars back to 181–352, dashboard back to
+  27,096, board back to 385,945, smoke assertions back to 12; the checker bug
+  was `createHash(...).hexdigest()` — Node spells it `.digest('hex')`):
+  two fresh sealed runs `diff -r` clean, board 198 rows / 562,862 B / md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376` == reference, ranks 1..198, implied
+  non-increasing, watchlist 40/40, 7 farm steps per row, step text 188–565
+  chars, dashboard 34,851 B with zero http(s)://, dossier 291,540 B (≤ 1.5 MiB),
+  app.js `node --check` pass, DOM-stub smoke test 18 passed, 0 failed,
+  screenshots the 3 committed shots, runtime ~0.4 s.
+- **Real findings, fixed this round.** The runbook Phase B.4 gate list now
+  states the measured radar-3 values with the P2 values kept in parentheses
+  where they moved (board 562,862 B; 7 steps/row; 188–565 chars; dashboard
+  34,851 B; dossier 291,540 B; 18 smoke-test assertions; runtime ~0.4 s).
+  The stale-value checks are scoped to the gate section only, so the
+  addendum entries quoting the old numbers as history do not false-positive
+  (the scoping lesson the 13:38 quota battery learned).
+- **Regression sweep:** 66/66 passed on the first full sweep (+1 new
+  runbook-gate-numbers section). Section 41 passes pre-addendum as in prior
+  rounds (latest entry still == HEAD); the chain battery is re-run after
+  the addendum, as in prior rounds. Runner battery standalone after the
+  sweep: 17/17. Sentora wart re-verified fixed from a fresh sealed run
+  (0 bare "Sentora", 9× "Sentora Curator", board 198 rows, rank 1 "Sentora
+  Curator", board md5 == reference, dossier 291,540 B).
+- Battery wired into the regression runner as section 54; runner section
+  39 ok-description updated (49 checkers, sections 1..54), section 40
+  ok-description updated (snapshot 183 runs, 87/94/1/1); section 41
+  ok-description deliberately left at 83 entries for the sweep (14:43
+  ordering lesson) and updated after the addendum.
+- Session inventory: closed the 15:48 pending row (run `d6c71fe7`, succeeded,
+  history id `1bd1ba61-8005-4397-80b6-feda32caf9ef`, verified as the working
+  session: 228 context items vs the worker wrapper's 5); recorded cancelled
+  15:53 (`7986f141`), 15:58 (`2d2ebf17`), 16:03 (`c2a2c825`), 16:08
+  (`7b9cf0f9`), 16:13 (`7495b045`), 16:18 (`72c1a0eb`), 16:23 (`eb069b8f`)
+  and 16:28 (`f9f6e417`) runs with no session; a 16:33 row is appended as
+  pending (this run, `33383007-e225-443b-8510-f5189089a113`, still running,
+  history id null at write time). Snapshot regenerated: 183 runs, 87 succeeded
+  / 94 cancelled / 1 failed / 1 running, 01:23..16:33 (the 16:38 slot is
+  queued at write time and is left to the round that owns it); the
+  session-inventory battery's pinned counts updated to match (23/23,
+  negative 5/5). Through-claim now 16:33.
+- No code change to the submitted repo. Build-log commit only; pushed
+  per the runbook pattern. The runbook addendum is updated to the new
+  remote SHA after verification.
