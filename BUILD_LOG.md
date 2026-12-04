@@ -4485,3 +4485,62 @@ session, exactly as the runbook already prescribes.
   Build-log commit only. This log commit is pushed with the round (same
   pattern as 01:28–11:03); the runbook addendum is updated to the new
   remote SHA after verification.
+- **5-min polish round, 2026-12-04 12:13 +08.** Item: a full-kit-check
+  baseline battery no earlier round had run — the 02:13 round ran
+  `check` with NO transcripts (4 pass / 1 fail / 15 skip / 5 deferred)
+  and the 11:03 round ran the full check once against its dry-run
+  bundle but only asserted the run-record check, so the 13/1/6/5
+  profile, the exact pass/skip/at-submission sets and the single
+  failure being thinking_priced were never pinned — yet Phase C.3
+  requires the kit's `check` fully green before the Dec 7 / Dec 13
+  submissions, so the Dec 7 run needs a known baseline to compare
+  against. New battery
+  `work/full-check-2026-12-04/check-full-check.mjs` — 34/34 passed at
+  first green run after one checker fix (negative control 6/6 cases
+  caught: one session deleted from a bundle copy, bogus --commit SHA,
+  empty transcripts dir): the kit's full `check` on the live HEAD
+  (`dcc38b0`) against the existing 11:03 dry-run bundle exits 1 with
+  exactly "13 passed, 1 failed, 6 skipped, 5 checked at submission"
+  and "not ready: fix thinking_priced, then check again" — the only
+  failure is thinking_priced (0 usage rows), the known pending Phase
+  C.1 step. Pins the exact pass/skip/at-submission sets, the
+  fixed-bundle transcript counts (189 sessions, 22136 messages, 8548
+  tool results, 16413 in-window timestamps, 8698 turns, BUILD_LOG.md
+  from 53 messages), repo-dependent bounds (thinking_reproduces 88.9%,
+  5581/6274 lines — down from 90.2% at c415167 as build-log lines grew,
+  still far above the 30% bar; snapshot 599,959 B at live HEAD), the
+  header naming the live HEAD, and the gitleaks/grading notes. One
+  checker bug fixed during the run, not a kit defect: the snapshot byte
+  count carries a thousands comma (599,959) the first regex did not
+  allow; two negative assertions first checked stdout for the kit's
+  missing-commit / empty-dir errors, which go to stderr. The tampered
+  bundle fails transcripts_present via the bundle manifest ("manifest
+  lists ..., the archive has no such file"). Safety: `check` is
+  read-only — it never posts, signs, or spends quota; it runs against
+  the existing 11:03 dry-run bundle, rebuilding the bundle is a Phase
+  C step, not this battery's job. Battery wired into the regression
+  runner as section 45; runner section 39 ok-description updated (40
+  checkers, sections 1..45), section 40 ok-description updated
+  (snapshot 131 runs, 78/51/1/1), section 41 ok-description updated
+  (75 addendum entries).
+- Full regression sweep re-run
+  (`work/regression-2026-12-04/run-all.sh`): 57/57 passed (was 56/56; +1
+  new full-check section); Sentora wart re-verified fixed from a fresh
+  sealed run (0 bare "Sentora", 9× "Sentora Curator", rank 1
+  $900,135,861, board 198 rows, watchlist 40/40, 7 farm steps per row).
+  Runner battery standalone after the sweep: 17/17.
+- Session inventory: closed the 11:48 pending row (run `a3701f9b`,
+  succeeded, history id `021b355f-a080-4e2e-96c7-056529d3455b`, verified as
+  the working session: 204 context items vs the worker wrapper's 3);
+  recorded cancelled 11:53 (`d2a8bc17`), 11:58 (`926030bd`), 12:03
+  (`726c6dba`) and 12:08 (`6df5dbf3`) runs with no session; a 12:13 row
+  is appended as pending (this run,
+  `d2cf7758-5d62-44b5-8a00-435c36f2125c`, still running, history id null
+  at write time). Snapshot regenerated: 131 runs, 78 succeeded / 51
+  cancelled / 1 failed / 1 running, 01:23..12:13; the session-inventory
+  battery's pinned counts updated to match (23/23, negative 5/5).
+  Through-claim now 12:13.
+- No code change to the submitted repo (one new battery in `work/`).
+  Build-log commit only. This log commit is pushed with the round (same
+  pattern as 01:28–11:48); the runbook addendum is updated to the new
+  remote SHA after verification.
