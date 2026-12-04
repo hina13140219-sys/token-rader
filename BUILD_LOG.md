@@ -4642,3 +4642,50 @@ session, exactly as the runbook already prescribes.
   checker whitelist fixes). Build-log commit only. This log commit is
   pushed with the round (same pattern as 01:28–12:43); the runbook
   addendum is updated to the new remote SHA after verification.
+- **5-min polish round, 2026-12-04 13:38 +08.** Item: a Phase D quota
+  battery no earlier round had run — section 47 pins the window and that
+  0 of 10 entries are spent, but nothing had pinned the numbers the Dec 7
+  / Dec 13 submissions actually spend against, and the runbook's Phase D
+  stated them wrong. It claimed refused/rejected attempts "count against
+  both" the 5/day cap and the 10-entry total; requirements.json says the
+  opposite: a refused attempt and an entry rejected before grading count
+  ONLY toward the separate 50-submissions-per-day limit, never toward the
+  day cap, the 40-entry hard limit, or the 10-entry total (a README /
+  About branding refusal counts toward none at all; a quota refusal never
+  counts; a platform-failed round counts toward none). The runbook Phase D
+  is corrected this round (intro paragraph and the "check green first"
+  rule's justification). New battery
+  `work/quota-2026-12-04/check-quota.mjs` — 34/34 passed at first green
+  run (negative control 4/4 cases caught: max_per_day raised to 6,
+  max_total raised to 11, runbook reverted to the old "count against both"
+  wording, planted receipt file): quota threshold 5/day / 10 total / 100
+  GitHub checks per hour, top-level quota object incl. tiers (high-risk 6,
+  high-risk-podium 20, medium 10, premium null) and refused_attempts_count
+  true, counting semantics quoted from the description, effective day cap 5
+  in every tier (computed: min(5, 6), min(5, 10), premium adds no cap),
+  planned spend leaves 9 / 8 / 7 of 10 after Dec 7 #1 / Dec 13 final / one
+  spare, P4 1/day within the 5/day cap and the 50/day limit, 0 entries
+  spent. Battery wired into the regression runner as section 48; runner
+  section 39 ok-description updated (43 checkers, sections 1..48),
+  section 40 ok-description updated (snapshot 148 runs, 81/65/1/1).
+- Full regression sweep re-run
+  (`work/regression-2026-12-04/run-all.sh`): 60/60 passed (was 59/59; +1
+  new quota section); Sentora wart re-verified fixed from a fresh sealed
+  run (0 bare "Sentora", 9x "Sentora Curator", board 198 rows, watchlist
+  40/40, 7 farm steps per row). Runner battery standalone after the sweep:
+  17/17.
+- Session inventory: closed the 13:08 pending row (run `dafd794a`,
+  succeeded, history id `bcf23c27-00c6-447e-9b4d-16821d6cd350`, verified as
+  the working session: 196 context items vs the worker wrapper's 3);
+  recorded cancelled 13:13 (`d92f7ebb`), 13:18 (`2f9962e0`), 13:23
+  (`1eb722af`), 13:28 (`d40e5254`) and 13:33 (`9783d999`) runs with no
+  session; a 13:38 row is appended as pending (this run,
+  `8ec37373-31b6-4459-b1de-d44ef935c507`, still running, history id null
+  at write time). Snapshot regenerated: 148 runs, 81 succeeded / 65
+  cancelled / 1 failed / 1 running, 01:23..13:38; the session-inventory
+  battery's pinned counts updated to match (23/23, negative 5/5).
+  Through-claim now 13:38.
+- No code change to the submitted repo (one new battery in `work/`).
+  Build-log commit only. This log commit is pushed with the round (same
+  pattern as 01:28–13:08); the runbook addendum is updated to the new
+  remote SHA after verification.
