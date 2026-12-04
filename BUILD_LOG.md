@@ -5621,3 +5621,109 @@ session, exactly as the runbook already prescribes.
   repair needed this round). No code change. This round's commit
   landed ~44 min after its 19:13 slot, inside the ±60 min proximity
   bound.
+
+## 2026-12-04 19:58 (+08) — 5-min polish round: P4 iteration / dev-stage feedback battery, no repo code change
+
+- **Round start, verified:** remote main =
+  `847106a8b1f994d715e1852f389bc4c3399e158b` = local HEAD — in sync,
+  clean tree. Push-route repair needed this round before the
+  `ls-remote` would answer (sixth break: 01:28, 09:53, 13:08, 15:18,
+  17:33, now): a runtime restart had wiped `/root/.ssh/known_hosts`
+  again, so `ls-remote` failed with `Host key verification failed`.
+  GitHub's keys were re-fetched over TLS from
+  `https://api.github.com/meta` and written to both
+  `/home/hatch/.ssh/known_hosts` and `/root/.ssh/known_hosts`; all 6
+  fingerprints verified against GitHub's published values
+  (ED25519 `+DiY3wvvV…`, ECDSA `p2QAMXNI…`, RSA `uNiVztks…`, each on
+  `ssh.github.com` and `[ssh.github.com]:443`) before the route was
+  used again; `ls-remote` then returned the local HEAD.
+- **This round's item: a P4 iteration / dev-stage feedback battery no
+  earlier round had run.** The quota battery (§48) pins the numbers
+  (5/day, 10 total, 50/day) and notes P4 1/day only as "within the
+  cap"; the dec7 (§58) and dec13 (§59) batteries pin the two
+  submissions, but nothing had asserted the rules governing the five
+  days between them — the P4 1/day rule, the worst-case spend against
+  the 10-entry total, the dev-stage receipt reading (anchor games,
+  calibration 2-plain 0.593 / 3-mid 0.782 / 4-strong 1.081), the
+  feature freeze with its fix priority order, or that the final
+  re-bundle must cover all P4 sessions. New battery
+  `work/p4-iteration-2026-12-04/check-p4-iteration.mjs` — 33/33
+  passed at first green run after one checker fix (negative control
+  5/5 cases caught: P4 rule flipped to 2/day, a calibration rate
+  breaking the ordering, the fix priority order swapped, a planted
+  receipt file, the snapshot generated stamp moved back). What the
+  battery pins: pre-P4 phase (now before Dec 7, entries close
+  2026-12-14T10:00:00Z), P4 window Dec 8–12 (5 days), Phase D P4
+  1/day rule + budget (Dec 7 #1, at least 2 entries in reserve),
+  worst-case P4 spend computed from the quota thresholds (1 + 5×1 =
+  6 of 10, leaving 4 in reserve, ≥ 2), Phase C.5 dev receipt (anchor
+  games, the three calibration rates in order, record both receipt
+  and rate in BUILD_LOG.md), Phase E freeze + fix priority
+  (coverage/model > farm-plan specificity > page > visuals) +
+  re-bundle covering every session through Dec 13 including all P4
+  sessions, Phase C.1 session list covering P4 sessions, pre-P4 state
+  (0 entries spent, no dev receipt recorded in BUILD_LOG.md yet).
+  The checker fix, not a repo defect: the first version's Phase C.5
+  regex missed the `**Read back**` bold markers (32/33). The clock
+  checks are pre-P4 by design: on Dec 7 the "now is before the
+  first-submission day" check must be retired, and on Dec 8 the P4
+  window check flips from "not yet started" to "in progress".
+  Battery wired into the regression runner as section 61; runner
+  section 39 ok-description updated (56 checkers, sections 1..61),
+  section 40 ok-description updated (snapshot 224 runs, 94/128/1/1),
+  section 41 ok-description deliberately left at 90 entries for the
+  sweep (14:43 ordering lesson) and updated after the addendum.
+- **Real drift, fixed in checkers (not the repo):** the first full
+  sweep went 72/73 — the single failure was section 57
+  (redact-readiness), an environment failure, not a repo defect: the
+  redact probe extracts the 50 MB dry-run bundle into /tmp, and /tmp
+  (512M tmpfs) was full — a stale 363M `dec7-neg-*` directory from an
+  earlier round's negative control, plus smaller stale dirs, left
+  only 127M free, so the extraction died ENOSPC. Root cause, found
+  this round: every battery's negative control calls
+  `process.exit()` inside its `try`, which skips the `finally` that
+  removes its temp dir — so every passing negative run leaks its
+  directory into /tmp (the same leak the 18:53 round cleaned once
+  before, without fixing the cause). Fixed this round: (a) the stale
+  /tmp directories were removed (512M free again); (b) the dec7
+  negative now copies only the files the checker reads (runbook,
+  requirements, title, bundle tarball + check output, snapshot,
+  build/ with .git — ~60M including the 48M tarball, vs the ~363M
+  whole-project copy) and exits after its try/finally; (c) the new
+  P4 battery's negative exits after its try/finally the same way.
+  Both negatives re-verified 5/5 with zero leftover directories in
+  /tmp afterwards. The second full sweep went 73/73. The other
+  batteries share the exit/finally shape, but their negative copies
+  are small; the two fixed here are the ones that can fill /tmp.
+- **Session inventory:** closed the 19:13 pending row (run
+  `89285cfa`, succeeded, history id
+  `9732b60e-eb75-4676-9cd1-0f207bb2a5c7`, verified as the working
+  session: 339 context items vs the worker wrapper's 3); recorded
+  cancelled 19:18 (`ab5e187f`), 19:23 (`e5f8ae91`), 19:28
+  (`032555d2`), 19:33 (`8763b9f2`), 19:38 (`fe9f232b`), 19:43
+  (`afffdcf3`), 19:48 (`5c2779c1`) and 19:53 (`6cc3435e`) runs with no
+  session; a 19:58 row is appended as pending (this run,
+  `89b526a7-09c0-4646-a764-3bed9dfa8c25`, still running, history id
+  null at write time). Snapshot regenerated: 224 runs, 94 succeeded
+  / 128 cancelled / 1 failed / 1 running, 01:23..19:58 (the 20:03
+  slot is cancelled at write time and is left to the round that owns
+  it); the session-inventory battery's pinned counts updated to match
+  (23/23, negative 5/5). Through-claim now 19:58. The stale-count
+  class the 14:43 round fixed elsewhere recurred in the dec7 and
+  dec13 batteries (93/120 → 94/128/1/1, "this slot" pins moved
+  19:13→19:58; dec7 27/27 + negative 5/5, dec13 32/32 + negative
+  5/5 re-verified standalone).
+- Full regression sweep re-run
+  (`work/regression-2026-12-04/run-all.sh`): 73/73 passed on the
+  second full sweep (+1 new P4 iteration section; 0 lines starting
+  with FAIL in the sweep log — the first sweep went 72/73 on the
+  §57 ENOSPC failure above, fixed in checkers); Sentora wart
+  re-verified fixed from two fresh sealed runs (`diff -r` clean,
+  board md5 `2dd80e65c4e2384a85f3c9f0dcc94376` == reference, 0 bare
+  "Sentora", 9× "Sentora Curator", 0× "venue", rank 1 "Sentora
+  Curator", 198 rows, ranks 1..198). Runner battery standalone after
+  the sweep: 17/17. Chain battery standalone after the sweep:
+  368/368 (90 entries, pre-addendum). Push clean on the first
+  attempt after the known_hosts repair above. No code change. This
+  round's commit landed ~30 min after its 19:58 slot, inside the
+  ±60 min proximity bound.
