@@ -5236,3 +5236,101 @@ session, exactly as the runbook already prescribes.
 - No code change to the submitted repo. Build-log commit only; pushed
   per the runbook pattern. The runbook addendum is updated to the new
   remote SHA after verification.
+
+## 2026-12-04 17:33 (+08) — 5-min polish round: redact-readiness battery, no repo code change
+
+- **Round start, verified:** remote main =
+  `a1a562fee747486af624e05af9d6ffec58642630` = local HEAD — in sync,
+  clean tree (`git ls-remote` over the documented tunnel route; plain
+  `ls-remote` without it hit the known intermittent proxy reset).
+- **This round's item: a redact-readiness battery no earlier round had
+  run.** Runbook Phase C.2 says to apply `--redact` / `--redact-file`
+  at bundle time to strip the user's personal information (name, email,
+  phone) — but no redact file exists anywhere in this project, the 11:03
+  dry-run bundle was built with no `--redact` terms at all, and nothing
+  had measured what the kit's built-in redaction actually removed from
+  that bundle. That is a live Dec 7 risk, not a typo: the bundle is the
+  submission's transcript evidence, and a missing `--redact` term is
+  discovered only after the entry is already sent. New battery
+  `work/redact-readiness-2026-12-04/check-redact-readiness.mjs` —
+  25/25 passed at first green run after one checker fix (negative
+  control 5/5 cases caught: runbook Phase C.2 redact mentions removed,
+  kit help `--redact-file` flag removed, probe personal-email count
+  flipped to 3, probe `/root/.ssh` count flipped to 0, a redact file
+  planted with no runbook record; the checker bug was the `find`
+  exclusion covering the battery's directory contents but not the
+  directory itself). What the probe of the dry-run bundle
+  (`work/bundle-dryrun-2026-12-04/real-test.tar.gz`, sha256 prefix
+  `007a5355ab7a136f`) found, live this round (counts only — no matched
+  string is ever printed, and the checker never reads `~/.makefun`):
+  built-in redaction ran (19 `[REDACTED:secret]`, 7
+  `[REDACTED:personal]`), `/home/hatch` 0 occurrences, 218 email-shaped
+  strings of which 210 are benign by domain (git@ssh.github.com,
+  version-like `1.1.68-community.stable`, `s.RK` fragments,
+  example.com) and 8 remain — all one distinct 3-char `@github.com`
+  address (8x, 3 session files, not the owner login), flagged for the
+  Dec 7 eyeball, not asserted personal; 0 `@outlook.com` addresses (the
+  bare domain is mentioned 2x in prose); `/root/.ssh` paths survive 788x
+  — the kit redacts the `/home/hatch` home but not the `/root` home the
+  runtime used in some sessions. That last one is runtime layout only,
+  and a `--redact` term must be ONE personal detail, never a path (kit
+  help), so it cannot be fixed via `--redact-file` — pinned as a known
+  limitation, not a defect to chase. The kit CLI exposes `--redact` /
+  `--redact-file` / `--redact-secret` / `--redact-secret-file` on
+  `bundle`, and its help states both the built-in scope (credentials,
+  e-mail addresses, home paths, your usernames) and the `--redact`-term
+  rule (ONE personal detail: a full name, a phone number, a street
+  address, a date of birth, an ID or account number — never a path, a
+  command, an id, a line or a message).
+  **Real finding, fixed this round:** runbook Phase C.2 now carries the
+  dated 2026-12-04 17:33 pending note — no `--redact-file` exists yet;
+  the Dec 7 bundle creates it at bundle time from the user's verified
+  values, never guessed, and the file stays outside the repository. The
+  battery pins the state machine (no file + pending note, or file +
+  prepared record) so a file appearing without the record, or a record
+  without the file, fails.
+- **Runtime restart mid-round:** the first full sweep was killed
+  mid-section-24 by a runtime restart; the restart also wiped
+  `/root/.ssh/known_hosts` (fifth break: 01:28, 09:53, 13:08, 15:18,
+  now) — restored from the surviving `/home/hatch/.ssh/known_hosts`
+  copy after verifying all 6 fingerprints against the keys fetched over
+  TLS from `https://api.github.com/meta` (byte-identical), then the
+  sweep was re-run from scratch. That re-run went 68/69 — the single
+  failure was section 57 itself, a checker bug not a repo defect: the
+  sweep writes the checker's output to
+  `work/regression-2026-12-04/redact-readiness.out`, a filename
+  containing "redact", and the scan tripped on its own log file. Fixed
+  by excluding `*/redact-readiness*` from the scan (the negative case
+  (e) still plants `work/redact-file.txt`, which does not match that
+  glob); standalone re-verified 25/25 + negative 5/5, then the second
+  full sweep went 69/69 on the first green run (+1 new redact-readiness
+  section; no FAIL lines in the sweep log).
+- **Regression sweep:** 69/69 passed (+1 new redact-readiness section).
+  Section 41 passes pre-addendum as in prior rounds (latest entry
+  still == HEAD); the chain battery is re-run after the addendum, as in
+  prior rounds. Runner battery standalone after the sweep: 17/17.
+  Sentora wart re-verified fixed from a fresh sealed run (0 bare
+  "Sentora", 9× "Sentora Curator", 0× "venue", board 198 rows, rank 1
+  "Sentora Curator", board md5 `2dd80e65c4e2384a85f3c9f0dcc94376` ==
+  reference).
+- Battery wired into the regression runner as section 57; runner section
+  39 ok-description updated (52 checkers, sections 1..57), section 40
+  ok-description updated (snapshot 195 runs, 90/103/1/1); section 41
+  ok-description deliberately left at 86 entries for the sweep (14:43
+  ordering lesson) and updated after the addendum.
+- Session inventory: closed the 17:13 pending row (run `1f338a74`,
+  succeeded, history id `961fb6fd-91b8-443d-95f7-85dd3e8b3596`,
+  verified as the working session: 174 context items vs the worker
+  wrapper's 3); recorded cancelled 17:18 (`c59eee20`), 17:23
+  (`39eb49c6`) and 17:28 (`2148d6b7`) runs with no session; a 17:33 row
+  is appended as pending (this run,
+  `df8e15b5-df65-482e-b9c1-5fc93e0c4a32`, still running, history id null
+  at write time). Snapshot regenerated: 195 runs, 90 succeeded / 103
+  cancelled / 1 failed / 1 running, 01:23..17:33 (the 17:38 slot is
+  cancelled and the 17:43 slot queued at write time and both are left
+  to the rounds that own them); the session-inventory battery's pinned
+  counts updated to match (23/23, negative 5/5). Through-claim now
+  17:33.
+- No code change to the submitted repo. Build-log commit only; pushed
+  per the runbook pattern. The runbook addendum is updated to the new
+  remote SHA after verification.
