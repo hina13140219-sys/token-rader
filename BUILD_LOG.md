@@ -5919,12 +5919,15 @@ session, exactly as the runbook already prescribes.
   562,862 B / md5 == reference, watchlist 40/40, 7 farm steps/row, step
   text 188–565 chars, dashboard 34,851 B zero http(s)://, dossier
   291,540 B). Runner battery standalone after the sweep: 17/17. Chain
-  battery standalone after the runbook entry: verified separately below
-  (the 21:53 round's lesson: never predict the 4N+8 total in the first
-  commit — verify it live and correct in the follow-up if needed). Push
-  clean on the first attempt (no known_hosts repair needed this round).
-  No code change. This round's first commit landed ~47 min after its
-  22:38 slot, inside the ±60 min proximity bound.
+  battery standalone after the runbook entry: 384/384 (94 entries — the
+  chain battery's own pinned entry count moved 93→94 with the addendum,
+  and the 4N+8 total follows: 384 at 94). Runner battery standalone
+  after the section-41 description edit: 16/16 + 1 skip (agreement check
+  skipped — runner newer than the sweep log, exercised by the next
+  round's sweep). Push clean on the first attempt (no known_hosts repair
+  needed this round). No code change. This round's first commit landed
+  ~49 min after its 22:38 slot; the follow-up landed ~52 min after the
+  slot, inside the ±60 min proximity bound.
 - Session inventory: closed the 21:53 pending row (run `33719e8e`,
   succeeded, history id `fae7b4f9-3269-4283-8a80-f4124e096bf0`, verified
   as the working session: 240 context items vs the worker wrapper's 3);
