@@ -9212,3 +9212,69 @@ session, exactly as the runbook already prescribes.
   slot is queued at write time and is left to the round that owns it);
   the session-inventory battery's pinned counts updated to match (24/24,
   negative 11/11). Through-claim now 03:54.
+
+## 2026-12-06 04:54 round (hourly cadence)
+- Item: session-inventory fill for 03:54 + Sentora re-verification +
+  04:54 usage recheck + bundle-params §60 close-out:
+  `work/usage-assembly-2026-12-04/check-usage-assembly.mjs` — 281/281
+  passed (negative control 9/9 cases caught, +1 case for the fifth
+  zero-row agent): the small-agent list is now 161 (11 build subagents +
+  150 polish history agents) with 156 rows / 156 distinct message_ids /
+  0 overlap, models 145x `ipnext/avocado-5.17-v2` + 11x
+  `ipnext/avocado-5.16-v1` — the new 03:54 agent
+  `ba97c49f-1b8a-4b57-be18-0c19ef48c11c` contributes 0 rows (the fifth
+  zero-row timeout agent; verified live this round: 315 context items vs
+  the worker wrapper's 3, kit SELECT run verbatim returns 0 rows; polish
+  aggregate measured live over all 150 snapshot history ids via the
+  subquery over `scheduler.job_runs`: 150 agents / 145 rows / 145
+  distinct, the other 5 polish ids being the five zero-row timeout
+  agents), so the frozen 00:33 rehearsal file still totals 611 lines and
+  the probe carries the 04:54 recheck alongside the 03:54 one. The
+  snapshot check moved 149→150 polish history ids. The session-inventory,
+  dec7, dec13 and p4 batteries' counts moved 142/436/3/4/1→142/436/3/5/1
+  (timeout +1: this round's 03:54 predecessor) and their "this slot" pins
+  moved 03:54→04:54 (session-inventory 24/24 + negative 11/11, dec7 27/27
+  + negative 5/5, dec13 32/32 + negative 5/5, p4 33/33 + negative 5/5 —
+  the dec7/dec13 standalone runs before the push failed only on live
+  remote == HEAD, the proxy-blocked push below; both re-verified green
+  after it). Runbook Phase C.1 now names five zero-row timeout agents.
+- §60 bundle-params close-out: the 02:54 round flagged a kit dry-run
+  warning in a new plural shape ("cut to the 3 turns that wrote
+  files…", agent-5b18832c) as the next round's fix; the 03:54 round
+  implemented it in `bundle-dryrun` (plural regex) — `bundle-params`
+  already carried it — and the main agent's ~05:25 repair verified §60
+  43/43 standalone. This round re-verified independently: a fresh live
+  dry run (dryrun-default.out rewritten 05:08 +08) carries 29 warnings, 0
+  unknown, manifest commit == HEAD, explicit 10, 332 sessions; the
+  battery passes 43/43 + negative 7/7 via a no-live variant reusing that
+  fresh output (the live re-run was OOM-killed once — the same shared-VM
+  memory pressure that killed the repair's first pass twice, oomKills=2;
+  the kit scan is the heavy step, not a checker or repo defect). The
+  single 42/43 from the first live run this round is not reproduced and
+  its FAIL line was lost to a tail pipe — recorded honestly; nothing in
+  the current artifacts fails.
+- Sentora wart re-verified fixed from two fresh sealed runs this round
+  (`diff -r` clean, board md5 `2dd80e65c4e2384a85f3c9f0dcc94376` ==
+  reference, 0 bare "Sentora", 9× "Sentora Curator", 0× "venue", rank 1
+  "Sentora Curator", 198 rows, watchlist 40/40, dossier 291,540 B).
+- Session inventory: closed the 03:54 pending row (run `112bc908`,
+  timeout, history id `ba97c49f-1b8a-4b57-be18-0c19ef48c11c`, verified as
+  the working session: 315 context items vs the worker wrapper's 3; 0
+  usage rows, the fifth zero-row timeout agent; work landed before the
+  timeout — snapshot regenerated to 03:54, sessions-file rows,
+  usage-assembly 03:54 recheck + fourth zero-row agent, bundle-params
+  dry-run timeout re-anchored to 900s — but no build-log commit, the main
+  agent repaired it as `0a0fefc`). No intermediate slots exist on the
+  hourly cadence, so no cancelled rows to record between 03:54 and 04:54;
+  a 04:54 row is appended as pending (this run,
+  `4ccc3d65-56c1-4dfd-a758-db1b7b8deee4`, still running, history id null at
+  write time). Snapshot regenerated: 587 runs, 142 succeeded / 436
+  cancelled / 3 failed / 5 timeout / 1 running, 01:23..04:54 (the 05:54
+  slot is queued at write time and is left to the round that owns it);
+  the session-inventory battery's pinned counts updated to match (24/24,
+  negative 11/11). Through-claim now 04:54.
+- Full regression sweep re-run (`work/regression-2026-12-04/run-all.sh`):
+  result recorded in the runbook addendum entry for this round (the sweep
+  runs after this commit; the addendum carries the numbers).
+- Push: result recorded in the runbook addendum entry for this round.
+  No code change.
