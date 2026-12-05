@@ -9145,3 +9145,70 @@ session, exactly as the runbook already prescribes.
   01:23..02:54 (the 03:54 slot is queued at write time and is left to
   the round that owns it); the session-inventory battery's pinned counts
   updated to match (24/24, negative 11/11). Through-claim now 02:54.
+
+## 2026-12-06 03:54 round (hourly cadence)
+- Item: session-inventory fill for 02:54 + Sentora re-verification +
+  03:54 usage recheck: `work/usage-assembly-2026-12-04/check-usage-assembly.mjs`
+  — 273/273 passed (negative control 7/7 cases caught, unchanged): the
+  small-agent list is now 160 (11 build subagents + 149 polish history
+  agents) with 156 rows / 156 distinct message_ids / 0 overlap, models
+  145x `ipnext/avocado-5.17-v2` + 11x `ipnext/avocado-5.16-v1` — the new
+  02:54 agent contributes exactly 1 row (message_id appears exactly once
+  in the whole usage table so overlap with the main 500 is 0; polish
+  aggregate measured live over all 149 snapshot history ids via the
+  subquery over `scheduler.job_runs`: 149 agents / 145 rows / 145
+  distinct, the other 4 polish ids being the four zero-row timeout
+  agents b9369c00 + e34a128d + d4c6f1a5 + 6729893a), so the frozen 00:33
+  rehearsal file still totals 611 lines and the probe carries the 03:54
+  recheck alongside the 02:54 one. The snapshot check moved 148→149
+  polish history ids. The session-inventory, dec7, dec13 and p4
+  batteries' counts moved 142/436/3/3/1→142/436/3/4/1 (timeout +1: this
+  round itself) and their "this slot" pins moved 02:54→03:54
+  (session-inventory 24/24 + negative 11/11, dec7 27/27 + negative 5/5,
+  dec13 32/32 + negative 5/5, p4 33/33 + negative 5/5).
+- **Real drift, fixed in checkers (not the repo):** (1) the live bundle
+  dry run exceeded the old 300s spawn bound under load (store now 586
+  runs / 149 polish sessions); the spawnSync timeouts in
+  `bundle-dryrun`, `bundle-params` and `neg-leak-audit` checkers moved
+  300000→900000ms, re-anchor if the live run approaches this bound.
+  (2) the kit's dry-run warnings gained the plural shape "cut to the N
+  turns that wrote files this build read" (session 9d360845: "cut to the
+  6 turns..."); `bundle-dryrun`'s KNOWN_WARNING list gained the plural
+  regex `/cut to the \d+ turns that wrote/`, aligning with
+  `bundle-params`, which already carried it — the §60 drift the 02:54
+  round flagged for the next round, now implemented in both checkers.
+  (3) push-route: `/root/.ssh/known_hosts` had been wiped again by a
+  runtime restart; GitHub's keys were re-fetched over TLS from
+  `https://api.github.com/meta` and all fingerprints verified before
+  the route was used again; push-route battery 18/18 after the repair.
+- First full regression sweep re-run
+  (`work/regression-2026-12-04/run-all.sh`): 74/78. The four FAILs:
+  section 41 (runbook-chain — the addendum entry for this round is not
+  yet written, EXPECTED_ENTRIES moved 142→143; fixed by the addendum,
+  not a repo defect); section 43 (bundle-dryrun — live run exceeded the
+  old 300s bound, fixed by the 900s re-anchor above); section 46
+  (push-route — known_hosts repair above, 18/18 standalone after);
+  section 63 (neg-leak audit — cascading from section 43, its own
+  negative probe also exceeded the old bound; fixed by the same
+  re-anchor). The worker's execution then timed out before the second
+  sweep: bundle-dryrun re-ran ~2 min under the new bound, then hit the
+  new plural-warning category (since fixed by the regex above); its
+  final rerun was interrupted with no result returned, so 25/25 stands
+  unverified at handoff. The BUILD_LOG entry and runbook addendum for
+  this round were not written by the worker; both are written by the
+  main agent as repair (this commit + the addendum entry). No code
+  change. The second sweep / standalone re-verification is recorded in
+  the runbook addendum entry for this round.
+- Session inventory: closed the 02:54 pending row (run `f741c0ec`, store
+  status timeout — work landed: report delivered, commit `07b1384`
+  pushed, remote main verified in the 02:54 addendum entry; same
+  "work landed, store timed out" class as the 00:58 failed-in-store
+  row). No intermediate slots exist on the hourly cadence, so no
+  cancelled rows to record between 02:54 and 03:54. A 03:54 row is
+  recorded as timeout (this run, `112bc908-8e56-4dab-904f-5a5b15693b6c`,
+  store status timeout per `scheduler.job_runs`, work partially landed
+  as above). Snapshot regenerated: 586 runs, 142 succeeded / 436
+  cancelled / 3 failed / 4 timeout / 1 running, 01:23..03:54 (the 04:54
+  slot is queued at write time and is left to the round that owns it);
+  the session-inventory battery's pinned counts updated to match (24/24,
+  negative 11/11). Through-claim now 03:54.
