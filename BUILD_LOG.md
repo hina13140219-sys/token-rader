@@ -7755,6 +7755,11 @@ session, exactly as the runbook already prescribes.
   32/32 + 5/5, p4 33/33 + 5/5). Runner section 40/58/59/61/66
   ok-descriptions updated. First full regression sweep went 78/78 on
   the first full sweep (0 lines starting with FAIL in the sweep log).
+  Chain battery standalone after the runbook entry: 488/488 (120
+  entries). Runner battery standalone after the section-41 description
+  edit: 16/16 + 1 skip (agreement check skipped — runner newer than the
+  sweep log, exercised by the next round's sweep). Push clean on the
+  first attempt. No code change.
 - **Real drift, fixed in the runbook (not the repo):** runbook Phase C.1
   said a fresh assembly would total 633 lines — false at this slot with
   134 small-agent rows: the total is now 634 lines (134 + 500).
