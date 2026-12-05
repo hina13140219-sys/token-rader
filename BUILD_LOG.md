@@ -7786,3 +7786,54 @@ session, exactly as the runbook already prescribes.
   slot is queued at write time and is left to the round that owns it);
   the session-inventory battery's pinned counts updated to match (24/24,
   negative 11/11). Through-claim now 14:43.
+
+## 2026-12-05 15:03 (+08) — 5-min polish round: session-inventory fill for 14:43 + Sentora re-verification + 15:03 usage recheck, no repo code change
+
+- **Round start, verified:** remote main =
+  `213c712c42f05266c25b96bdac43b892376aefdc` = local HEAD — in sync,
+  clean tree (`git ls-remote` over the documented tunnel route, clean on
+  the first attempt, no known_hosts repair needed this round).
+- **This round's item: session-inventory fill for 14:43, Sentora
+  re-verification, and the 15:03 usage recheck.** The 14:43 round
+  succeeded normally, history agent
+  `e48b77c4-f90c-48c2-aa9f-02b749b45d1c` (190 context items vs the worker
+  wrapper's 3), 1 usage row (message `3355ae11…`, 8,224,563 in / 36,904
+  out, `ipnext/avocado-5.17-v2`, message_id appears exactly once in the
+  whole usage table so overlap with the main 500 is 0). Sentora wart
+  re-verified fixed from two fresh sealed runs this round (gate-numbers
+  battery 31/31: `diff -r` clean, board 198 rows / 562,862 B / md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376` == reference, rank 1 "Sentora
+  Curator", 0 bare "Sentora", 9× "Sentora Curator", 0× "venue",
+  watchlist 40/40, 7 farm steps per row, step text 188–565 chars,
+  dossier 291,540 B) — run against the kit sealed snapshot; the live
+  snapshot gives 193 rows and is the documented trap, not the sealed
+  input. Usage-assembly battery extended with the 15:03 recheck
+  (160/160, negative 7/7): small agents 138 (11 build subagents + 127
+  polish history agents), 135 rows / 135 distinct, models 124×
+  `ipnext/avocado-5.17-v2` + 11× `ipnext/avocado-5.16-v1`, polish
+  aggregate measured live over all 127 snapshot history ids via the
+  subquery over `scheduler.job_runs` (127 agents / 124 rows / 124
+  distinct, the other 3 polish ids being the three zero-row timeout
+  agents); snapshot check moved 126→127 polish history ids. The
+  session-inventory, dec7, dec13 and p4 batteries' counts moved
+  121/322→122/325 and their "this slot" pins moved 14:43→15:03
+  (session-inventory 24/24 + negative 11/11, dec7 27/27 + 5/5, dec13
+  32/32 + 5/5, p4 33/33 + 5/5). Runner section 40/58/59/61/66
+  ok-descriptions updated. First full regression sweep went 78/78 on
+  the first full sweep (0 lines starting with FAIL in the sweep log).
+  Chain/runner battery results were missing from this entry as first
+  written; verified after the runbook entry and added by the correction
+  commit below. Push clean on the
+  first attempt. No code change.
+- Session inventory: closed the 14:43 pending row (run `8a3f6d62`,
+  succeeded, history id `e48b77c4-f90c-48c2-aa9f-02b749b45d1c`,
+  verified as the working session: 190 context items vs the worker
+  wrapper's 3; 1 usage row); recorded cancelled 14:48 (`beea596d`),
+  14:53 (`791e0537`) and 14:58 (`089aa17b`) runs with no session; a 15:03
+  row is appended as pending (this run,
+  `ffc9f081-e803-4fa2-b306-29da96f24e98`, still running, history id null
+  at write time). Snapshot regenerated: 453 runs, 122 succeeded / 325
+  cancelled / 2 failed / 3 timeout / 1 running, 01:23..15:03 (the 15:08
+  slot is queued at write time and is left to the round that owns it);
+  the session-inventory battery's pinned counts updated to match (24/24,
+  negative 11/11). Through-claim now 15:03.
