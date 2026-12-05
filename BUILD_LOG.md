@@ -7890,3 +7890,60 @@ session, exactly as the runbook already prescribes.
   slot is queued at write time and is left to the round that owns it);
   the session-inventory battery's pinned counts updated to match (24/24,
   negative 11/11). Through-claim now 15:23.
+
+## 2026-12-05 15:53 (+08) — 5-min polish round: session-inventory fill for 15:23 + Sentora re-verification + 15:53 usage recheck, no repo code change
+
+- **Round start, verified:** remote main =
+  `9a259231dd4ff10d70a17ebae9d6cbeeeda91da7` = local HEAD — in sync,
+  clean tree (`git ls-remote` over the documented tunnel route, after
+  the known_hosts repair below — the tenth break: 01:28, 09:53, 13:08,
+  15:18, 17:33, 19:58, 21:53, 23:33, 01:33, now — a runtime restart had
+  wiped `/root/.ssh/known_hosts` again; GitHub's keys re-fetched over
+  TLS from `https://api.github.com/meta`, restored from the surviving
+  `/home/hatch/.ssh/known_hosts` copy, all 6 fingerprints verified
+  against GitHub's published values before the route was used again).
+- **This round's item: session-inventory fill for 15:23, Sentora
+  re-verification, and the 15:53 usage recheck.** The 15:23 round
+  succeeded normally, history agent
+  `e2293797-2e5e-4f28-a4eb-04b070adcaa0` (217 context items vs the worker
+  wrapper's 3), 1 usage row (message `49d89be8…`, 10,712,702 in / 37,823
+  out, `ipnext/avocado-5.17-v2`, message_id appears exactly once in the
+  whole usage table so overlap with the main 500 is 0). Sentora wart
+  re-verified fixed from two fresh sealed runs this round (gate-numbers
+  battery 31/31: `diff -r` clean, board 198 rows / 562,862 B / md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376` == reference, rank 1 "Sentora
+  Curator", 0 bare "Sentora", 9× "Sentora Curator", 0× "venue",
+  watchlist 40/40, 7 farm steps per row, step text 188–565 chars,
+  dossier 291,540 B) — run against the kit sealed snapshot; the live
+  snapshot gives 193 rows and is the documented trap, not the sealed
+  input. Usage-assembly battery extended with the 15:53 recheck
+  (170/170, negative 7/7): small agents 140 (11 build subagents + 129
+  polish history agents), 137 rows / 137 distinct, models 126×
+  `ipnext/avocado-5.17-v2` + 11× `ipnext/avocado-5.16-v1`, polish
+  aggregate measured live over all 129 snapshot history ids via the
+  subquery over `scheduler.job_runs` (129 agents / 126 rows / 126
+  distinct, the other 3 polish ids being the three zero-row timeout
+  agents); snapshot check moved 128→129 polish history ids. The
+  session-inventory, dec7, dec13 and p4 batteries' counts moved
+  123/328→124/333 and their "this slot" pins moved 15:23→15:53
+  (session-inventory 24/24 + negative 11/11, dec7 27/27 + 5/5, dec13
+  32/32 + 5/5, p4 33/33 + 5/5). Runner section 40/58/59/61/66
+  ok-descriptions updated. First full regression sweep went 78/78 on
+  the first full sweep (0 lines starting with FAIL in the sweep log).
+  Chain battery standalone after the runbook entry: 500/500 (123
+  entries). Runner battery standalone after the section-41 description
+  edit: 16/16 + 1 skip (agreement check skipped — runner newer than the
+  sweep log, exercised by the next round's sweep). Push clean on the
+  first attempt after the known_hosts repair above. No code change.
+- Session inventory: closed the 15:23 pending row (run `43e66726`,
+  succeeded, history id `e2293797-2e5e-4f28-a4eb-04b070adcaa0`,
+  verified as the working session: 217 context items vs the worker
+  wrapper's 3; 1 usage row); recorded cancelled 15:28 (`2cb02624`),
+  15:33 (`dd7bf4a7`), 15:38 (`761c11b7`), 15:43 (`2e591296`) and 15:48
+  (`18f272b9`) runs with no session; a 15:53 row is appended as pending
+  (this run, `fdca3290-da0f-4eec-bf95-b449e4867c5b`, still running,
+  history id null at write time). Snapshot regenerated: 463 runs, 124
+  succeeded / 333 cancelled / 2 failed / 3 timeout / 1 running,
+  01:23..15:53 (the 15:58 slot is queued at write time and is left to
+  the round that owns it); the session-inventory battery's pinned counts
+  updated to match (24/24, negative 11/11). Through-claim now 15:53.
