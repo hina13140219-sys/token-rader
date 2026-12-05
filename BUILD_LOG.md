@@ -8749,3 +8749,61 @@ session, exactly as the runbook already prescribes.
   01:23..22:43 (the 22:48 slot is queued at write time and is left to
   the round that owns it); the session-inventory battery's pinned counts
   updated to match (24/24, negative 11/11). Through-claim now 22:43.
+## 2026-12-05 23:18 (+08) — 5-min polish round: session-inventory fill for 22:43 + Sentora re-verification + 23:18 usage recheck, no repo code change
+
+- **Round start, verified:** remote main =
+  `9fc07136543cdbee64cf5b01accc1de0e9ef4547` = local HEAD — in sync,
+  clean tree (`git ls-remote` over the documented tunnel route).
+- **This round's item: session-inventory fill for 22:43, Sentora
+  re-verification, and the 23:18 usage recheck.** The 22:43 round
+  succeeded normally, history agent
+  `144c4e57-b59d-4dcd-b992-435b7ece4998` (176 context items vs the
+  worker wrapper's 3), 1 usage row (message `5052dfb4…`, 8,364,821 in /
+  31,090 out, `ipnext/avocado-5.17-v2`, message_id appears exactly once
+  in the whole usage table so overlap with the main 500 is 0). Sentora
+  wart re-verified fixed from two fresh sealed runs this round
+  (`diff -r` clean, board 198 rows / 562,862 B / md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376` == reference, rank 1 "Sentora
+  Curator", 0 bare "Sentora", 9× "Sentora Curator", 0× "venue",
+  watchlist 40/40, 7 farm steps per row, step text 188–565 chars,
+  dossier 291,540 B, dashboard 34,851 B with zero http(s)://) — run
+  against the kit sealed snapshot; the live snapshot gives 193 rows and
+  is the documented trap, not the sealed input; gate battery 31/31.
+  Usage-assembly battery extended with the 23:18 recheck (240/240,
+  negative 7/7): small agents 154 (11 build subagents + 143 polish
+  history agents), 151 rows / 151 distinct, models 140×
+  `ipnext/avocado-5.17-v2` + 11× `ipnext/avocado-5.16-v1`, polish
+  aggregate measured live over all 143 snapshot history ids via the
+  subquery over `scheduler.job_runs` (143 agents / 140 rows / 140
+  distinct, the other 3 polish ids being the three zero-row timeout
+  agents); snapshot polish-history count moved 142→143. The
+  session-inventory, dec7, dec13 and p4 batteries' counts moved
+  137/402→138/408 and their "this slot" pins moved 22:43→23:18
+  (session-inventory 24/24 + negative 11/11, dec7 27/27 + negative 5/5,
+  dec13 32/32 + negative 5/5, p4 33/33 + negative 5/5).
+  **Checker fix during the round, not a repo defect:** the
+  session-inventory battery's counts comparison still said 137/402
+  while its check name had moved to 138/408 — the same stale-count
+  class the 14:43 round fixed elsewhere; it failed once standalone at
+  23/24 and re-verified green after the fix. The dec7, dec13 and p4
+  batteries' snapshot-counts conditions still said 137/402 (each failed
+  once standalone at 26/27, 31/32 and 32/33 and re-verified green after
+  the fix).
+- Full regression sweep re-run (`work/regression-2026-12-04/run-all.sh`):
+  78/78 passed on the first full sweep (0 lines starting with FAIL in
+  the sweep log). No full-check re-anchor needed this round — the
+  13/1/6/5 anchors held. No negative-control temp dirs left in /tmp.
+- Session inventory: closed the 22:43 pending row (run `437ba000`,
+  succeeded, history id `144c4e57-b59d-4dcd-b992-435b7ece4998`,
+  verified as the working session: 176 context items vs the worker
+  wrapper's 3; 1 usage row, message `5052dfb4…`, 8,364,821 in / 31,090
+  out, model `ipnext/avocado-5.17-v2`); recorded cancelled 22:48
+  (`2174300a`), 22:53 (`8b7c7576`), 22:58 (`36f75f53`), 23:03
+  (`169663c4`), 23:08 (`81723060`) and 23:13 (`bec38e93`) runs with no
+  session; a 23:18 row is appended as pending (this run,
+  `44ca4c51-f4c4-49de-bcd3-32f104308fc9`, still running, history id null
+  at write time). Snapshot regenerated: 552 runs, 138 succeeded / 408
+  cancelled / 2 failed / 3 timeout / 1 running, 01:23..23:18 (the 23:23
+  slot is cancelled at write time and is left to the round that owns
+  it); the session-inventory battery's pinned counts updated
+  to match (24/24, negative 11/11). Through-claim now 23:18.
