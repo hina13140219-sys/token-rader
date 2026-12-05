@@ -9070,3 +9070,78 @@ session, exactly as the runbook already prescribes.
   01:23..01:53 (the 01:58 slot is queued at write time and is left to
   the round that owns it); the session-inventory battery's pinned counts
   updated to match (24/24, negative 11/11). Through-claim now 01:53.
+## 2026-12-06 02:54 (+08) — hourly polish round: session-inventory fill for 01:53 + Sentora re-verification + 02:54 usage recheck + cadence change, no repo code change
+
+- **Round start, verified:** remote main =
+  `3289dabdd4b605daad8d3f250e571df1424d1325` = local HEAD — in sync,
+  clean tree (`git ls-remote` over the documented tunnel route). No
+  push-route repair needed this round.
+- **This round's item: session-inventory fill for 01:53, Sentora
+  re-verification, and the 02:54 usage recheck — the first round on the
+  hourly cadence** (user order 2026-12-06 02:00: 5-min → hourly). The
+  01:53 run succeeded: history agent
+  `ceb75e5e-94e1-4afc-97e6-969136603c7d` (290 context items vs the worker
+  wrapper's 3), 1 usage row (message `fdd481de…`, 17,729,150 in / 60,489
+  out, `ipnext/avocado-5.17-v2`, message_id appears exactly once in the
+  whole usage table so overlap with the main 500 is 0). Sentora wart
+  re-verified fixed from two fresh sealed runs this round (`diff -r`
+  clean, board 198 rows / 562,862 B / md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376` == reference, rank 1 "Sentora
+  Curator", 0 bare "Sentora", 9× "Sentora Curator", 0× "venue",
+  watchlist 40/40, 7 farm steps per row, step text 188–565 chars,
+  dossier 291,540 B, dashboard 34,851 B with zero http(s)://) — run
+  against the kit sealed snapshot; gate battery 31/31.
+  Usage-assembly battery extended with the 02:54 recheck (265/265,
+  negative 7/7): small agents 159 (11 build subagents + 148 polish
+  history agents), 156 rows / 156 distinct, models 145×
+  `ipnext/avocado-5.17-v2` + 11× `ipnext/avocado-5.16-v1`, polish
+  aggregate measured live over all 148 snapshot history ids via the
+  subquery over `scheduler.job_runs` (148 agents / 145 rows / 145
+  distinct, the other 3 polish ids being the three zero-row timeout
+  agents); snapshot polish-history count moved 147→148. The
+  session-inventory, dec7, dec13 and p4 batteries' counts moved
+  141/435/3→142/436/3 and their "this slot" pins moved 01:53→02:54
+  (session-inventory 24/24 + negative 11/11, dec7 27/27 + negative 5/5,
+  dec13 32/32 + negative 5/5, p4 33/33 + negative 5/5).
+  **Real drift, fixed in checkers (not the repo):** (1) the cadence
+  change — the session-inventory battery pinned a strict 5-minute
+  cadence, so the first hourly slot (02:54) broke it. The battery now
+  pins the two-phase rule: 5-minute cadence 01:23→01:58, a 56-minute
+  transition gap 01:58→02:54, 60-minute gaps after, hourly slots at
+  :54, with the expected run count derived from the pinned endpoints
+  (01:23, 01:58, 02:54) so a dropped run still fails; the negative
+  want-lists name the new cadence check and the dropped-run cases
+  still catch (11/11). (2) the dec7/dec13/p4 counts conditions still
+  compared `succeeded === 141` / `cancelled === 435` while their check
+  names had moved to 142/436 — the same stale-count class the 14:43
+  round fixed elsewhere; each failed once standalone (26/27, 31/32,
+  32/33) and re-verified green after the fix.
+- First full regression sweep re-run (`work/regression-2026-12-04/run-all.sh`):
+  75/78. The three FAILs: section 41 (runbook-chain — the addendum
+  entry for this round is not yet written, EXPECTED_ENTRIES moved
+  141→142; fixed by the addendum, not a repo defect); sections 57
+  (redact-readiness) and 64 (env-hygiene) — the same environment cause,
+  not a repo defect: /tmp (512M tmpfs) held only 54M free during the
+  sweep, filled by another agent's concurrent work (`/tmp/ytvenv`
+  370M + `/tmp/yeo` 69M, written Dec 6 02:16–03:23 +08 and still
+  growing) — the redact probe's bundle extraction died ENOSPC and
+  env-hygiene's 200 MiB floor tripped. Evidence it is environmental:
+  redact-readiness re-run standalone with TMPDIR pointed at spacious
+  workspace storage passed 25/25; env-hygiene measures /tmp directly
+  and cannot be overridden, so it stays failed while /tmp is full.
+  No negative-control temp dirs left in /tmp (neg-leak audit section
+  63 passed 72/72). Section 45 full-check passed pre-commit (no
+  re-anchor needed). The second sweep (after the commit and the
+  addendum) is recorded in the runbook addendum entry for this round.
+- Session inventory: closed the 01:53 pending row (run `61a876a6`,
+  succeeded, history id `ceb75e5e-94e1-4afc-97e6-969136603c7d`,
+  verified as the working session: 290 context items vs the worker
+  wrapper's 3; 1 usage row, message `fdd481de…`, 17,729,150 in /
+  60,489 out, model `ipnext/avocado-5.17-v2`); recorded cancelled 01:58
+  (`bdbd090f`) with no session; a 02:54 row is appended as pending
+  (this run, `f741c0ec-a8f3-4ed0-84e6-54b4745f193b`, still running,
+  history id null at write time). Snapshot regenerated: 585 runs, 142
+  succeeded / 436 cancelled / 3 failed / 3 timeout / 1 running,
+  01:23..02:54 (the 03:54 slot is queued at write time and is left to
+  the round that owns it); the session-inventory battery's pinned counts
+  updated to match (24/24, negative 11/11). Through-claim now 02:54.
