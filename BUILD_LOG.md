@@ -7542,13 +7542,25 @@ session, exactly as the runbook already prescribes.
   dec13 and p4 batteries' counts moved 118/299→119/305, and their "this
   slot" pins moved 12:28→13:03 (session-inventory 24/24 + negative
   11/11, dec7 27/27 + 5/5, dec13 32/32 + 5/5, p4 33/33 + 5/5). Runner
-  section 40/58/59/61/66 ok-descriptions updated. Full regression sweep
-  78/78 on the first full sweep (0 lines starting with FAIL in the
-  sweep log). Chain battery standalone after the runbook entry:
-  476/476 (117 entries). Runner battery standalone after the
+  section 40/58/59/61/66 ok-descriptions updated. First full
+  regression sweep went 77/78: the single failure was section 45
+  (full kit check baseline), `thinking_reproduces` — the unauthored /
+  BUILD_LOG growth gap since the 05:08 anchors reached 52 (BUILD_LOG
+  7,566 lines, unauthored 3,607: growth 1,162 vs 1,110), crossing the
+  ±50 tolerance by 2. A calibration drift, not a repo defect — the
+  same class the 05:08 round re-anchored (each BUILD_LOG entry carries
+  blank lines the kit does not count as unauthored, so the gap grows
+  a few lines per round). Fixed the same way: re-anchored
+  `work/full-check-2026-12-04/check-full-check.mjs` to 3607 / 7566
+  (13:03 round), battery standalone 34/34 + negative 6/6. Second full
+  regression sweep 78/78 on the first re-run (0 lines starting with
+  FAIL in the sweep log). Chain battery standalone after the runbook
+  entry: 476/476 (117 entries). Runner battery standalone after the
   section-41 description edit: 16/16 + 1 skip (agreement check
   skipped — runner newer than the sweep log, exercised by the next
-  round's sweep). Push clean on the first attempt. No code change.
+  round's sweep). Push clean on the first attempt; a second,
+  BUILD_LOG-only correction commit follows in this round (this
+  paragraph) so the first push does not stand as HEAD. No code change.
 - Session inventory: closed the 12:28 pending row (run `34add738`,
   succeeded, history id `243d61d6-9044-4001-ae82-ba965051b77f`,
   verified as the working session: 200 context items vs the worker
