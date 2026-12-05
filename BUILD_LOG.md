@@ -7038,3 +7038,88 @@ session, exactly as the runbook already prescribes.
   by one link (08:33 re-derived by the 08:58 round, only the 08:58
   run's own history id pending). The sentence is unchecked prose — no
   battery pins it — so this is a correctness fix, not a sweep fix.
+## 2026-12-05 09:38 (+08) — 5-min polish round: session-inventory fill for 08:58 + Sentora re-verification + 09:38 usage recheck, no repo code change
+
+- **Round start, verified:** remote main =
+  `bc3d1337992603522b608a019c0a2c7cdc73ac9f` = local HEAD — in sync,
+  clean tree (`git ls-remote` over the documented tunnel route; clean on
+  the first attempt, no known_hosts repair needed this round). (The task
+  body's baseline `c3c308ab` is the pre-chain commit, stale since the
+  09:53 round; local HEAD has moved on through the polish rounds.)
+- **This round's item: session-inventory fill for 08:58, Sentora
+  re-verification, and the 09:38 usage recheck.** Sentora wart
+  re-verified fixed from two fresh sealed runs this round (`diff -r`
+  clean, board 198 rows / 562,862 B / md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376` == reference, rank 1 "Sentora
+  Curator", 0 bare "Sentora", 9× "Sentora Curator", 0× "venue",
+  watchlist 40/40, 7 farm steps per row, step text 188–565 chars,
+  dossier 291,540 B) — run against the kit sealed snapshot; the live
+  snapshot gives 193 rows and is the documented trap, not the sealed
+  input. Usage-assembly battery extended with the 09:38 recheck
+  (107/107, negative 6/6): small agents 128 (11 build subagents + 117
+  polish history agents), 126 rows / 126 distinct message_ids / 0
+  overlap, models 115× `ipnext/avocado-5.17-v2` + 11×
+  `ipnext/avocado-5.16-v1`; the new 08:58 agent `ad38a293`
+  contributes exactly 1 row (message `27e903c2…`, 16,316,528 in /
+  57,112 out, message_id appears exactly once in the whole usage
+  table, so overlap with the main 500 is 0; polish aggregate measured
+  live over all 117 snapshot history ids via the subquery over
+  `scheduler.job_runs`: 117 agents / 115 rows / 115 distinct, the other
+  2 polish ids being the two zero-row timeout agents). Snapshot check
+  moved 116→117 polish history ids; the frozen 00:33 rehearsal file
+  still totals 611 lines. The session-inventory, dec7, dec13 and p4
+  batteries' counts moved 112/263→113/270, and their "this slot" pins
+  moved 08:58→09:38 (session-inventory 24/24 + negative 11/11, dec7
+  27/27 + 5/5, dec13 32/32 + 5/5, p4 33/33 + 5/5). Runner section
+  40/58/59/61/66 ok-descriptions updated. Full regression sweep 78/78
+  on the first full sweep (0 lines starting with FAIL in the sweep
+  log).
+- Sentora wart re-verified fixed from two fresh sealed runs this round
+  (`diff -r` clean, board 198 rows / 562,862 B / md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376` == reference, rank 1 "Sentora
+  Curator", 0 bare "Sentora", 9× "Sentora Curator", 0× "venue",
+  watchlist 40/40, 7 farm steps per row, step text 188–565 chars,
+  dossier 291,540 B). Runner battery standalone after the sweep:
+  17/17. Chain battery standalone after the runbook entry: 452/452
+  (111 entries). Runner battery standalone after the section-41
+  description edit: 16/16 + 1 skip (agreement check skipped — runner
+  newer than the sweep log, exercised by the next round's sweep).
+  Push clean on the first attempt (no known_hosts repair needed
+  this round). No code change.
+- **Real bug, fixed in the checker (not the repo), found by this round's
+  own negative case:** the session-inventory battery's failed/timeout
+  mark checks used the HH:MM-keyed `bySched` map, which returns the
+  Dec 5 run for a twin sched — Dec 4 09:38 (failed) vs Dec 5 09:38
+  (running) is the first twin whose marks collide, so the Dec 4 row's
+  "(failed" mark mismatched the running store status and the battery
+  failed on its first run this round. Fixed with an occurrence-matched
+  row→run lookup (k-th row at a sched matches the k-th snapshot run at
+  that sched — same day-wrap class the 01:33 round fixed for the
+  first-table history lookup), applied to the stale-pending check and
+  both directions of the failed/timeout mark checks. The same negative
+  case then exposed a second bug: flipping a running (null-history) run
+  to failed crashed the checker (`r.history.slice` on null) instead of
+  failing cleanly — null-guarded in the succeeded/failed/timeout
+  branches of the representation check. New negative case (k) pins the
+  twin: Dec-5 09:38 flipped to failed must fail the failed-mark check
+  (the old `.some()` forward check would have let the Dec 4 row's mark
+  mask it); battery now 24/24 + negative 11/11.
+- Session inventory: closed the 08:58 pending row (run `f49148fd`,
+  succeeded, history id `ad38a293-84ef-45e1-a803-7378d46ac55e`,
+  verified as the working session: 260 context items vs the worker
+  wrapper's 3; 1 usage row, message `27e903c2…`, 16,316,528 in /
+  57,112 out, model `ipnext/avocado-5.17-v2`); recorded cancelled
+  09:03 (`c91cb3bb`), 09:08 (`27e6844d`), 09:13 (`d3e6659b`), 09:18
+  (`6e03f083`), 09:23 (`31c68cbe`), 09:28 (`f96d0f73`) and 09:33
+  (`689c6d65`) runs with no session; a 09:38 row is appended as
+  pending (this run, `32150193-1023-4b16-aa5b-72653c4eda40`, still
+  running, history id null at write time). Snapshot regenerated: 388
+  runs, 113 succeeded / 270 cancelled / 2 failed / 2 timeout / 1
+  running, 01:23..09:38 (the 09:43 slot is queued at write time and
+  is left to the round that owns it). Through-claim now 09:38.
+- **Doc drift, fixed in the inventory (not the repo):** the
+  sweep-completeness chain sentence still ended at the 08:58 run
+  ("only this 08:58 run's own history id is still pending") — extended
+  by one link (08:58 re-derived by the 09:38 round, only the 09:38
+  run's own history id pending). The sentence is unchecked prose — no
+  battery pins it — so this is a correctness fix, not a sweep fix.
