@@ -9352,3 +9352,67 @@ session, exactly as the runbook already prescribes.
   numbers).
 - Push: result recorded in the runbook addendum entry for this round.
   No code change.
+
+## 2026-12-06 06:54 round (hourly cadence)
+- Item: session-inventory fill for 05:54 + Sentora re-verification +
+  06:54 usage recheck + regression sweep. No code change.
+- Round start, verified: remote main =
+  `793da6660c7578d146d5aab64d990dac84ea41dd` = local HEAD — in sync,
+  clean tree (`git ls-remote` over the documented tunnel route).
+- Sentora wart re-verified fixed from two fresh sealed runs this round
+  (`diff -r` clean, board md5 `2dd80e65c4e2384a85f3c9f0dcc94376` ==
+  reference, 0 bare "Sentora", 9× "Sentora Curator", 0× "venue", rank 1
+  "Sentora Curator", 198 rows, ranks 1..198, implied non-increasing,
+  watchlist 40/40, 7 farm steps per row, step text 188–565 chars,
+  board 562,862 B, dossier 291,540 B).
+- Usage recheck: the 05:54 history agent `830ad838` verified as the
+  working session (266 context items vs the worker wrapper's 3; 0 usage
+  rows — the sixth zero-row timeout agent, kit SELECT run verbatim
+  returns 0 rows). Polish aggregate measured live over all 152 snapshot
+  history ids via the subquery over `scheduler.job_runs`: 152 agents /
+  146 rows / 146 distinct / 146× `ipnext/avocado-5.17-v2`, the other 6
+  polish ids being the six zero-row timeout agents. Small-agent list
+  now 163 (11 build subagents + 152 polish history agents) with 157
+  rows / 157 distinct message_ids / 0 overlap, models 146×
+  `ipnext/avocado-5.17-v2` + 11× `ipnext/avocado-5.16-v1`; the probe
+  carries the 06:54 recheck alongside the 05:54 one. The snapshot
+  check moved 151→152 polish history ids. The session-inventory, dec7,
+  dec13 and p4 batteries' counts moved 143/436/3/5/1→143/436/3/6/1
+  (timeout +1: this round's 05:54 predecessor) and their "this slot"
+  pins moved 05:54→06:54 (session-inventory 24/24 + negative 11/11,
+  dec7 27/27 + negative 5/5, dec13 32/32 + negative 5/5, p4 33/33 +
+  negative 5/5, usage-assembly 294/294 + negative 10/10, +1 negative
+  case for the sixth zero-row agent). Runbook Phase C.1 now names six
+  zero-row timeout agents. A fresh Dec 7 bundle assembly at this slot
+  would total 657 lines (157 small-agent rows + 500 main rows); the
+  frozen 00:33 rehearsal file still totals 611 lines.
+- Session inventory: closed the 05:54 pending row (run `c7da5a66`,
+  timeout, history id `830ad838-20fa-42e5-b39c-3ee80a74c7d2`,
+  verified as the working session: 266 context items vs the worker
+  wrapper's 3; 0 usage rows, the sixth zero-row timeout agent; work
+  landed before the timeout — build-log commit `793da66` pushed,
+  remote main verified); no intermediate slots exist on the hourly
+  cadence, so no cancelled rows to record between 05:54 and 06:54; a
+  06:54 row is appended as pending (this run,
+  `973be3d5-136f-4ba1-a28d-8472f37d0903`, still running, history id null
+  at write time). Snapshot regenerated: 589 runs, 143 succeeded / 436
+  cancelled / 3 failed / 6 timeout / 1 running, 01:23..06:54 (the 07:54
+  slot is queued at write time and is left to the round that owns it);
+  the session-inventory battery's pinned counts updated to match (24/24,
+  negative 11/11). Through-claim now 06:54.
+- Note on the 05:54 round's second sweep: its log
+  (`work/regression-2026-12-04/sweep-0554b.log`, 76 PASS lines) stops
+  mid-§63 (neg-leak audit, last write 07:00 +08) with no REGRESSION
+  RESULT line — the sweep never completed. A standalone §63 re-run was
+  observed in flight at this round's start (07:05 +08, neg-leak audit
+  with its runbook-chain negative) and has since exited; its result was
+  not visible to this round (output piped to tail, not to a file), so
+  it is recorded as unobserved, not claimed. This round's own first
+  sweep (§63 included) went green — see below.
+- Full regression sweep re-run (`work/regression-2026-12-04/run-all.sh`,
+  log `work/regression-2026-12-04/sweep-0654.log`): 78/78 passed on
+  the first full sweep (0 lines starting with FAIL in the sweep log).
+  No full-check re-anchor needed this round — the 13/1/6/5 anchors
+  held. No negative-control temp dirs left in /tmp.
+- Push: result recorded in the runbook addendum entry for this round.
+  No code change.
