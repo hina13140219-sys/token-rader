@@ -9278,3 +9278,77 @@ session, exactly as the runbook already prescribes.
   runs after this commit; the addendum carries the numbers).
 - Push: result recorded in the runbook addendum entry for this round.
   No code change.
+
+## 2026-12-06 05:54 round (hourly cadence)
+- Item: session-inventory fill for 04:54 + Sentora re-verification +
+  05:54 usage recheck + regression sweep + bundle dry-run / bundle-params
+  upload-limit warning classification. No code change.
+- Round start, verified: remote main =
+  `07c4e1400c8dc2bc135f09640b20243ba714316c` = local HEAD — in sync,
+  clean tree (`git ls-remote` over the documented tunnel route).
+- Sentora wart re-verified fixed from two fresh sealed runs this round
+  (`diff -r` clean, board md5 `2dd80e65c4e2384a85f3c9f0dcc94376` ==
+  reference, 0 bare "Sentora", 9× "Sentora Curator", 0× "venue", rank 1
+  "Sentora Curator", 198 rows, watchlist 40/40, dossier 291,540 B).
+  (A first attempt against `live/snapshots/snapshot-2026-11-29.json`
+  gave 193 rows / 38 watchlist — that file is the live snapshot, not
+  the sealed one; the sealed input is
+  `kit/token-radar-01-kit/input/snapshot.json`, as the gate battery
+  pins.)
+- Usage recheck: the 04:54 history agent `e9e833b3` verified as the
+  working session (307 context items vs the worker wrapper's 3; 1 usage
+  row, message `958b84be…`, 7,414,160 in / 17,516 out, model
+  `ipnext/avocado-5.17-v2`). Polish aggregate measured live over all
+  151 snapshot history ids via the subquery over `scheduler.job_runs`:
+  151 agents / 146 rows / 146 distinct / 146×
+  `ipnext/avocado-5.17-v2`, the other 5 polish ids being the five
+  zero-row timeout agents. Small-agent list now 162 (11 build subagents
+  + 151 polish history agents) with 157 rows / 157 distinct message_ids
+  / 0 overlap, models 146× `ipnext/avocado-5.17-v2` + 11×
+  `ipnext/avocado-5.16-v1`; the probe carries the 05:54 recheck
+  alongside the 04:54 one. The snapshot check moved 150→151 polish
+  history ids. The session-inventory, dec7, dec13 and p4 batteries'
+  counts moved 142/436/3/5/1→143/436/3/5/1 (succeeded +1: this round's
+  04:54 predecessor) and their "this slot" pins moved 04:54→05:54
+  (session-inventory 24/24 + negative 11/11, dec7 27/27 + negative 5/5,
+  dec13 32/32 + negative 5/5, p4 33/33 + negative 5/5,
+  usage-assembly 286/286 + negative 9/9). A fresh Dec 7 bundle assembly
+  at this slot would total 657 lines (157 small-agent rows + 500 main
+  rows); the frozen 00:33 rehearsal file still totals 611 lines.
+- **Real finding, fixed in checkers (not the repo):** the first full
+  sweep went 75/78 — the two new FAILs (§43 bundle-dryrun 24/25, §60
+  bundle-params 42/43) are one cause: the kit's dry run carries a new
+  warning shape, "a session that wrote files this build read from
+  /home/hatch/memory, left out: with it the sessions come to more than
+  the 268435456-byte upload limit". The session is `e3a5ad99`, an N5-tool
+  worker (job `n5-tool-20min-upgrades`, created 2026-12-05T21:52Z, i.e.
+  after the 04:54 round's dry run at ~05:08 +08 — hence new this
+  round), 0 token-radar mentions; it only appended to the daily log
+  `~/memory/2026-12-06.md`, which the build sessions read for context.
+  Not a build session, so the kit's size-cap exclusion loses nothing
+  for the Dec 7 bundle. Both warning lists (bundle-dryrun §43 and
+  bundle-params §60 — the two lists had drifted before, so both were
+  fixed together) now carry the upload-limit regex, tight to the kit's
+  exact wording, with a negative case each proving it load-bearing (a
+  reworded "session skipped: oversize payload" warning still fails):
+  bundle-dryrun 25/25 + negative 5/5, bundle-params 43/43 + negative
+  8/8 (was 7/7). The runner §60 description moves negative 7/7→8/8.
+- Session inventory: closed the 04:54 pending row (run `4ccc3d65`,
+  succeeded, history id `e9e833b3-b10e-43d1-ad65-6183c3e2bd82`,
+  verified as the working session: 307 context items vs the worker
+  wrapper's 3; 1 usage row, message `958b84be…`, 7,414,160 in / 17,516
+  out, model `ipnext/avocado-5.17-v2`); no intermediate slots exist on
+  the hourly cadence, so no cancelled rows to record between 04:54 and
+  05:54; a 05:54 row is appended as pending (this run,
+  `c7da5a66-a1fc-45fc-9d59-2668bcbd5b0d`, still running, history id null
+  at write time). Snapshot regenerated: 588 runs, 143 succeeded / 436
+  cancelled / 3 failed / 5 timeout / 1 running, 01:23..05:54 (the 06:54
+  slot is queued at write time and is left to the round that owns it);
+  the session-inventory battery's pinned counts updated to match (24/24,
+  negative 11/11). Through-claim now 05:54.
+- Full regression sweep re-run (`work/regression-2026-12-04/run-all.sh`):
+  result recorded in the runbook addendum entry for this round (the
+  second sweep runs after this commit; the addendum carries the
+  numbers).
+- Push: result recorded in the runbook addendum entry for this round.
+  No code change.
