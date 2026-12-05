@@ -7720,3 +7720,64 @@ session, exactly as the runbook already prescribes.
   slot is queued at write time and is left to the round that owns it);
   the session-inventory battery's pinned counts updated to match (24/24,
   negative 11/11). Through-claim now 14:23.
+
+## 2026-12-05 14:43 (+08) — 5-min polish round: session-inventory fill for 14:23 + Sentora re-verification + 14:43 usage recheck, no repo code change
+
+- **Round start, verified:** remote main =
+  `a9970fa4f7b8366a5428bb1f835e9390e10d7817` = local HEAD — in sync,
+  clean tree (`git ls-remote` over the documented tunnel route, clean on
+  the first attempt, no known_hosts repair needed this round).
+- **This round's item: session-inventory fill for 14:23, Sentora
+  re-verification, and the 14:43 usage recheck.** The 14:23 round
+  succeeded normally, history agent
+  `4e3df234-78b2-4498-899b-3ac467e491ed` (186 context items vs the worker
+  wrapper's 3), 1 usage row (message `f6a53dd6…`, 9,754,543 in / 34,972
+  out, `ipnext/avocado-5.17-v2`, message_id appears exactly once in the
+  whole usage table so overlap with the main 500 is 0). Sentora wart
+  re-verified fixed from two fresh sealed runs this round (gate-numbers
+  battery 31/31: `diff -r` clean, board 198 rows / 562,862 B / md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376` == reference, rank 1 "Sentora
+  Curator", 0 bare "Sentora", 9× "Sentora Curator", 0× "venue",
+  watchlist 40/40, 7 farm steps per row, step text 188–565 chars,
+  dossier 291,540 B) — run against the kit sealed snapshot; the live
+  snapshot gives 193 rows and is the documented trap, not the sealed
+  input. Usage-assembly battery extended with the 14:43 recheck
+  (155/155, negative 7/7): small agents 137 (11 build subagents + 126
+  polish history agents), 134 rows / 134 distinct, models 123×
+  `ipnext/avocado-5.17-v2` + 11× `ipnext/avocado-5.16-v1`, polish
+  aggregate measured live over all 126 snapshot history ids via the
+  subquery over `scheduler.job_runs` (126 agents / 123 rows / 123
+  distinct, the other 3 polish ids being the three zero-row timeout
+  agents); snapshot check moved 125→126 polish history ids. The
+  session-inventory, dec7, dec13 and p4 batteries' counts moved
+  120/319→121/322 and their "this slot" pins moved 14:23→14:43
+  (session-inventory 24/24 + negative 11/11, dec7 27/27 + 5/5, dec13
+  32/32 + 5/5, p4 33/33 + 5/5). Runner section 40/58/59/61/66
+  ok-descriptions updated. First full regression sweep went 78/78 on
+  the first full sweep (0 lines starting with FAIL in the sweep log).
+- **Real drift, fixed in the runbook (not the repo):** runbook Phase C.1
+  said a fresh assembly would total 633 lines — false at this slot with
+  134 small-agent rows: the total is now 634 lines (134 + 500).
+  Corrected; the frozen 00:33 rehearsal file still totals 611 lines.
+- **Real drift, fixed in checkers (not the repo):** the
+  session-inventory battery's counts condition still said 120/319 while
+  its check name had moved to 121/322, and the usage-assembly battery's
+  snapshot check still said 125 polish history ids — the same
+  stale-count class the 14:43 round fixed elsewhere; each failed on its
+  first run this round (session-inventory 23/24, usage-assembly 154/155)
+  and re-verified green after the fix (24/24, 155/155). The dec7, dec13
+  and p4 batteries' snapshot-counts conditions still said 120/319 while
+  their check names had moved — fixed the same way before their runs
+  (27/27, 32/32, 33/33 on first green runs).
+- Session inventory: closed the 14:23 pending row (run `dfd18ef6`,
+  succeeded, history id `4e3df234-78b2-4498-899b-3ac467e491ed`,
+  verified as the working session: 186 context items vs the worker
+  wrapper's 3; 1 usage row); recorded cancelled 14:28 (`620b74fb`),
+  14:33 (`a40c2159`) and 14:38 (`1e27f196`) runs with no session; a 14:43
+  row is appended as pending (this run,
+  `8a3f6d62-2155-4ee9-9e25-5e97a9b3b666`, still running, history id null
+  at write time). Snapshot regenerated: 449 runs, 121 succeeded / 322
+  cancelled / 2 failed / 3 timeout / 1 running, 01:23..14:43 (the 14:48
+  slot is queued at write time and is left to the round that owns it);
+  the session-inventory battery's pinned counts updated to match (24/24,
+  negative 11/11). Through-claim now 14:43.
