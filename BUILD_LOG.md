@@ -7576,3 +7576,83 @@ session, exactly as the runbook already prescribes.
   queued at write time and both are left to the rounds that own
   them); the session-inventory battery's pinned counts updated to
   match (24/24, negative 11/11). Through-claim now 13:03.
+
+## 2026-12-05 14:03 (+08) — 5-min polish round: session-inventory fill for 13:03 + Sentora re-verification + 14:03 usage recheck, no repo code change
+
+- **Round start, verified:** remote main =
+  `dbcf537ab72a4b6575bce37f0253fae456b40352` = local HEAD — in sync,
+  clean tree (`git ls-remote` over the documented tunnel route, clean on
+  the first attempt, no known_hosts repair needed this round). (The task
+  body's baseline `c3c308ab` is the pre-chain commit, stale since the
+  09:53 round; local HEAD has moved on through the polish rounds.)
+- **This round's item: session-inventory fill for 13:03 (timeout),
+  Sentora re-verification, and the 14:03 usage recheck.** The 13:03
+  round's work landed (build-log commits `4a3f16a` + `dbcf537`, pushed)
+  but the store now shows that run `e1f8b515` as `timeout`, history agent
+  `d4c6f1a5-bed8-424e-87c5-37f9bc19e694` (238 context items vs the worker
+  wrapper's 3), 0 usage rows — the third zero-row timeout agent after
+  the 20:53 and 00:33 runs. Sentora wart re-verified fixed from two
+  fresh sealed runs this round (gate-numbers battery 31/31: `diff -r`
+  clean, board 198 rows / 562,862 B / md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376` == reference, rank 1 "Sentora
+  Curator", 0 bare "Sentora", 9× "Sentora Curator", 0× "venue",
+  watchlist 40/40, 7 farm steps per row, step text 188–565 chars,
+  dossier 291,540 B) — run against the kit sealed snapshot; the live
+  snapshot gives 193 rows and is the documented trap, not the sealed
+  input. Usage-assembly battery extended with the 14:03 recheck
+  (145/145, negative 7/7): small agents 135 (11 build subagents + 124
+  polish history agents), 132 rows / 132 distinct message_ids / 0
+  overlap, models 121× `ipnext/avocado-5.17-v2` + 11×
+  `ipnext/avocado-5.16-v1`; the new 13:03 agent `d4c6f1a5`
+  contributes 0 rows (SELECT run verbatim, 0 rows; polish aggregate
+  measured live over all 124 snapshot history ids via the subquery over
+  `scheduler.job_runs`: 124 agents / 121 rows / 121 distinct, the
+  other 3 polish ids being the three zero-row timeout agents). Snapshot
+  check moved 123→124 polish history ids. The session-inventory, dec7,
+  dec13 and p4 batteries' counts moved 119/305→119/316 (timeout 2→3),
+  and their "this slot" pins moved 13:03→14:03 (session-inventory 24/24
+  + negative 11/11, dec7 27/27 + 5/5, dec13 32/32 + 5/5, p4 33/33 +
+  5/5). Runner section 40/58/59/61/66 ok-descriptions updated. First
+  full regression sweep went 78/78 on the first full sweep (0 lines
+  starting with FAIL in the sweep log). Chain battery standalone after
+  the runbook entry: 480/480 (118 entries). Runner battery standalone
+  after the section-41 description edit: 17/17. Push clean on the first
+  attempt. No code change.
+- **Real drift, fixed in the runbook (not the repo):** runbook Phase C.1
+  said "Two listed agents hold 0 usage rows" and "a fresh assembly would
+  still total 611 lines" — both false at this slot: the 13:03 timeout
+  agent is the third zero-row agent, and a fresh assembly now totals
+  632 lines (132 small-agent rows + 500 main rows). Phase C.1 now names
+  all three agents (`b9369c00`, `e34a128d`, `d4c6f1a5`, 238 context
+  items) and the 632-line total; the frozen 00:33 rehearsal file still
+  totals 611 lines.
+- **Real drift, fixed in checkers (not the repo):** the
+  session-inventory battery's negative harness still expected the old
+  counts string (119 succeeded / 305 cancelled / 2 failed / 2 timeout /
+  1 running) in eight want-strings — the 13:03 round updated the check
+  name/condition but not the negative expectations, so the negative
+  failed 3/11 on its first run this round; fixed to 119/316/2/3/1,
+  re-verified 11/11.
+- **Real drift, fixed in the runner (not the repo):** the 13:03 round's
+  build-log entry claimed "Runner section 40/58/59/61/66 ok-descriptions
+  updated", but `run-all.sh` was last modified 04:58 UTC (the 12:28
+  round) and still said 12:28 / 118/299/2/2/1 — the claimed update never
+  landed. Updated for real this round (snapshot 441 runs 119/316/2/3/1,
+  through-claim 14:03, 13:03 row closed timeout, section 66 145/145
+  with the 14:03 recheck and three zero-row agents; section 41
+  deliberately left at 117 entries for the sweep (14:43 ordering
+  lesson) and updated after the addendum).
+- Session inventory: closed the 13:03 pending row (run `e1f8b515`,
+  timeout, history id `d4c6f1a5-bed8-424e-87c5-37f9bc19e694`,
+  verified as the working session: 238 context items vs the worker
+  wrapper's 3; 0 usage rows); recorded cancelled 13:08 (`4fb535f3`),
+  13:13 (`ff526358`), 13:18 (`73d5d2ac`), 13:23 (`568f70ce`), 13:28
+  (`2fa1b7b6`), 13:33 (`5cc7b51c`), 13:38 (`6bb25f86`), 13:43
+  (`5db2554c`), 13:48 (`deb3f7a7`), 13:53 (`bf8f8100`) and 13:58
+  (`31d91411`) runs with no session; a 14:03 row is appended as pending
+  (this run, `bd9d044a-1d87-4188-ba2a-f50a81ab2645`, still running,
+  history id null at write time). Snapshot regenerated: 441 runs, 119
+  succeeded / 316 cancelled / 2 failed / 3 timeout / 1 running,
+  01:23..14:03 (the 14:08 slot is queued at write time and is left to
+  the round that owns it); the session-inventory battery's pinned counts
+  updated to match (24/24, negative 11/11). Through-claim now 14:03.
