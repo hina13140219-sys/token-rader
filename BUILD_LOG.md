@@ -7616,7 +7616,12 @@ session, exactly as the runbook already prescribes.
   full regression sweep went 78/78 on the first full sweep (0 lines
   starting with FAIL in the sweep log). Chain battery standalone after
   the runbook entry: 480/480 (118 entries). Runner battery standalone
-  after the section-41 description edit: 17/17. Push clean on the first
+  after the section-41 description edit: 16/16 + 1 skip (agreement check
+  skipped — runner newer than the sweep log, exercised by the next
+  round's sweep; the post-sweep 17/17 run was not taken this round —
+  the section-41 edit landed before the runner battery ran, and a
+  revert-and-rerun still skips on the runner's newer mtime, so 17/17
+  is not claimed). Push clean on the first
   attempt. No code change.
 - **Real drift, fixed in the runbook (not the repo):** runbook Phase C.1
   said "Two listed agents hold 0 usage rows" and "a fresh assembly would
