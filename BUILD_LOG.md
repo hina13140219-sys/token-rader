@@ -7821,9 +7821,10 @@ session, exactly as the runbook already prescribes.
   32/32 + 5/5, p4 33/33 + 5/5). Runner section 40/58/59/61/66
   ok-descriptions updated. First full regression sweep went 78/78 on
   the first full sweep (0 lines starting with FAIL in the sweep log).
-  Chain/runner battery results were missing from this entry as first
-  written; verified after the runbook entry and added by the correction
-  commit below. Push clean on the
+  Chain battery standalone after the runbook entry: 492/492 (121
+  entries). Runner battery standalone after the section-41 description
+  edit: 16/16 + 1 skip (agreement check skipped — runner newer than the
+  sweep log, exercised by the next round's sweep). Push clean on the
   first attempt. No code change.
 - Session inventory: closed the 14:43 pending row (run `8a3f6d62`,
   succeeded, history id `e48b77c4-f90c-48c2-aa9f-02b749b45d1c`,
