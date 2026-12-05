@@ -6879,3 +6879,74 @@ session, exactly as the runbook already prescribes.
   by one link (07:38 re-derived by the 08:08 round, only the 08:08
   run's own history id pending). The sentence is unchecked prose — no
   battery pins it — so this is a correctness fix, not a sweep fix.
+
+## 2026-12-05 08:33 (+08) — 5-min polish round: session-inventory fill for 08:08 + Sentora re-verification + 08:33 usage recheck, no repo code change
+
+- **Round start, verified:** remote main =
+  `deb94fa5ea7b41fd537a4ee269d92957e127863a` = local HEAD — in sync,
+  clean tree (`git ls-remote` over the documented tunnel route; the
+  first attempt failed transiently with `hatch-git: no repository at
+  origin` and the immediate retry returned the SHA — no config change
+  was needed). (The task body's baseline `c3c308ab` is the pre-chain
+  commit, stale since the 09:53 round; local HEAD has moved on through
+  the polish rounds.)
+- **This round's item: session-inventory fill for 08:08, Sentora
+  re-verification, and the 08:33 usage recheck.** Sentora wart
+  re-verified fixed from two fresh sealed runs this round (`diff -r`
+  clean, board 198 rows / 562,862 B / md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376` == reference, rank 1 "Sentora
+  Curator", 0 bare "Sentora", 9× "Sentora Curator", 0× "venue",
+  watchlist 40/40, 7 farm steps per row, step text 188–565 chars,
+  dossier 291,540 B) — run against the kit sealed snapshot; the live
+  snapshot gives 193 rows and is the documented trap, not the sealed
+  input. Usage-assembly battery extended with the 08:33 recheck
+  (97/97, negative 6/6): small agents 126 (11 build subagents + 115
+  polish history agents), 124 rows / 124 distinct message_ids / 0
+  overlap, models 113× `ipnext/avocado-5.17-v2` + 11×
+  `ipnext/avocado-5.16-v1`; the new 08:08 agent `4d3a4118`
+  contributes exactly 1 row (message `710b0398…`, 8,396,894 in /
+  35,777 out, message_id appears exactly once in the whole usage
+  table, so overlap with the main 500 is 0; polish aggregate measured
+  live over all 115 snapshot history ids via the subquery over
+  `scheduler.job_runs`: 113 rows / 113 distinct, the other 2 polish
+  ids being the two zero-row timeout agents). Snapshot check moved
+  114→115 polish history ids; the frozen 00:33 rehearsal file still
+  totals 611 lines. The session-inventory, dec7, dec13 and p4
+  batteries' counts moved 111/255→112/259 and their "this slot" pins
+  moved 08:08→08:33 (session-inventory 24/24 + negative 10/10, dec7
+  27 passed + 5/5, dec13 32 passed + 5/5, p4 33/33 + 5/5). Runner
+  section 40/58/59/61/66 ok-descriptions updated. Full regression
+  sweep 78/78 on the first full sweep (0 lines starting with FAIL in
+  the sweep log).
+- Sentora wart re-verified fixed from two fresh sealed runs this round
+  (`diff -r` clean, board 198 rows / 562,862 B / md5
+  `2dd80e65c4e2384a85f3c9f0dcc94376` == reference, rank 1 "Sentora
+  Curator", 0 bare "Sentora", 9× "Sentora Curator", 0× "venue",
+  watchlist 40/40, dossier 291,540 B). Runner battery standalone
+  after the sweep: 17/17. Chain battery standalone after the runbook
+  entry: 444/444 (109 entries). Runner battery standalone after the
+  section-41 description edit: 16/16 + 1 skip (agreement check
+  skipped — runner newer than the sweep log, exercised by the next
+  round's sweep). Push clean on the first attempt (no known_hosts
+  repair needed this round). No code change.
+- Session inventory: closed the 08:08 pending row (run `a31611ec`,
+  succeeded, history id `4d3a4118-1e84-4aa6-83f0-ca3048cb3b06`,
+  verified as the working session: 169 context items vs the worker
+  wrapper's 3; 1 usage row, message `710b0398…`, 8,396,894 in /
+  35,777 out, model `ipnext/avocado-5.17-v2`); recorded cancelled
+  08:13 (`79e34fb2`), 08:18 (`38649641`), 08:23 (`f4efccd5`) and
+  08:28 (`a01249cc`) runs with no session; a 08:33 row is appended as
+  pending (this run, `b7f200b2-ae23-4366-a298-ac45b7699afb`, still
+  running, history id null at write time). Snapshot regenerated: 375
+  runs, 112 succeeded / 259 cancelled / 1 failed / 2 timeout / 1
+  running, 01:23..08:33 (the 08:38 slot is queued at write time and
+  is left to the round that owns it). Through-claim now 08:33.
+- **Real drift, fixed in checkers (not the repo), before the
+  build-log commit:** none this round — all five batteries passed on
+  their first standalone run after the pin moves.
+- **Doc drift, fixed in the inventory (not the repo):** the
+  sweep-completeness chain sentence still ended at the 08:08 run
+  ("only this 08:08 run's own history id is still pending") — extended
+  by one link (08:08 re-derived by the 08:33 round, only the 08:33
+  run's own history id pending). The sentence is unchecked prose — no
+  battery pins it — so this is a correctness fix, not a sweep fix.
