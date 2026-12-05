@@ -8991,3 +8991,82 @@ session, exactly as the runbook already prescribes.
   01:03 slot is cancelled at write time and is left to the round that
   owns it); the session-inventory battery's pinned counts updated to
   match (24/24, negative 11/11). Through-claim now 00:58.
+
+## 2026-12-06 01:53 (+08) — 5-min polish round: session-inventory fill for 00:58 + Sentora re-verification + 01:53 usage recheck, no repo code change
+
+- **Round start, verified:** remote main =
+  `69af38b6aa2c6f755535fd5904fc776d6467c0a8` = local HEAD — in sync,
+  clean tree (`git ls-remote` over the documented tunnel route).
+  **Push-route repair before the round's own push:** `ls-remote`
+  failed with `Host key verification failed` (seventh break: 01:28,
+  09:53, 13:08, 15:18, 17:33, 19:58, now) — a runtime restart had
+  wiped `/root/.ssh/known_hosts` again; GitHub's keys were re-fetched
+  over TLS from `https://api.github.com/meta`, written to
+  `/root/.ssh/known_hosts`, all 6 fingerprints verified against
+  GitHub's published values before the route was used again.
+- **This round's item: session-inventory fill for 00:58, Sentora
+  re-verification, and the 01:53 usage recheck.** The 00:58 round
+  **failed in the store** but did the work: history agent
+  `4887aaef-ecdd-4119-b46e-c95a3fa130cc` (260 context items vs the worker
+  wrapper's 5), 1 usage row (message `fda5e857…`, 13,477,479 in / 47,151
+  out, `ipnext/avocado-5.17-v2`, message_id appears exactly once in the
+  whole usage table so overlap with the main 500 is 0) — the second
+  failed run after 09:38, same pattern: work landed, build-log commit
+  `69af38b` pushed, remote main verified. Sentora wart re-verified
+  fixed from two fresh sealed runs this round (`diff -r` clean, board
+  198 rows / 562,862 B / md5 `2dd80e65c4e2384a85f3c9f0dcc94376` ==
+  reference, rank 1 "Sentora Curator", 0 bare "Sentora", 9× "Sentora
+  Curator", 0× "venue", watchlist 40/40, 7 farm steps per row, step
+  text 188–565 chars, dossier 291,540 B, dashboard 34,851 B with zero
+  http(s)://) — run against the kit sealed snapshot; gate battery
+  31/31. Usage-assembly battery extended with the 01:53 recheck
+  (260/260, negative 7/7): small agents 158 (11 build subagents + 147
+  polish history agents), 155 rows / 155 distinct, models 144×
+  `ipnext/avocado-5.17-v2` + 11× `ipnext/avocado-5.16-v1`, polish
+  aggregate measured live over all 147 snapshot history ids via the
+  subquery over `scheduler.job_runs` (147 agents / 144 rows / 144
+  distinct, the other 3 polish ids being the three zero-row timeout
+  agents); snapshot polish-history count moved 146→147. The
+  session-inventory, dec7, dec13 and p4 batteries' counts moved
+  141/425/2→141/435/3 and their "this slot" pins moved 00:58→01:53
+  (session-inventory 24/24 + negative 11/11, dec7 27/27 + negative 5/5,
+  dec13 32/32 + negative 5/5, p4 33/33 + negative 5/5).
+  **Real drift, fixed in checkers (not the repo):** the
+  session-inventory battery's second-table occurrence matching counted
+  the first table's Dec-4 runs, so at a sched inside 01:23–04:08 the
+  k-th second-table row matched the (k−1)-th run — the new Dec-6 01:53
+  pending row mapped to the Dec-5 01:53 cancelled run and read as stale
+  pending, and the 00:58 failed row needed the `(failed` paren-position
+  mark. Fixed this round by scoping the occurrence list to post-04:08
+  runs (`bySchedList2`, used by the rowSnapRun construction and both
+  failed/timeout forward loops) and restructuring the 00:58 row in the
+  Dec-4 09:38 failed-row style; session-inventory re-verified 24/24 +
+  negative 11/11. Same day-wrap class the 01:33 round fixed for the
+  first table.
+- First full regression sweep re-run (`work/regression-2026-12-04/run-all.sh`):
+  77/78 on the first sweep, the single FAIL section 41 (runbook-chain —
+  the addendum entry for this round is not yet written, EXPECTED_ENTRIES
+  moved 140→141; fixed by the addendum, not a repo defect). No ordering
+  failures this round: the repo tree was clean during the sweep (all
+  round edits live in `work/` and the goal dir, outside the repo), and
+  section 45 full-check passed pre-commit (gap still ~3 since the 00:58
+  re-anchor). The second sweep (after the commit and the addendum) is
+  recorded in the runbook addendum entry for this round. No
+  negative-control temp dirs left in /tmp.
+- Session inventory: closed the 00:58 pending row (run `ebeb05dc`,
+  **failed in the store**, history id
+  `4887aaef-ecdd-4119-b46e-c95a3fa130cc`, verified as the working
+  session: 260 context items vs the worker wrapper's 5; 1 usage row,
+  message `fda5e857…`, 13,477,479 in / 47,151 out, model
+  `ipnext/avocado-5.17-v2`; row carries the `(failed` mark per the
+  battery's paren-position rule); recorded cancelled 01:03
+  (`67454521`), 01:08 (`36f8afb3`), 01:13 (`55c07489`), 01:18
+  (`81973743`), 01:23 (`783fa334`), 01:28 (`7b26628e`), 01:33
+  (`e5ea9cad`), 01:38 (`788ae395`), 01:43 (`c8e8ea86`) and 01:48
+  (`fd065b90`) runs with no session; a 01:53 row is appended as pending
+  (this run, `61a876a6-ac3a-485c-9a7e-49fb6e184eb3`, still running,
+  history id null at write time). Snapshot regenerated: 583 runs, 141
+  succeeded / 435 cancelled / 3 failed / 3 timeout / 1 running,
+  01:23..01:53 (the 01:58 slot is queued at write time and is left to
+  the round that owns it); the session-inventory battery's pinned counts
+  updated to match (24/24, negative 11/11). Through-claim now 01:53.
