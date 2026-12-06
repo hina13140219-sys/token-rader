@@ -9416,3 +9416,78 @@ session, exactly as the runbook already prescribes.
   held. No negative-control temp dirs left in /tmp.
 - Push: result recorded in the runbook addendum entry for this round.
   No code change.
+## 2026-12-06 07:54 round (hourly cadence)
+- Item: session-inventory fill for 06:54 + Sentora re-verification +
+  07:54 usage recheck + regression sweep. No code change.
+- Round start, verified: remote main =
+  `d8ad4abe568032bd73dd404153f8e9a003da8f07` = local HEAD — in sync,
+  clean tree (`git ls-remote` over the documented tunnel route).
+  Push-route repair before the check: the first `ls-remote` failed
+  with `Host key verification failed` (seventh break: 01:28, 09:53,
+  13:08, 15:18, 17:33, 19:58, now) — a runtime restart had wiped
+  `/root/.ssh/known_hosts` again. GitHub's keys were re-fetched over
+  TLS from `https://api.github.com/meta` and written to both
+  known_hosts files; all 6 fingerprints verified against GitHub's
+  published values before the route was used again. (`ssh-keyscan`
+  returned nothing this round, so the meta-API keys were used
+  directly; one early `ssh-keyscan` attempt briefly wrote empty
+  known_hosts files — restored from the meta keys in the same step,
+  fingerprints verified after.)
+- Sentora wart re-verified fixed from two fresh sealed runs this round
+  (`diff -r` clean, board md5 `2dd80e65c4e2384a85f3c9f0dcc94376` ==
+  reference, 0 bare "Sentora", 9× "Sentora Curator", 0× "venue", rank 1
+  "Sentora Curator", 198 rows, ranks 1..198, implied non-increasing,
+  watchlist 40/40, 7 farm steps per row, step text 188–565 chars,
+  board 562,862 B, dossier 291,540 B, dashboard 34,851 B with zero
+  http(s)://, app.js `node --check` pass, screenshots 3× 1440×900
+  decodable). A first attempt against
+  `live/snapshots/snapshot-2026-11-29.json` gave 193 rows / 38
+  watchlist — that file is the live snapshot, not the sealed one
+  (the same trap the 04:54 round hit); the sealed snapshot is
+  `kit/token-radar-01-kit/input/snapshot.json`, as the gate battery
+  pins.
+- Usage recheck: the 06:54 history agent `66a4cd0c` verified as the
+  working session (229 context items vs the worker wrapper's 3; 1 usage
+  row, message `37e3e682…`, 14,981,395 in / 36,530 out, model
+  `ipnext/avocado-5.17-v2`). Polish aggregate measured live over all
+  153 snapshot history ids via the subquery over `scheduler.job_runs`:
+  153 agents / 147 rows / 147 distinct / 147× `ipnext/avocado-5.17-v2`,
+  the other 6 polish ids being the six zero-row timeout agents.
+  Small-agent list now 164 (11 build subagents + 153 polish history
+  agents) with 158 rows / 158 distinct message_ids / 0 overlap, models
+  147× `ipnext/avocado-5.17-v2` + 11× `ipnext/avocado-5.16-v1`; the probe
+  carries the 07:54 recheck alongside the 06:54 one. The snapshot
+  check moved 152→153 polish history ids. The session-inventory, dec7,
+  dec13 and p4 batteries' counts moved 143/436/3/6/1→144/436/3/6/1
+  (succeeded +1: this round's 06:54 predecessor) and their "this slot"
+  pins moved 06:54→07:54 (session-inventory 24/24 + negative 11/11,
+  dec7 27/27 + negative 5/5, dec13 32/32 + negative 5/5, p4 33/33 +
+  negative 5/5, usage-assembly 299/299 + negative 10/10, +5 checks for
+  the new 07:54 recheck section). **Real drift, fixed in the runbook
+  (not in the repo):** runbook Phase C.1's fresh-assembly total still
+  said 656 lines (156 small-agent rows) — two rounds stale (the 06:54
+  probe already said 657); corrected to 658 lines (158 small-agent
+  rows + 500 main rows). The frozen 00:33 rehearsal file still totals
+  611 lines.
+- Session inventory: closed the 06:54 pending row (run `973be3d5`,
+  succeeded, history id `66a4cd0c-ae7a-40cc-9479-3ecd800f15af`,
+  verified as the working session: 229 context items vs the worker
+  wrapper's 3; 1 usage row, message `37e3e682…`, 14,981,395 in / 36,530
+  out, model `ipnext/avocado-5.17-v2`); no intermediate slots exist on
+  the hourly cadence, so no cancelled rows to record between 06:54 and
+  07:54; a 07:54 row is appended as pending (this run,
+  `caf439f1-424c-4576-9217-25b6d25a663a`, still running, history id null
+  at write time). Snapshot regenerated: 590 runs, 144 succeeded / 436
+  cancelled / 3 failed / 6 timeout / 1 running, 01:23..07:54 (the 08:54
+  slot is queued at write time and is left to the round that owns it);
+  the session-inventory battery's pinned counts updated to match (24/24,
+  negative 11/11). Through-claim now 07:54.
+- Full regression sweep re-run (`work/regression-2026-12-04/run-all.sh`,
+  log `work/regression-2026-12-04/sweep-0754.log`): 78/78 passed on
+  the first full sweep (0 lines starting with FAIL in the sweep log).
+  No full-check re-anchor needed this round — the 13/1/6/5 anchors
+  held. No negative-control temp dirs left in /tmp (own /tmp/tr-a and
+  /tmp/tr-b sealed-run outputs removed). Runner battery standalone
+  after the sweep: 17/17.
+- Push: result recorded in the runbook addendum entry for this round.
+  No code change.
